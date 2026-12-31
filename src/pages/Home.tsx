@@ -81,6 +81,10 @@ interface HomeProps {
     readingDecimals: boolean;
     /** Whether the overview hides the anti-androgen reading entirely. */
     hideAA: boolean;
+    /** Whether the secondary CPA curve is plotted on the overview chart. */
+    showCpaChart?: boolean;
+    /** Whether the secondary CPA tile mirrors the live modeled CPA curve value. */
+    syncCpaCardToChart?: boolean;
     showHomeNextDose: boolean;
     showHomeChart: boolean;
     showHomeRecentDoses: boolean;
@@ -150,6 +154,8 @@ const Home: React.FC<HomeProps> = ({
     onToggleChartStyle,
     readingDecimals,
     hideAA,
+    showCpaChart = true,
+    syncCpaCardToChart = false,
     showHomeNextDose,
     showHomeChart,
     showHomeRecentDoses,
@@ -371,7 +377,9 @@ const Home: React.FC<HomeProps> = ({
         () => antiandrogenReading(events, nowMs / 3_600_000, aaChartMode, zone),
         [events, nowMs, aaChartMode, zone],
     );
-    const showCpaEstimate = !isTransmasc && (cpaEventCount > 0 || antiandrogen.kind === 'none');
+    // Show the modeled CPA concentration readout only when both the CPA graph
+    // and live sync toggle are enabled (and AA is visible with CPA events).
+    const showCpaEstimate = !hideAA && showCpaChart && syncCpaCardToChart && cpaEventCount > 0;
     const calibrateButton = showCalibrate ? (
         <button
             type="button"
@@ -1009,16 +1017,16 @@ const Home: React.FC<HomeProps> = ({
                                 even while a patch is being worn. Patches get their own
                                 rows below instead of displacing it. */}
                             <div
-                                className={`tile b home-secondary-tile${showCpaEstimate ? ' has-cpa-estimate' : ''}${showCpaEstimate && cpaDoseAdvisory ? ' is-clickable' : ''}`}
+                                className={`tile b home-secondary-tile${showCpaEstimate ? ' has-cpa-estimate' : ''}${!hideAA && cpaDoseAdvisory ? ' is-clickable' : ''}`}
                                 data-m
                                 style={{ ['--mo' as string]: '28px', minHeight: 136 }}
-                                role={showCpaEstimate && cpaDoseAdvisory ? 'button' : undefined}
-                                tabIndex={showCpaEstimate && cpaDoseAdvisory ? 0 : undefined}
-                                aria-expanded={showCpaEstimate && cpaDoseAdvisory ? cpaAdvisoryOpen : undefined}
-                                aria-controls={showCpaEstimate && cpaDoseAdvisory ? cpaAdvisoryPanelId : undefined}
-                                aria-label={showCpaEstimate && cpaDoseAdvisory ? t(`advisory.${cpaDoseAdvisory.kind}.title`) : undefined}
-                                onClick={showCpaEstimate && cpaDoseAdvisory ? () => setCpaAdvisoryOpen(open => !open) : undefined}
-                                onKeyDown={showCpaEstimate && cpaDoseAdvisory ? (e) => {
+                                role={!hideAA && cpaDoseAdvisory ? 'button' : undefined}
+                                tabIndex={!hideAA && cpaDoseAdvisory ? 0 : undefined}
+                                aria-expanded={!hideAA && cpaDoseAdvisory ? cpaAdvisoryOpen : undefined}
+                                aria-controls={!hideAA && cpaDoseAdvisory ? cpaAdvisoryPanelId : undefined}
+                                aria-label={!hideAA && cpaDoseAdvisory ? t(`advisory.${cpaDoseAdvisory.kind}.title`) : undefined}
+                                onClick={!hideAA && cpaDoseAdvisory ? () => setCpaAdvisoryOpen(open => !open) : undefined}
+                                onKeyDown={!hideAA && cpaDoseAdvisory ? (e) => {
                                     if (e.key === 'Enter' || e.key === ' ') {
                                         e.preventDefault();
                                         setCpaAdvisoryOpen(open => !open);
@@ -1026,7 +1034,7 @@ const Home: React.FC<HomeProps> = ({
                                 } : undefined}
                             >
                                 <span className="home-summary-label">
-                                    <span className={`home-summary-dot ${showCpaEstimate ? 'cpa' : 'other'}`} aria-hidden="true" />
+                                    <span className={`home-summary-dot ${(showCpaEstimate || (!hideAA && cpaEventCount > 0)) ? 'cpa' : 'other'}`} aria-hidden="true" />
                                     <span className="l home-secondary-label-desktop">
                                         {showCpaEstimate
                                             ? t('label.cpa_estimated')
@@ -1053,7 +1061,7 @@ const Home: React.FC<HomeProps> = ({
                                             <FitText minRatio={0.42}>
                                                 <span>{aaPair.value || '--'}</span>
                                                 {aaPair.unit ? (
-                                                    <span style={{ fontSize: '.34em', fontWeight: 800, marginLeft: 4, letterSpacing: 0 }}>{aaPair.unit}</span>
+                                                    <span style={{ fontSize: '.34em', fontWeight: 800, marginLeft: 4, letterSpacing: 0, whiteSpace: 'nowrap', opacity: .82 }}>{aaPair.unit}</span>
                                                 ) : null}
                                             </FitText>
                                         ) : (
@@ -1061,9 +1069,9 @@ const Home: React.FC<HomeProps> = ({
                                                 <FitText minRatio={0.42}>{lastDoseValue}</FitText>
                                             </span>
                                         )}
-                                        {!showCpaEstimate && (!hideAA && antiandrogen.kind !== 'none' ? aaPair.unit : lastDoseUnit) ? (
+                                        {!showCpaEstimate && (hideAA || antiandrogen.kind === 'none') && lastDoseUnit ? (
                                             <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.1, opacity: .82, whiteSpace: 'nowrap' }}>
-                                                {!hideAA && antiandrogen.kind !== 'none' ? aaPair.unit : lastDoseUnit}
+                                                {lastDoseUnit}
                                             </span>
                                         ) : null}
                                     </span>
@@ -1079,7 +1087,7 @@ const Home: React.FC<HomeProps> = ({
                                         <span className="home-cpa-no-data">{t('home.cpa_no_data')}</span>
                                     )}
                                 </div>
-                                {showCpaEstimate && cpaDoseAdvisory ? (
+                                {!hideAA && cpaDoseAdvisory ? (
                                     <span className="home-cpa-caption">
                                         <span style={{ display: 'inline-flex', flex: 'none', marginRight: 6 }}>
                                             <Icon icon={AlertTriangle} size={12} />
@@ -1088,7 +1096,7 @@ const Home: React.FC<HomeProps> = ({
                                     </span>
                                 ) : <span />}
                             </div>
-                            {showCpaEstimate && cpaDoseAdvisory && (
+                            {!hideAA && cpaDoseAdvisory && (
                                 <div className="home-cpa-alert-row">
                                     <div
                                         id={cpaAdvisoryPanelId}
@@ -1158,6 +1166,7 @@ const Home: React.FC<HomeProps> = ({
                                 dashboardMockup
                                 title={t('chart.today')}
                                 tall
+                                showCpaChart={showCpaChart}
                             />
                         </div>}
                         <section className="card home-dose-activity" aria-label={t('home.activity_title')}>

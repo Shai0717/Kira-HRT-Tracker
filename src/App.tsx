@@ -28,7 +28,7 @@ import { createPortal } from 'react-dom';
 import WeightEditorModal from './components/WeightEditorModal';
 import DoseFormModal, { type DoseTemplate } from './components/DoseFormModal';
 import Icon from './components/Icon';
-import { Bookmark, Clock3, Database, Info, Plus, Scan, SettingsIcon, Share2, Trash2, Upload, UserCircle } from './icons';
+import { Activity, Bookmark, CalendarDays, Clock3, Database, Gauge, Globe, HardDrive, Info, Palette, Plus, Scan, SettingsIcon, Share2, Shield, Trash2, Upload, UserCircle } from './icons';
 import { Icon as SpriteIcon } from './ui/SvgDefs';
 import { AdaptiveSheet, Snackbar } from './ui/proto';
 import Switch from './components/Switch';
@@ -449,6 +449,12 @@ const AppContent = () => {
     const [hideAA, setHideAA] = useState<boolean>(() =>
         secureGet('app-hide-aa') === 'true'
     );
+    const [showCpaChart, setShowCpaChart] = useState<boolean>(() =>
+        secureGet('app-show-cpa-chart') !== 'false'
+    );
+    const [syncCpaCardToChart, setSyncCpaCardToChart] = useState<boolean>(() =>
+        secureGet('app-cpa-sync-chart') === 'true'
+    );
     const [showHomeNextDose, setShowHomeNextDose] = useState<boolean>(() =>
         secureGet('app-home-next-dose') !== 'false'
     );
@@ -483,6 +489,14 @@ const AppContent = () => {
     useEffect(() => {
         secureSet('app-hide-aa', String(hideAA));
     }, [hideAA]);
+
+    useEffect(() => {
+        secureSet('app-show-cpa-chart', String(showCpaChart));
+    }, [showCpaChart]);
+
+    useEffect(() => {
+        secureSet('app-cpa-sync-chart', String(syncCpaCardToChart));
+    }, [syncCpaCardToChart]);
 
     useEffect(() => {
         secureSet('app-home-next-dose', String(showHomeNextDose));
@@ -734,6 +748,7 @@ const AppContent = () => {
     const [isDataModalOpen, setIsDataModalOpen] = useState(false);
     const [isMedPlanModalOpen, setIsMedPlanModalOpen] = useState(false);
     const [medPlanAddRequestId, setMedPlanAddRequestId] = useState(0);
+    const [quickSettingsCat, setQuickSettingsCat] = useState<'general' | 'algo' | 'reminders' | 'about' | 'storage' | 'aa' | 'dose_day' | null>(null);
     const [dataModalTab, setDataModalTab] = useState<'export' | 'import'>('export');
     const openDataModal = useCallback((tab: 'export' | 'import' = 'export') => {
         setDataModalTab(tab);
@@ -1473,6 +1488,8 @@ const AppContent = () => {
                             onToggleChartStyle={() => setChartStyle(s => (s === '1d' ? 'line' : '1d'))}
                             readingDecimals={readingDecimals}
                             hideAA={hideAA}
+                            showCpaChart={showCpaChart}
+                            syncCpaCardToChart={syncCpaCardToChart}
                             showHomeNextDose={showHomeNextDose}
                             showHomeChart={showHomeChart}
                             showHomeRecentDoses={showHomeRecentDoses}
@@ -1603,6 +1620,10 @@ const AppContent = () => {
                             setDoseDayCutoff={setDoseDayCutoff}
                             hideAA={hideAA}
                             setHideAA={setHideAA}
+                            showCpaChart={showCpaChart}
+                            setShowCpaChart={setShowCpaChart}
+                            syncCpaCardToChart={syncCpaCardToChart}
+                            setSyncCpaCardToChart={setSyncCpaCardToChart}
                             recheckIntervals={recheckIntervals}
                             setRecheckIntervals={setRecheckIntervals}
                             dismissedRechecks={dismissedRechecks}
@@ -1636,7 +1657,7 @@ const AppContent = () => {
                             lang={lang}
                             setLang={setLang}
                             languageOptions={languageOptions}
-                            onBack={() => handleViewChange('settings')}
+                            onBack={() => handleViewChange('home')}
                         />
                     )}
 
@@ -1658,7 +1679,7 @@ const AppContent = () => {
                             setShowHomeRecentDoses={setShowHomeRecentDoses}
                             landscapeNavSide={landscapeNavSide}
                             setLandscapeNavSide={setLandscapeNavSide}
-                            onBack={() => handleViewChange('settings')}
+                            onBack={() => handleViewChange('home')}
                         />
                     )}
 
@@ -1666,7 +1687,7 @@ const AppContent = () => {
                         <WeightSettings
                             weight={weight}
                             onSave={setWeight}
-                            onBack={() => handleViewChange('settings')}
+                            onBack={() => handleViewChange('home')}
                         />
                     )}
 
@@ -1677,7 +1698,7 @@ const AppContent = () => {
                             weight={weight}
                             onExport={handleExportConfirm}
                             onQuickExport={handleQuickExport}
-                            onBack={() => handleViewChange('settings')}
+                            onBack={() => handleViewChange('home')}
                         />
                     )}
 
@@ -1724,13 +1745,13 @@ const AppContent = () => {
                     {currentView === 'settings-licences' && (
                         <LicenceSettings
                             appVersion={APP_VERSION}
-                            onBack={() => handleViewChange('settings')}
+                            onBack={() => handleViewChange('home')}
                         />
                     )}
 
                     {currentView === 'settings-donate' && (
                         <DonateSettings
-                            onBack={() => handleViewChange('settings')}
+                            onBack={() => handleViewChange('home')}
                             onOpenSupporters={() => handleViewChange('settings-donate-supporters')}
                         />
                     )}
@@ -1752,7 +1773,7 @@ const AppContent = () => {
                             pkParams={pkParams}
                             onSave={setPkParams}
                             onReset={clearPkParams}
-                            onBack={() => handleViewChange('settings')}
+                            onBack={() => handleViewChange('home')}
                         />
                     )}
                     </div>
@@ -1931,6 +1952,121 @@ const AppContent = () => {
                 </div>
             </AdaptiveSheet>
 
+            <AdaptiveSheet
+                open={quickSettingsCat !== null}
+                onClose={() => setQuickSettingsCat(null)}
+                ariaLabel={
+                    quickSettingsCat === 'general'
+                        ? t('settings.group.general')
+                        : quickSettingsCat === 'algo'
+                            ? t('settings.group.algorithm')
+                            : quickSettingsCat === 'reminders'
+                                ? t('settings.group.reminders')
+                                : quickSettingsCat === 'storage'
+                                    ? t('settings.storage.title')
+                                    : quickSettingsCat === 'aa'
+                                        ? t('settings.aa_display')
+                                        : quickSettingsCat === 'dose_day'
+                                            ? t('settings.dose_day.title')
+                                            : t('settings.group.about')
+                }
+                hideCloseButton
+                hideHandle
+            >
+                {quickSettingsCat !== null && (
+                    <div className="data-modal-body">
+                        <div className="data-modal-head">
+                            <h2 className="data-modal-title">
+                                {quickSettingsCat === 'general'
+                                    ? t('settings.group.general')
+                                    : quickSettingsCat === 'algo'
+                                        ? t('settings.group.algorithm')
+                                        : quickSettingsCat === 'reminders'
+                                            ? t('settings.group.reminders')
+                                            : quickSettingsCat === 'storage'
+                                                ? t('settings.storage.title')
+                                                : quickSettingsCat === 'aa'
+                                                    ? t('settings.aa_display')
+                                                    : quickSettingsCat === 'dose_day'
+                                                        ? t('settings.dose_day.title')
+                                                        : t('settings.group.about')}
+                            </h2>
+                        </div>
+                        <div className="data-modal-scroll">
+                            <Settings
+                                t={t}
+                                lang={lang}
+                                setLang={setLang}
+                                theme={theme}
+                                setTheme={setTheme}
+                                languageOptions={languageOptions}
+                                onImportJson={importEventsFromJson}
+                                labResults={labResults}
+                                onExport={handleExportConfirm}
+                                onQuickExport={handleQuickExport}
+                                onClearAllEvents={clearAllEvents}
+                                onWipeDeviceData={coreSession.wipeDeviceData}
+                                currentUser={coreSession.user}
+                                events={events}
+                                showDialog={showDialog}
+                                setIsDisclaimerOpen={setIsDisclaimerOpen}
+                                onShowIntro={() => { setQuickSettingsCat(null); setReplayOnboarding(true); setShowOnboarding(true); }}
+                                onOpenLicences={() => { setQuickSettingsCat(null); handleViewChange('settings-licences'); }}
+                                onOpenDonate={() => { setQuickSettingsCat(null); handleViewChange('settings-donate'); }}
+                                weight={weight}
+                                setIsWeightModalOpen={setIsWeightModalOpen}
+                                pkParams={pkParams}
+                                onNavigateToPKParams={() => { setQuickSettingsCat(null); handleViewChange('pk-params'); }}
+                                onNavigateToLanguage={() => { setQuickSettingsCat(null); handleViewChange('settings-language'); }}
+                                onNavigateToAppearance={() => { setQuickSettingsCat(null); handleViewChange('settings-appearance'); }}
+                                onNavigateToWeight={() => { setQuickSettingsCat(null); handleViewChange('settings-weight'); }}
+                                onNavigateToExport={() => { setQuickSettingsCat(null); openDataModal('export'); }}
+                                onNavigateToImport={() => { setQuickSettingsCat(null); openDataModal('import'); }}
+                                autoSync={autoSync}
+                                setAutoSync={setAutoSync}
+                                isLoggedIn={coreSession.isSignedIn}
+                                aaChartMode={aaChartMode}
+                                setAaChartMode={setAaChartMode}
+                                doseDayCutoff={doseDayCutoff}
+                                setDoseDayCutoff={setDoseDayCutoff}
+                                hideAA={hideAA}
+                                setHideAA={setHideAA}
+                                showCpaChart={showCpaChart}
+                                setShowCpaChart={setShowCpaChart}
+                                syncCpaCardToChart={syncCpaCardToChart}
+                                setSyncCpaCardToChart={setSyncCpaCardToChart}
+                                recheckIntervals={recheckIntervals}
+                                setRecheckIntervals={setRecheckIntervals}
+                                dismissedRechecks={dismissedRechecks}
+                                onDismissRecheck={dismissRecheck}
+                                ocrModelTier={ocrModelTier}
+                                setOcrModelTier={setOcrModelTier}
+                                gelAdvanced={gelAdvanced}
+                                setGelAdvanced={setGelAdvanced}
+                                calibrationMethod={calibrationMethod}
+                                setCalibrationMethod={setCalibrationMethod}
+                                calibrationHistoryMode={calibrationHistoryMode}
+                                setCalibrationHistoryMode={setCalibrationHistoryMode}
+                                calibrationRouteIsolation={calibrationRouteIsolation}
+                                setCalibrationRouteIsolation={setCalibrationRouteIsolation}
+                                calibration={calibration}
+                                doseTemplates={doseTemplates}
+                                embeddedCategory={quickSettingsCat}
+                            />
+                        </div>
+                        <div className="data-modal-footer">
+                            <button
+                                type="button"
+                                className="data-modal-close-btn"
+                                onClick={() => setQuickSettingsCat(null)}
+                            >
+                                {t('btn.close')}
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </AdaptiveSheet>
+
             <Snackbar
                 open={quickPanelUndo !== null}
                 message={t('quickadd.done').replace('{name}', quickPanelUndo?.name ?? '')}
@@ -2008,35 +2144,16 @@ const AppContent = () => {
                             <button
                                 type="button"
                                 className="home-quick-panel-util"
-                                onClick={() => { closeQuickPanel(); handleViewChange('settings'); }}
+                                onClick={() => { closeQuickPanel(); setQuickSettingsCat('about'); }}
                             >
-                                <Icon icon={SettingsIcon} size={15} />
-                                <span>{t('nav.settings')}</span>
+                                <Icon icon={Info} size={15} />
+                                <span>{t('settings.group.about')}</span>
                             </button>
                         </div>
                     </div>
 
-                    {/* Top row 2: important quick tiles in 2 columns */}
+                    {/* Unified 3-column quick tiles grid */}
                     <div className="home-quick-panel-primary-grid">
-                        <button
-                            type="button"
-                            className="home-quick-panel-tile"
-                            onClick={() => { closeQuickPanel(); handleViewChange('lab'); }}
-                        >
-                            <Icon icon={Info} size={16} />
-                            <span>{t('nav.lab')}</span>
-                        </button>
-                        <button
-                            type="button"
-                            className="home-quick-panel-tile"
-                            onClick={() => {
-                                setChartStyle(s => (s === '1d' ? 'line' : '1d'));
-                                closeQuickPanel();
-                            }}
-                        >
-                            <Icon icon={Clock3} size={16} />
-                            <span>{t(chartStyle === '1d' ? 'settings.chart_style.line' : 'settings.chart_style.1d')}</span>
-                        </button>
                         <button
                             type="button"
                             className="home-quick-panel-tile"
@@ -2045,17 +2162,97 @@ const AppContent = () => {
                                 openDataModal('export');
                             }}
                         >
-                            <Icon icon={Database} size={16} />
+                            <Icon icon={Database} size={17} />
                             <span>{lang === 'ko' ? '데이터 관리' : 'Data'}</span>
                         </button>
-                        {!isTransmasc && calibration && calibration.method !== 'off' && calibration.n > 0 && (
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
+                                setQuickSettingsCat('storage');
+                            }}
+                        >
+                            <Icon icon={HardDrive} size={17} />
+                            <span>{t('settings.storage.title')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
+                                setQuickSettingsCat('algo');
+                            }}
+                        >
+                            <Icon icon={Gauge} size={17} />
+                            <span>{t('settings.group.algorithm')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
+                                setQuickSettingsCat('reminders');
+                            }}
+                        >
+                            <Icon icon={CalendarDays} size={17} />
+                            <span>{t('settings.group.reminders')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
+                                handleViewChange('settings-language');
+                            }}
+                        >
+                            <Icon icon={Globe} size={17} />
+                            <span>{t('drawer.lang')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
+                                handleViewChange('settings-appearance');
+                            }}
+                        >
+                            <Icon icon={Palette} size={17} />
+                            <span>{t('settings.theme')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
+                                handleViewChange('settings-weight');
+                            }}
+                        >
+                            <Icon icon={Activity} size={17} />
+                            <span>{lang === 'ko' ? '체중' : 'Weight'}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
+                                setQuickSettingsCat('dose_day');
+                            }}
+                        >
+                            <Icon icon={Clock3} size={17} />
+                            <span>{t('settings.dose_day.title')}</span>
+                        </button>
+                        {!isTransmasc && (
                             <button
                                 type="button"
                                 className="home-quick-panel-tile"
-                                onClick={() => { closeQuickPanel(); handleViewChange('lab-calibration'); }}
+                                onClick={() => {
+                                    closeQuickPanel();
+                                    setQuickSettingsCat('aa');
+                                }}
                             >
-                                <Icon icon={Info} size={16} />
-                                <span>{t('cal.current')}</span>
+                                <Icon icon={Shield} size={17} />
+                                <span>{t('settings.aa_display')}</span>
                             </button>
                         )}
                     </div>

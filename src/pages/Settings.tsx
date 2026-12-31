@@ -156,6 +156,10 @@ interface SettingsProps {
     /** Whether the overview hides the anti-androgen column entirely. */
     hideAA: boolean;
     setHideAA: (v: boolean) => void;
+    showCpaChart?: boolean;
+    setShowCpaChart?: (v: boolean) => void;
+    syncCpaCardToChart?: boolean;
+    setSyncCpaCardToChart?: (v: boolean) => void;
     /**
      * Minutes past midnight at which a dose-day starts; `0` files every record on
      * its own calendar day. A dose taken at 00:40 against a 23:30 regimen belongs
@@ -188,6 +192,8 @@ interface SettingsProps {
     calibration: CalibrationResult;
     /** Bumped by the shell when the user taps a tab, resetting mobile drill-in to the hub. */
     resetSignal?: number;
+    /** When rendered inside a Quick Panel floating popup, show only this category's panel. */
+    embeddedCategory?: 'general' | 'algo' | 'reminders' | 'about' | 'storage' | 'aa' | 'dose_day';
 }
 
 type SettingsCat = 'general' | 'algo' | 'plans' | 'reminders' | 'data' | 'about';
@@ -268,6 +274,8 @@ const Settings: React.FC<SettingsProps> = ({
     onNavigateToExport, onNavigateToImport, autoSync, setAutoSync, isLoggedIn,
     aaChartMode, setAaChartMode,
     hideAA, setHideAA,
+    showCpaChart = true, setShowCpaChart,
+    syncCpaCardToChart = false, setSyncCpaCardToChart,
     doseDayCutoff, setDoseDayCutoff,
     recheckIntervals, setRecheckIntervals,
     dismissedRechecks, onDismissRecheck,
@@ -278,6 +286,7 @@ const Settings: React.FC<SettingsProps> = ({
     calibration,
     doseTemplates, labResults,
     resetSignal = 0,
+    embeddedCategory,
 }) => {
     const { mode, setMode } = useHRTMode();
     // Anti-androgens are a transfem concept: masculinising regimens use them never,
@@ -567,9 +576,7 @@ const Settings: React.FC<SettingsProps> = ({
     const cats: { id: SettingsCat; label: string; icon: IconComponent; hint: string }[] = [
         { id: 'general', label: t('settings.group.general'), icon: Settings2, hint: [...(lockAvailable() ? [t('settings.app_lock.title')] : []), t('drawer.lang'), t('settings.theme')].join(' · ') },
         { id: 'algo', label: t('settings.group.algorithm'), icon: Gauge, hint: [t('cal.settings'), mode === 'transfem' ? t('settings.gel_advanced.title') : t('settings.pk_params')].join(' · ') },
-        { id: 'plans', label: t('plan.title'), icon: Clock3, hint: t('plan.hint') },
         { id: 'reminders', label: t('settings.group.reminders'), icon: CalendarDays, hint: [t('settings.reminders.liver'), t('settings.reminders.estradiol')].join(' · ') },
-        { id: 'data', label: t('settings.group.data'), icon: Database, hint: [t('export.title'), t('import.title'), t('settings.storage.title')].join(' · ') },
         { id: 'about', label: t('settings.group.about'), icon: Info, hint: selfHostUpdate && !selfHostUpdateDismissed ? `${selfHostUpdate.version} → ${selfHostUpdate.latest}` : [t('drawer.algorithm_credits'), t('licence.title')].join(' · ') },
     ];
 
@@ -856,6 +863,44 @@ const Settings: React.FC<SettingsProps> = ({
                 label={t('settings.aa_display')}
                 className="wrap"
             />
+            {setShowCpaChart && (
+                <div className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                        <strong style={{ fontSize: 14, fontWeight: 700, color: 'var(--on)' }}>
+                            {lang === 'ko' ? 'CPA 그래프 표시' : 'Show CPA graph'}
+                        </strong>
+                        <span className="sub" style={{ margin: 0, lineHeight: 1.35 }}>
+                            {lang === 'ko'
+                                ? '홈 차트에 CPA 추정 곡선을 함께 표시합니다.'
+                                : 'Overlay the modeled CPA curve on the overview chart.'}
+                        </span>
+                    </div>
+                    <Switch
+                        checked={showCpaChart}
+                        onChange={setShowCpaChart}
+                        label={lang === 'ko' ? 'CPA 그래프 표시' : 'Show CPA graph'}
+                    />
+                </div>
+            )}
+            {showCpaChart && setSyncCpaCardToChart && (
+                <div className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                        <strong style={{ fontSize: 14, fontWeight: 700, color: 'var(--on)' }}>
+                            {lang === 'ko' ? '그래프 수치 실시간 연동' : 'Sync card to CPA graph'}
+                        </strong>
+                        <span className="sub" style={{ margin: 0, lineHeight: 1.35 }}>
+                            {lang === 'ko'
+                                ? '홈 CPA 카드에 그래프의 실시간 추정 수치(ng/mL)를 표시합니다.'
+                                : 'Show the live modeled CPA reading (ng/mL) on the overview card.'}
+                        </span>
+                    </div>
+                    <Switch
+                        checked={syncCpaCardToChart}
+                        onChange={setSyncCpaCardToChart}
+                        label={lang === 'ko' ? '그래프 수치 실시간 연동' : 'Sync card to CPA graph'}
+                    />
+                </div>
+            )}
         </div>
     );
 
@@ -1794,7 +1839,21 @@ const Settings: React.FC<SettingsProps> = ({
                         ? t('settings.storage.title')
                         : cats.find(c => c.id === cat)?.label ?? t('nav.settings');
 
-    const paneBody: React.ReactNode = aaPane
+    const activeCat: SettingsCat = embeddedCategory
+        ? (embeddedCategory === 'storage'
+            ? 'data'
+            : (embeddedCategory === 'aa' || embeddedCategory === 'dose_day')
+                ? 'general'
+                : embeddedCategory)
+        : cat;
+
+    const paneBody: React.ReactNode = embeddedCategory === 'storage'
+        ? renderStoragePanel()
+        : embeddedCategory === 'aa'
+            ? renderAaPanel()
+            : embeddedCategory === 'dose_day'
+                ? renderDoseDayPanel()
+        : aaPane
         ? renderAaPanel()
         : sub === 'dose_day'
             ? renderDoseDayPanel()
@@ -1806,17 +1865,35 @@ const Settings: React.FC<SettingsProps> = ({
                     ? renderOcrPanel()
                     : sub === 'storage'
                         ? renderStoragePanel()
-                        : cat === 'general'
+                        : activeCat === 'general'
                 ? renderGeneral()
-                : cat === 'algo'
+                : activeCat === 'algo'
                 ? renderAlgo()
-                : cat === 'plans'
+                : activeCat === 'plans'
                     ? renderPlans()
-                    : cat === 'reminders'
+                    : activeCat === 'reminders'
                         ? renderReminders()
-                        : cat === 'data'
+                        : activeCat === 'data'
                             ? renderData()
                             : renderAbout();
+
+    if (embeddedCategory) {
+        return (
+            <div className="d-col settings-embedded">
+                {sub !== null && (
+                    <HeaderBack
+                        title={paneTitle}
+                        showArrow
+                        onBack={closeSub}
+                        backLabel={t('core.back')}
+                    />
+                )}
+                <div key={`${embeddedCategory}:${sub ?? 'root'}`} className="d-col m3e-rise">
+                    {paneBody}
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="pg on" id="p3">

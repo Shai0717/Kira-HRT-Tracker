@@ -220,6 +220,7 @@ const ResultChart = ({
     chartStyle = 'line',
     dashboardMockup = false,
     tall = false,
+    showCpaChart = true,
 }: {
     sim: SimulationResult | null;
     events: DoseEvent[];
@@ -246,6 +247,8 @@ const ResultChart = ({
      * not simply emptier, it is filled.
      */
     tall?: boolean;
+    /** Whether the secondary CPA curve is plotted on the chart. */
+    showCpaChart?: boolean;
 }) => {
     const { t, lang } = useTranslation();
     const { isTransmasc: contextIsTransmasc } = useHRTMode();
@@ -328,7 +331,7 @@ const ResultChart = ({
     const hasCPA = !isTransmasc && events.some(e => e.ester === 'CPA');
     const hasModeledCPA = !isTransmasc && Boolean(sim?.concPGmL_CPA.some(value => Number.isFinite(value) && value > 0));
     const primaryIsCPA = !isTransmasc && !hasE2 && hasCPA && hasModeledCPA;
-    const hasSecondary = hasE2 && hasCPA && hasModeledCPA;
+    const hasSecondary = showCpaChart && hasE2 && hasCPA && hasModeledCPA;
     const cpaOnlyUnmodelled = hasCPA && !hasE2 && !hasModeledCPA;
 
     const primaryMeta = isTransmasc
