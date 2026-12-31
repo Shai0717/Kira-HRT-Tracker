@@ -17,12 +17,13 @@ import type { ChartStyle } from '../constants';
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 
-type RangeKey = '3d' | '30d' | 'all';
+type RangeKey = '7d' | '30d' | '90d' | 'all';
 
 /** How long a bounded range shows, in ms. */
 const RANGE_SPAN_MS: Record<Exclude<RangeKey, 'all'>, number> = {
-    '3d': 3 * DAY,
+    '7d': 7 * DAY,
     '30d': 30 * DAY,
+    '90d': 90 * DAY,
 };
 
 /** How far in a pinch may go. Below this the plot is all one candle. */
@@ -217,6 +218,7 @@ const ResultChart = ({
     title,
     timeZone,
     chartStyle = 'line',
+    dashboardMockup = false,
     tall = false,
 }: {
     sim: SimulationResult | null;
@@ -236,6 +238,8 @@ const ResultChart = ({
     timeZone?: string;
     /** Line or candle view for the primary series — the personalization setting. */
     chartStyle?: ChartStyle;
+    /** Dashboard header and palette from the supplied mobile mockup. */
+    dashboardMockup?: boolean;
     /**
      * Draw the plot taller. The overview passes this when the dose grid is off,
      * so the chart takes the height the grid would have left it — the pane is
@@ -251,11 +255,16 @@ const ResultChart = ({
     const [plotEl, setPlotEl] = useState<HTMLDivElement | null>(null);
     const { width, height } = useElementSize(plotEl);
 
+<<<<<<< Updated upstream
     const [range, setRange] = useState<RangeKey>('3d');
     // A pinch or Ctrl+wheel sets this; null means "follow the range preset", which
     // is the untouched behaviour. Picking a range button clears it, so the presets
     // stay reachable after any amount of zooming.
     const [zoomSpan, setZoomSpan] = useState<number | null>(null);
+=======
+    const [range, setRange] = useState<RangeKey>('7d');
+    const [showTargetRange, setShowTargetRange] = useState(true);
+>>>>>>> Stashed changes
     const [yScale, setYScale] = useSessionYScale();
     const [hover, setHover] = useState<number | null>(null);
     const [panOffset, setPanOffset] = useState(0); // ms the window is dragged from its centered base
@@ -302,7 +311,7 @@ const ResultChart = ({
         const cs = getComputedStyle(document.documentElement);
         const role = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
         return {
-            primary: role('--color-m3-chart-series-1', '#2C6E8F'),
+            primary: dashboardMockup ? role('--pri', '#a03d63') : role('--color-m3-chart-series-1', '#2C6E8F'),
             second: role('--color-m3-chart-series-2', '#7A4E92'),
             grid: role('--color-m3-chart-grid', '#E4E5EA'),
             axis: role('--color-m3-chart-axis', '#6A6D78'),
@@ -316,13 +325,15 @@ const ResultChart = ({
             down: role('--color-m3-error', '#C62828'),
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isDarkMode]);
+    }, [dashboardMockup, isDarkMode]);
 
     // Which series are relevant for the current mode / logged doses.
     const hasE2 = isTransmasc ? false : events.some(e => e.ester !== 'CPA' && !T_ESTERS.has(e.ester));
     const hasCPA = !isTransmasc && events.some(e => e.ester === 'CPA');
-    const primaryIsCPA = !isTransmasc && !hasE2 && hasCPA;
-    const hasSecondary = hasE2 && hasCPA; // CPA shown on its own right-hand axis
+    const hasModeledCPA = !isTransmasc && Boolean(sim?.concPGmL_CPA.some(value => Number.isFinite(value) && value > 0));
+    const primaryIsCPA = !isTransmasc && !hasE2 && hasCPA && hasModeledCPA;
+    const hasSecondary = hasE2 && hasCPA && hasModeledCPA;
+    const cpaOnlyUnmodelled = hasCPA && !hasE2 && !hasModeledCPA;
 
     const primaryMeta = isTransmasc
         ? { label: t('label.total_t'), unit: 'ng/dl', decimals: 0 }
@@ -392,7 +403,12 @@ const ResultChart = ({
     // draws daily (or weekly past 120 days). The header chip discloses what
     // actually ran rather than silently drawing something else.
     const isCandle = chartStyle !== 'line';
+<<<<<<< Updated upstream
     // The span the window will show, before any future cap — enough to pick the
+=======
+    const candleBaseH: CandleBaseH = range === '7d' ? 4 : 24;
+    // The span the range will show, before any future cap — enough to pick the
+>>>>>>> Stashed changes
     // interval without depending on the window we are about to compute from it.
     // A pinch overrides the preset's own width; null keeps the preset's.
     const presetSpanMs = range === 'all' ? Math.max(DAY, fullMax - fullMin) : RANGE_SPAN_MS[range];
@@ -412,11 +428,22 @@ const ResultChart = ({
     // reading at "now", and the "现在" marker sits on the curve at that moment.
     const lineFutureCap = now + DAY;
 
+<<<<<<< Updated upstream
     // The window a given span produces, anchored the way the presets anchor it.
     // A function rather than only a memo: a pinch has to know what window the span
     // it is heading for would produce, so it can put the pan back under the
     // fingers in the same update instead of drifting away from them.
     const windowForSpan = (span: number): [number, number] => {
+=======
+    // Base window (before drag) — centered on "now" for bounded ranges, full span for "all".
+    const baseWindow = useMemo<[number, number]>(() => {
+        if (data.length === 0) return [fullMin, fullMax];
+        const span = range === 'all' ? (fullMax - fullMin) : RANGE_SPAN_MS[range];
+        if (range === 'all') {
+            const hi = isCandle ? Math.min(fullMax, futureCap) : Math.min(fullMax, lineFutureCap);
+            return [fullMin, Math.max(fullMin, hi)];
+        }
+>>>>>>> Stashed changes
         // Anchor the right edge then walk back one span. In candle view the right
         // edge stops two candles past now; in line view one day past now. Only the
         // candle view is clamped back to the last datum — the line view is allowed
@@ -493,9 +520,15 @@ const ResultChart = ({
     }, [labResults, isTransmasc, t0, t1]);
 
     // Dose markers sit on whichever axis their compound belongs to. They are a
+<<<<<<< Updated upstream
     // 3-day-range affordance: on 30 days and "all" a dot per dose is dense enough
     // to read as noise, and the curve already says when the levels moved.
     const showDoseMarkers = spanMs <= 3.5 * DAY;
+=======
+    // 7-day-range affordance: on longer windows a dot per dose is dense enough to
+    // read as noise, and the curve already says when the levels moved.
+    const showDoseMarkers = range === '7d' && !dashboardMockup;
+>>>>>>> Stashed changes
     const markers = useMemo(() => {
         if (!sim || !showDoseMarkers) return [];
         return events.map(e => {
@@ -537,8 +570,8 @@ const ResultChart = ({
         let mx = -Infinity;
         for (const d of slice) if (d.s != null && d.s > mx) mx = d.s;
         for (const m of markers) if (m.axis === 's' && m.v > mx) mx = m.v;
-        return buildYDomain(0, mx);
-    }, [slice, markers, hasSecondary]);
+        return buildYDomain(0, dashboardMockup ? mx * 1.75 : mx);
+    }, [slice, markers, hasSecondary, dashboardMockup]);
 
     // Layout. The plot is drawn in raw SVG units, so unlike the rest of the UI
     // it does not follow the root font size. Reading that size back keeps the
@@ -1002,13 +1035,15 @@ const ResultChart = ({
     const calFactor = calibrationFn(now / HOUR);
 
     const rangeOpts: { key: RangeKey; label: string }[] = [
-        { key: '3d', label: t('chart.range_3d') },
+        { key: '7d', label: t('chart.range_7d') },
         { key: '30d', label: t('chart.range_30d') },
+        { key: '90d', label: t('chart.range_90d') },
         { key: 'all', label: t('chart.range_all') },
     ];
+    const visibleRangeOpts = dashboardMockup ? rangeOpts.filter(option => option.key !== '90d') : rangeOpts;
 
-    // The header chip's name for the interval actually drawn: 4小时K (the 3-day
-    // default), 日K, or 周K (and whole multiples of a week once weekly runs out).
+    // The header chip names the interval actually drawn: 4-hour candles for 7d,
+    // daily candles for bounded longer windows, or weekly candles for long history.
     const kIntervalLabel = !isCandle ? '' : candleIntervalH < 24
         ? t('chart.k.hour4')
         : candleIntervalH === 24
@@ -1017,11 +1052,11 @@ const ResultChart = ({
                 ? (candleIntervalH === 168 ? t('chart.k.week') : t('chart.k.weeks').replace('{n}', String(candleIntervalH / 168)))
                 : t('chart.k.days').replace('{n}', String(candleIntervalH / 24));
 
-    if (!sim || sim.timeH.length === 0) {
+    if (!sim || sim.timeH.length === 0 || cpaOnlyUnmodelled) {
         return (
             <div className="h-72 md:h-96 flex flex-col items-center justify-center text-[var(--color-m3-on-surface-variant)] ">
                 <Icon icon={Activity} className="w-10 h-10 mb-3 opacity-25" strokeWidth={1.25} />
-                <p className="text-sm">{t('timeline.empty')}</p>
+                <p className="text-sm">{cpaOnlyUnmodelled ? t('home.cpa_unmodelled') : t('timeline.empty')}</p>
             </div>
         );
     }
@@ -1031,7 +1066,7 @@ const ResultChart = ({
             {/* M3E header: the subject and its key on the left, the window as a
                 connected button group on the right. The curve-style switch lives in
                 设置 → 外观, so it is not repeated here. */}
-            <div className="flex items-start justify-between gap-3 mb-3">
+            <div className="result-chart-header flex items-start justify-between gap-3 mb-3">
                 <div className="min-w-0">
                     <h2 className="text-m3-title-small text-[var(--color-m3-on-surface)]" style={{ fontWeight: 800 }}>
                         {title ?? t('chart.title')}
@@ -1046,8 +1081,14 @@ const ResultChart = ({
                             ) : (
                                 <span className="w-3.5 h-[3px] rounded-full" style={{ background: c.primary }} />
                             )}
-                            {primaryMeta.label}
+                            {dashboardMockup && !isTransmasc ? 'E2' : primaryMeta.label}
                         </span>
+                        {dashboardMockup && !hasModeledCPA && !isTransmasc && (
+                            <span className="home-chart-cpa-unavailable">
+                                <span className="home-chart-legend-dot" />
+                                {t('label.cpa_chart')} · {t('home.cpa_unmodelled')}
+                            </span>
+                        )}
                         {hasSecondary && (
                             <span className="flex items-center gap-1.5">
                                 <span className="w-3.5 h-[2px] rounded-full" style={{ background: c.second }} />
@@ -1095,17 +1136,30 @@ const ResultChart = ({
                         )}
                     </div>
                 </div>
-                <ConnectedButtonGroup
-                    options={rangeOpts.map(o => ({ value: o.key, label: o.label }))}
-                    value={range}
-                    onChange={selectRange}
-                    label={t('chart.title')}
-                    size="sm"
-                />
+                <div className={dashboardMockup ? 'home-chart-controls' : undefined}>
+                    <ConnectedButtonGroup
+                        options={visibleRangeOpts.map(o => ({ value: o.key, label: o.label }))}
+                        value={range}
+                        onChange={selectRange}
+                        label={t('chart.title')}
+                        className="result-chart-range"
+                        size="sm"
+                    />
+                    {dashboardMockup && primaryTarget && (
+                        <button
+                            type="button"
+                            className={`home-target-toggle${showTargetRange ? ' is-active' : ''}`}
+                            aria-pressed={showTargetRange}
+                            onClick={() => setShowTargetRange(value => !value)}
+                        >
+                            {t('chart.target_range')}
+                        </button>
+                    )}
+                </div>
             </div>
 
             {/* Plot */}
-            <div ref={setPlotEl} className={`relative -mx-3 md:-mx-4 select-none touch-pan-y ${tall ? 'h-[15rem] md:h-[18rem]' : 'h-64 md:h-72'}`}>
+            <div ref={setPlotEl} className={`relative -mx-3 md:-mx-4 select-none touch-pan-y ${dashboardMockup ? 'h-[clamp(11.5rem,28dvh,19rem)] md:h-[clamp(12rem,30dvh,20rem)]' : tall ? 'h-[15rem] md:h-[18rem]' : 'h-64 md:h-72'}`}>
 
 
                 {width > 0 && (
@@ -1134,7 +1188,7 @@ const ResultChart = ({
                         </defs>
 
                         {/* Target reference band — quiet wash marking the typical range */}
-                        {primaryTarget && (() => {
+                        {showTargetRange && primaryTarget && (() => {
                             const yHi = Math.max(mT, Math.min(mT + plotH, YP(primaryTarget.high)));
                             const yLo = Math.max(mT, Math.min(mT + plotH, YP(primaryTarget.low)));
                             if (yLo - yHi < 0.5) return null; // band entirely off-screen
@@ -1146,7 +1200,9 @@ const ResultChart = ({
                                     <rect x={mL} y={yHi} width={plotW} height={yLo - yHi} fill={c.primary} opacity={0.06} />
                                     {inView(rawLo) && <line x1={mL} y1={yLo} x2={mL + plotW} y2={yLo} stroke={c.faint} strokeWidth={1} strokeDasharray="2 4" opacity={0.6} />}
                                     {inView(rawHi) && <line x1={mL} y1={yHi} x2={mL + plotW} y2={yHi} stroke={c.faint} strokeWidth={1} strokeDasharray="2 4" opacity={0.6} />}
-                                    <text x={mL + 4 * ui} y={Math.min(mT + plotH - 3 * ui, yHi + 11 * ui)} fontSize={9 * ui} fill={c.axis} opacity={0.75}>{t('chart.target')}</text>
+                                    {!dashboardMockup && (
+                                        <text x={mL + 4 * ui} y={Math.min(mT + plotH - 3 * ui, yHi + 11 * ui)} fontSize={9 * ui} fill={c.axis} opacity={0.75}>{t('chart.target')}</text>
+                                    )}
                                 </g>
                             );
                         })()}
@@ -1255,9 +1311,9 @@ const ResultChart = ({
                                 // line keeps the peaks from fusing into a band. The
                                 // dashed tail is the forward projection.
                                 <>
-                                    <path d={linePaths.p.solid} fill="none" stroke={c.primary} strokeWidth={range === 'all' ? 2.4 : 3} strokeLinejoin="round" strokeLinecap="round" />
+                                    <path d={linePaths.p.solid} fill="none" stroke={c.primary} strokeWidth={dashboardMockup ? 2.2 : range === 'all' ? 2.4 : 3} strokeLinejoin="round" strokeLinecap="round" />
                                     {linePaths.p.dashed && (
-                                        <path d={linePaths.p.dashed} fill="none" stroke={c.primary} strokeWidth={range === 'all' ? 2.4 : 3} strokeLinejoin="round" strokeLinecap="round" strokeDasharray="6 5" />
+                                        <path d={linePaths.p.dashed} fill="none" stroke={c.primary} strokeWidth={dashboardMockup ? 2.2 : range === 'all' ? 2.4 : 3} strokeLinejoin="round" strokeLinecap="round" strokeDasharray="5 4" opacity={dashboardMockup ? 0.85 : 1} />
                                     )}
                                 </>
                             )}
@@ -1265,9 +1321,9 @@ const ResultChart = ({
                             {/* Secondary curve (CPA) — kept quiet so E2 stays the focus */}
                             {hasSecondary && (
                                 <>
-                                    <path d={linePaths.s.solid} fill="none" stroke={c.second} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" />
+                                    <path d={linePaths.s.solid} fill="none" stroke={c.second} strokeWidth={dashboardMockup ? 1.9 : 2.4} strokeLinejoin="round" strokeLinecap="round" opacity={dashboardMockup ? 0.88 : 1} />
                                     {linePaths.s.dashed && (
-                                        <path d={linePaths.s.dashed} fill="none" stroke={c.second} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" strokeDasharray="5 4" />
+                                        <path d={linePaths.s.dashed} fill="none" stroke={c.second} strokeWidth={dashboardMockup ? 1.9 : 2.4} strokeLinejoin="round" strokeLinecap="round" strokeDasharray="5 4" opacity={dashboardMockup ? 0.72 : 1} />
                                     )}
                                 </>
                             )}
@@ -1277,7 +1333,7 @@ const ResultChart = ({
                                 candle view the vertical line alone marks "now",
                                 and a circle on a candle reads as a selected point. */}
                             {now >= t0 && now <= t1 && (
-                                <line className="chart-appear" style={{ animationDelay: sweepDelay(X(now)) }} x1={X(now)} y1={mT} x2={X(now)} y2={mT + plotH} stroke={c.primary} strokeWidth={1} strokeDasharray="3 4" opacity={0.5} />
+                                <line className="chart-appear" style={{ animationDelay: sweepDelay(X(now)) }} x1={X(now)} y1={mT} x2={X(now)} y2={mT + plotH} stroke={dashboardMockup ? c.axis : c.primary} strokeWidth={1} strokeDasharray={dashboardMockup ? undefined : '3 4'} opacity={dashboardMockup ? 0.35 : 0.5} />
                             )}
                             {!isCandle && nowValS != null && now >= t0 && now <= t1 && (
                                 <circle className="chart-mark" style={{ animationDelay: sweepDelay(X(now)) }} cx={X(now)} cy={YS(nowValS)} r={4} fill={c.second} stroke={c.dot} strokeWidth={2} />

@@ -11,8 +11,12 @@ import { useTranslation, LanguageProvider } from './contexts/LanguageContext';
 import { useDialog, DialogProvider } from './contexts/DialogContext';
 import { HRTModeProvider, useHRTMode } from './contexts/HRTModeContext';
 import ErrorBoundary from './components/ErrorBoundary';
+<<<<<<< Updated upstream
 import { APP_VERSION, AppTheme, ChartStyle, KeyColor, normalizeChartStyle, normalizeKeyColor } from './constants';
 import { applyMaterialTheme } from './utils/materialTheme';
+=======
+import { APP_VERSION, AppTheme, ChartStyle, KeyColor, LandscapeNavSide, normalizeChartStyle } from './constants';
+>>>>>>> Stashed changes
 import { DoseEvent } from '../logic';
 import type { Lang } from './i18n/types';
 import { useAppData } from './hooks/useAppData';
@@ -24,16 +28,27 @@ import { onAppSettingsApplied } from './utils/appSettings';
 import { get as secureGet, set as secureSet, consumeMissingKeyRecovery, rememberOwnerUsername } from './utils/security/secureStore';
 import { setAuthLandingIntent, takeAuthLandingIntent } from './utils/authLandingIntent';
 
+import { createPortal } from 'react-dom';
 import WeightEditorModal from './components/WeightEditorModal';
-import DoseFormModal from './components/DoseFormModal';
-import { Bookmark, Plus, Scan } from './icons';
+import DoseFormModal, { type DoseTemplate } from './components/DoseFormModal';
+import Icon from './components/Icon';
+import { Bookmark, Clock3, Database, Info, Plus, Scan, SettingsIcon, Share2, Trash2, Upload, UserCircle } from './icons';
+import { Icon as SpriteIcon } from './ui/SvgDefs';
+import { AdaptiveSheet, Snackbar } from './ui/proto';
+import Switch from './components/Switch';
+import ExportSection from './components/ExportSection';
+import ImportSection from './components/ImportSection';
+import MedPlanSettings from './components/MedPlanSettings';
+import { activePatches, patchRemovalEvent, readMedPlans, writeMedPlans, planQuickEntries, plansForMode, planStatuses, MED_PLAN_CHANGED_EVENT } from './utils/medPlan/medPlan';
+import { templateToEvent } from './utils/templateToEvent';
+import { getShareCopy } from './i18n/share';
 import PasswordInputModal from './components/PasswordInputModal';
 import DisclaimerModal from './components/DisclaimerModal';
 import CoreAuthModal from './components/CoreAuthModal';
 import { useCoreSession, CoreSessionProvider } from './hooks/useCoreSession';
 
 // Pages
-import Home from './pages/Home';
+import Home, { type QuickDoseAction } from './pages/Home';
 import History from './pages/History';
 import Lab from './pages/Lab';
 import CalibrationSettings from './pages/CalibrationSettings';
@@ -75,14 +90,23 @@ import { DoseFormPrewarm } from './ui/DoseFormPrewarm';
 import { retryPendingPushUnregister, syncPushRegistration } from './utils/native/pushRegister';
 import { isPlanNotificationGranted } from './utils/medPlan/medPlanNotify';
 
+const QUICK_ROUTE_ICON_ID: Record<string, string> = {
+    oral: 'pill',
+    sublingual: 'tongue',
+    gel: 'gel',
+    injection: 'syr',
+    patchApply: 'patch',
+    patchRemove: 'peel',
+};
+
 const AppContent = () => {
     const { t, lang, setLang } = useTranslation();
     const { showDialog } = useDialog();
     const { mode } = useHRTMode();
 
-    // The prototype's two shells (bottom bar / 96px rail) and its press morph are
-    // document-level behaviours, so they are installed once here rather than in
-    // each screen.
+    // The prototype's two shells (compact bottom bar / horizontal landscape header)
+    // and its press morph are document-level behaviours, so they are installed
+    // once here rather than in each screen.
     useViewportMode();
     usePressMorph();
 
@@ -371,8 +395,9 @@ const AppContent = () => {
     const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
     const [historyToolbar, setHistoryToolbar] = useState<ShellFab['toolbar']>(undefined);
     const [isQuickAddLabOpen, setIsQuickAddLabOpen] = useState(false);
-    // The overview's FAB opens the saved-dose sheet; the page owns its contents.
-    const [quickRecordOpen, setQuickRecordOpen] = useState(false);
+    const [quickDoseActions, setQuickDoseActions] = useState<QuickDoseAction[]>([]);
+    const [quickDoseBarOpen, setQuickDoseBarOpen] = useState(false);
+    const closeQuickDoseBar = useCallback(() => setQuickDoseBarOpen(false), []);
     const [importReturnView, setImportReturnView] = useState<'home' | 'settings'>('settings');
     // The checkup FAB's scan entry opens a full-screen scanner page. Manual add
     // and scan are siblings, not one form with a scan panel inside it.
@@ -428,6 +453,18 @@ const AppContent = () => {
     const [hideAA, setHideAA] = useState<boolean>(() =>
         secureGet('app-hide-aa') === 'true'
     );
+    const [showHomeNextDose, setShowHomeNextDose] = useState<boolean>(() =>
+        secureGet('app-home-next-dose') !== 'false'
+    );
+    const [showHomeChart, setShowHomeChart] = useState<boolean>(() =>
+        secureGet('app-home-chart') !== 'false'
+    );
+    const [showHomeRecentDoses, setShowHomeRecentDoses] = useState<boolean>(() =>
+        secureGet('app-home-recent-doses') !== 'false'
+    );
+    const [landscapeNavSide, setLandscapeNavSide] = useState<LandscapeNavSide>(() =>
+        secureGet('app-landscape-nav-side') === 'left' ? 'left' : 'right'
+    );
 
     useEffect(() => {
         localStorage.setItem('app-key-color', keyColor);
@@ -451,6 +488,22 @@ const AppContent = () => {
         secureSet('app-hide-aa', String(hideAA));
     }, [hideAA]);
 
+    useEffect(() => {
+        secureSet('app-home-next-dose', String(showHomeNextDose));
+    }, [showHomeNextDose]);
+
+    useEffect(() => {
+        secureSet('app-home-chart', String(showHomeChart));
+    }, [showHomeChart]);
+
+    useEffect(() => {
+        secureSet('app-home-recent-doses', String(showHomeRecentDoses));
+    }, [showHomeRecentDoses]);
+
+    useEffect(() => {
+        secureSet('app-landscape-nav-side', landscapeNavSide);
+    }, [landscapeNavSide]);
+
     // Adopt theme and key colour when a sync brings the account's choices in.
     // Each value is validated against what this build understands before being
     // taken, so a payload from a newer version cannot set a theme it has no
@@ -462,6 +515,9 @@ const AppContent = () => {
         setChartStyle(normalizeChartStyle(secureGet('app-chart-style')));
         setReadingDecimals(secureGet('app-reading-decimals') === 'true');
         setHideAA(secureGet('app-hide-aa') === 'true');
+        setShowHomeNextDose(secureGet('app-home-next-dose') !== 'false');
+        setShowHomeChart(secureGet('app-home-chart') !== 'false');
+        setShowHomeRecentDoses(secureGet('app-home-recent-doses') !== 'false');
     }), []);
 
     useEffect(() => {
@@ -666,13 +722,505 @@ const AppContent = () => {
         setIsQuickAddOpen(false);
         setIsQuickAddLabOpen(false);
         setIsLabScanOpen(false);
+        setIsFormOpen(false);
         setEditingEvent(null);
-        setQuickRecordOpen(false);
+        setQuickDoseBarOpen(false);
     }, [currentView]);
 
     // Native shell wiring: system back dispatch and system-browser links.
     useEffect(() => installNativeBack(), []);
     useEffect(() => installNativeLinkInterceptor(), []);
+
+    // Global Quick Panel state (fixed across all tabs)
+    const isTransmasc = mode === 'transmasc';
+    const shareCopy = useMemo(() => getShareCopy(lang), [lang]);
+    const [quickPanelOpen, setQuickPanelOpen] = useState(false);
+    const [isDataModalOpen, setIsDataModalOpen] = useState(false);
+    const [isMedPlanModalOpen, setIsMedPlanModalOpen] = useState(false);
+    const [dataModalTab, setDataModalTab] = useState<'export' | 'import'>('export');
+    const openDataModal = useCallback((tab: 'export' | 'import' = 'export') => {
+        setDataModalTab(tab);
+        setIsDataModalOpen(true);
+    }, []);
+    const [quickPanelUndo, setQuickPanelUndo] = useState<{ id: string; name: string } | null>(null);
+    const [quickPlanRev, setQuickPlanRev] = useState(0);
+    const quickPanelRef = useRef<HTMLElement | null>(null);
+    const quickBackdropRef = useRef<HTMLDivElement | null>(null);
+    const quickHintRef = useRef<HTMLSpanElement | null>(null);
+    const quickDragRef = useRef<{ source: 'handle' | 'sheet'; pointerId: number; startY: number; startT: number; dragged: boolean } | null>(null);
+    const quickSuppressClickRef = useRef(false);
+    const closeQuickPanel = useCallback(() => setQuickPanelOpen(false), []);
+    const renderQuickDrag = useCallback((offsetY: number, progress: number) => {
+        const panel = quickPanelRef.current;
+        const backdrop = quickBackdropRef.current;
+        const hint = quickHintRef.current;
+        const clamped = Math.max(0, Math.min(1, progress));
+        if (panel) {
+            panel.style.transition = 'none';
+            panel.style.visibility = 'visible';
+            panel.style.opacity = String(Math.max(0.2, clamped));
+            panel.style.transform = `translate3d(0, ${offsetY}px, 0)`;
+        }
+        if (backdrop) {
+            backdrop.style.transition = 'none';
+            backdrop.style.opacity = String(clamped);
+        }
+        if (hint) {
+            hint.style.transition = 'none';
+            hint.style.transform = `translate3d(0, ${Math.min(24, clamped * 28)}px, 0)`;
+            hint.style.opacity = String(Math.max(0, 1 - clamped * 1.6));
+        }
+    }, []);
+    const clearQuickPanelStyles = useCallback(() => {
+        const panel = quickPanelRef.current;
+        const backdrop = quickBackdropRef.current;
+        if (panel) {
+            panel.style.transition = '';
+            panel.style.visibility = '';
+            panel.style.opacity = '';
+            panel.style.transform = '';
+        }
+        if (backdrop) {
+            backdrop.style.transition = '';
+            backdrop.style.opacity = '';
+        }
+    }, []);
+    const clearQuickDrag = useCallback(() => {
+        clearQuickPanelStyles();
+        const hint = quickHintRef.current;
+        if (hint) {
+            hint.style.transition = '';
+            hint.style.transform = '';
+            hint.style.opacity = '';
+        }
+    }, [clearQuickPanelStyles]);
+    useEffect(() => {
+        clearQuickDrag();
+    }, [quickPanelOpen, clearQuickDrag]);
+    const onQuickHandleDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        quickDragRef.current = {
+            source: 'handle',
+            pointerId: e.pointerId,
+            startY: e.clientY,
+            startT: performance.now(),
+            dragged: false,
+        };
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    }, []);
+    const onQuickHandleMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+        const d = quickDragRef.current;
+        if (!d || d.source !== 'handle' || d.pointerId !== e.pointerId) return;
+        const dy = e.clientY - d.startY;
+        if (!d.dragged && Math.abs(dy) >= 6) {
+            d.dragged = true;
+        }
+        if (!d.dragged || quickPanelOpen) return;
+        const panelH = quickPanelRef.current?.offsetHeight || 220;
+        if (dy > 0) {
+            const offsetY = dy <= panelH ? -panelH + dy : Math.min(14, (dy - panelH) * 0.14);
+            renderQuickDrag(offsetY, Math.min(1, dy / panelH));
+        } else {
+            renderQuickDrag(-panelH, 0);
+        }
+    }, [quickPanelOpen, renderQuickDrag]);
+    const onQuickHandleUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+        const d = quickDragRef.current;
+        quickDragRef.current = null;
+        if (!d || d.source !== 'handle' || d.pointerId !== e.pointerId) return;
+        try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+        if (!d.dragged) {
+            setQuickPanelOpen(open => !open);
+            return;
+        }
+        const dy = e.clientY - d.startY;
+        const dt = Math.max(1, performance.now() - d.startT);
+        const velocity = Math.abs(dy) / dt;
+        const panelH = quickPanelRef.current?.offsetHeight || 220;
+        const shouldOpen = dy > 0 && (dy >= Math.min(48, panelH * 0.22) || (velocity >= 0.28 && dy >= 16));
+        if (shouldOpen) {
+            clearQuickPanelStyles();
+            setQuickPanelOpen(true);
+            return;
+        }
+        clearQuickDrag();
+        if (dy < 0) {
+            setQuickPanelOpen(false);
+        }
+    }, [clearQuickDrag, clearQuickPanelStyles]);
+    const onQuickHandleCancel = useCallback(() => {
+        quickDragRef.current = null;
+        clearQuickDrag();
+    }, [clearQuickDrag]);
+    const onQuickSheetDown = useCallback((e: React.PointerEvent<HTMLElement>) => {
+        if (!quickPanelOpen) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const target = e.target as HTMLElement | null;
+        if (target && target.closest('input, textarea, select')) return;
+        quickSuppressClickRef.current = false;
+        quickDragRef.current = {
+            source: 'sheet',
+            pointerId: e.pointerId,
+            startY: e.clientY,
+            startT: performance.now(),
+            dragged: false,
+        };
+    }, [quickPanelOpen]);
+    const onQuickSheetMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
+        const d = quickDragRef.current;
+        if (!d || d.source !== 'sheet' || d.pointerId !== e.pointerId) return;
+        const dy = e.clientY - d.startY;
+        if (!d.dragged && dy <= -8) {
+            d.dragged = true;
+            quickSuppressClickRef.current = true;
+            try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+        }
+        if (!d.dragged || !quickPanelOpen) return;
+        const panelH = quickPanelRef.current?.offsetHeight || 220;
+        const offsetY = dy < 0 ? Math.max(-panelH, dy) : Math.min(14, dy * 0.14);
+        const progress = dy < 0 ? Math.max(0, 1 + dy / panelH) : 1;
+        renderQuickDrag(offsetY, progress);
+    }, [quickPanelOpen, renderQuickDrag]);
+    const onQuickSheetUp = useCallback((e: React.PointerEvent<HTMLElement>) => {
+        const d = quickDragRef.current;
+        quickDragRef.current = null;
+        if (!d || d.source !== 'sheet' || d.pointerId !== e.pointerId) return;
+        try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+        if (!d.dragged) return;
+        const dy = e.clientY - d.startY;
+        const dt = Math.max(1, performance.now() - d.startT);
+        const velocity = Math.abs(dy) / dt;
+        const panelH = quickPanelRef.current?.offsetHeight || 220;
+        clearQuickDrag();
+        if (dy <= -Math.min(40, panelH * 0.18) || (dy <= -14 && velocity >= 0.25)) {
+            setQuickPanelOpen(false);
+        }
+    }, [clearQuickDrag]);
+    const onQuickSheetClickCapture = useCallback((e: React.MouseEvent<HTMLElement>) => {
+        if (quickSuppressClickRef.current) {
+            quickSuppressClickRef.current = false;
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    }, []);
+
+    useEffect(() => {
+        const bump = () => setQuickPlanRev(v => v + 1);
+        window.addEventListener(MED_PLAN_CHANGED_EVENT, bump);
+        return () => window.removeEventListener(MED_PLAN_CHANGED_EVENT, bump);
+    }, []);
+
+    const quickPlanEntries = useMemo(() => {
+        const plans = plansForMode(readMedPlans(), isTransmasc ? 'transmasc' : 'transfem');
+        if (plans.length === 0) return [];
+        const covered = new Set(doseTemplates.map(d => `${d.ester}:${d.route}`));
+        return planQuickEntries(plans, covered, t('plan.quick_suffix'));
+    }, [doseTemplates, isTransmasc, quickPlanRev, t]);
+
+    const quickPanelTemplates = useMemo(
+        () => [...doseTemplates, ...quickPlanEntries].sort((a, b) => b.createdAt - a.createdAt),
+        [doseTemplates, quickPlanEntries],
+    );
+
+    const logQuickPanelTemplate = useCallback((template: DoseTemplate) => {
+        const event = templateToEvent(template, crypto.randomUUID(), Date.now() / 3600000);
+        const plan = quickPlanEntries.find(entry => entry.id === template.id);
+        if (plan) event.medPlanId = plan.medPlanId;
+        addEvent(event);
+        setQuickPanelUndo({ id: event.id, name: template.name });
+    }, [quickPlanEntries, addEvent]);
+
+    const quickPanelPatches = useMemo(
+        () => activePatches(events, currentTime.getTime() / 3_600_000),
+        [events, currentTime],
+    );
+    const quickAllPlans = useMemo(
+        () => plansForMode(readMedPlans(), isTransmasc ? 'transmasc' : 'transfem'),
+        [isTransmasc, quickPlanRev],
+    );
+    const quickPlanStatusList = useMemo(() => {
+        if (quickAllPlans.length === 0) return [];
+        const ctx = deviceTimeContext(currentTime.getTime());
+        return planStatuses(quickAllPlans, events, ctx);
+    }, [quickAllPlans, events, currentTime]);
+    const quickPlanStatusById = useMemo(
+        () => new Map(quickPlanStatusList.map(item => [item.plan.id, item])),
+        [quickPlanStatusList],
+    );
+    const quickPlanAlerts = useMemo(() => {
+        const rank = (status: string) => (status === 'overdue' ? 0 : 1);
+        return quickPlanStatusList
+            .filter(item => (item.status === 'overdue' || item.status === 'due_soon') && item.nextDueUtcMs !== null)
+            .sort((a, b) => rank(a.status) - rank(b.status) || (a.nextDueUtcMs ?? 0) - (b.nextDueUtcMs ?? 0))
+            .slice(0, 3);
+    }, [quickPlanStatusList]);
+    const toggleQuickPlanEnabled = useCallback((planId: string) => {
+        const all = readMedPlans();
+        const next = all.map(p => (p.id === planId ? { ...p, enabled: !p.enabled } : p));
+        writeMedPlans(next);
+        setQuickPlanRev(v => v + 1);
+        void reschedulePlanNotifications().catch(() => undefined);
+    }, []);
+    const quickAlertCount = quickPanelPatches.length + quickPlanAlerts.length;
+    const formatQuickAlertTime = useCallback((ms: number) => {
+        const dt = new Date(ms);
+        return dt.toLocaleTimeString(lang === 'ko' ? 'ko-KR' : undefined, {
+            hour: 'numeric',
+            minute: '2-digit',
+        });
+    }, [lang]);
+    const removeQuickPatch = useCallback((patch: DoseEvent) => {
+        addEvent(patchRemovalEvent(patch, crypto.randomUUID(), currentTime.getTime() / 3_600_000));
+    }, [addEvent, currentTime]);
+    const elapsedQuickPatch = useCallback((patch: DoseEvent) => {
+        const elapsedHours = Math.max(0, Math.floor(currentTime.getTime() / 3_600_000 - patch.timeH));
+        if (elapsedHours === 0) return t('time.just_now');
+        return elapsedHours >= 24
+            ? t('home.patch.elapsed_days').replace('{n}', String(Math.floor(elapsedHours / 24)))
+            : t('home.patch.elapsed_hours').replace('{n}', String(elapsedHours));
+    }, [currentTime, t]);
+
+    useEffect(() => {
+        const close = () => setQuickPanelOpen(false);
+        window.addEventListener('hrt-close-quick-panel', close);
+        return () => window.removeEventListener('hrt-close-quick-panel', close);
+    }, []);
+
+    useEffect(() => {
+        if (!quickPanelOpen) return;
+        window.dispatchEvent(new CustomEvent('hrt-close-nav-drawer'));
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setQuickPanelOpen(false);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [quickPanelOpen]);
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const action = params.get('action');
+        if (!action) return;
+        params.delete('action');
+        const nextQuery = params.toString();
+        const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`;
+        window.history.replaceState(null, '', nextUrl);
+        if (action === 'quick-panel') {
+            setQuickPanelOpen(true);
+            return;
+        }
+        if (action === 'log') {
+            handleViewChange('history');
+            return;
+        }
+        if (action === 'lab') {
+            handleViewChange('lab');
+            return;
+        }
+        if (action === 'share') {
+            if (!coreSession.token) { setIsCoreAuthOpen(true); return; }
+            handleViewChange('share');
+            return;
+        }
+        if (action === 'import') {
+            openDataModal('import');
+            return;
+        }
+        if (action === 'chart-style') {
+            setChartStyle(s => (s === '1d' ? 'line' : '1d'));
+        }
+    }, [handleViewChange, coreSession.token, currentView]);
+
+    // Swipe left/right between top-level tabs with live drag tracking and spring settle
+    const swipeSurfaceRef = useRef<HTMLDivElement | null>(null);
+    const tabSwipeRef = useRef<{
+        x: number;
+        y: number;
+        t: number;
+        id: number | null;
+        mode: 'idle' | 'pending' | 'drag' | 'blocked';
+        settleTimer: number | null;
+    }>({
+        x: 0,
+        y: 0,
+        t: 0,
+        id: null,
+        mode: 'idle',
+        settleTimer: null,
+    });
+    const hasBlockingOverlay =
+        isDataModalOpen ||
+        isMedPlanModalOpen ||
+        isFormOpen ||
+        isQuickAddOpen ||
+        isQuickAddLabOpen ||
+        isLabScanOpen ||
+        isWeightModalOpen ||
+        isPasswordInputOpen ||
+        isDisclaimerOpen ||
+        isCoreAuthOpen;
+    useEffect(() => {
+        const SWIPE_BLOCKED = 'input, textarea, select, [contenteditable="true"], [role="slider"], .recharts-wrapper, .home-dose-activity-scroll, .home-quick-panel, .home-quick-panel-zone, .nav, .nav-drawer-zone, .history-floating-dock-card, .lab-floating-dock-card, .dose-panel.lab-time, .cg, .result-chart-range';
+        const getOrder = (): ViewKey[] => (
+            document.body.classList.contains('desktop')
+                ? ['home', 'history', 'lab', 'settings', 'account']
+                : ['home', 'history', 'lab', 'account']
+        );
+        const resetSurface = (animate: boolean) => {
+            const el = swipeSurfaceRef.current;
+            if (!el) return;
+            if (tabSwipeRef.current.settleTimer !== null) {
+                window.clearTimeout(tabSwipeRef.current.settleTimer);
+                tabSwipeRef.current.settleTimer = null;
+            }
+            if (!animate) {
+                el.style.transition = '';
+                el.style.transform = '';
+                el.style.opacity = '';
+                el.style.willChange = '';
+                el.style.userSelect = '';
+                return;
+            }
+            el.style.userSelect = '';
+            el.style.transition = 'transform .34s var(--spring-settled), opacity .26s var(--spring-settled)';
+            el.style.transform = 'translate3d(0, 0, 0)';
+            el.style.opacity = '1';
+            tabSwipeRef.current.settleTimer = window.setTimeout(() => {
+                const target = swipeSurfaceRef.current;
+                if (target) {
+                    target.style.transition = '';
+                    target.style.transform = '';
+                    target.style.opacity = '';
+                    target.style.willChange = '';
+                    target.style.userSelect = '';
+                }
+                tabSwipeRef.current.settleTimer = null;
+            }, 360);
+        };
+        const onPointerDown = (e: PointerEvent) => {
+            if (!e.isPrimary || hasBlockingOverlay) {
+                tabSwipeRef.current.mode = 'blocked';
+                return;
+            }
+            if (e.pointerType === 'mouse' && e.button !== 0) {
+                tabSwipeRef.current.mode = 'blocked';
+                return;
+            }
+            const target = e.target as HTMLElement | null;
+            if (target && target.closest(SWIPE_BLOCKED)) {
+                tabSwipeRef.current.mode = 'blocked';
+                return;
+            }
+            if (getOrder().indexOf(currentView) === -1) {
+                tabSwipeRef.current.mode = 'blocked';
+                return;
+            }
+            if (tabSwipeRef.current.settleTimer !== null) {
+                window.clearTimeout(tabSwipeRef.current.settleTimer);
+                tabSwipeRef.current.settleTimer = null;
+            }
+            tabSwipeRef.current.x = e.clientX;
+            tabSwipeRef.current.y = e.clientY;
+            tabSwipeRef.current.t = Date.now();
+            tabSwipeRef.current.id = e.pointerId;
+            tabSwipeRef.current.mode = 'pending';
+        };
+        const onPointerMove = (e: PointerEvent) => {
+            const st = tabSwipeRef.current;
+            if (st.mode !== 'pending' && st.mode !== 'drag') return;
+            if (st.id === null || e.pointerId !== st.id || hasBlockingOverlay) {
+                if (st.mode === 'drag') resetSurface(true);
+                st.mode = 'blocked';
+                return;
+            }
+            const dx = e.clientX - st.x;
+            const dy = e.clientY - st.y;
+            if (st.mode === 'pending') {
+                if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 1.25) {
+                    st.mode = 'blocked';
+                    return;
+                }
+                if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                    st.mode = 'drag';
+                    window.getSelection()?.removeAllRanges();
+                } else {
+                    return;
+                }
+            }
+            const order = getOrder();
+            const idx = order.indexOf(currentView);
+            const atStart = idx === 0 && dx > 0;
+            const atEnd = idx === order.length - 1 && dx < 0;
+            const visualDx = atStart || atEnd
+                ? Math.max(-44, Math.min(44, dx * 0.24))
+                : Math.max(-120, Math.min(120, dx * 0.65));
+            const el = swipeSurfaceRef.current;
+            if (el) {
+                el.style.willChange = 'transform, opacity';
+                el.style.userSelect = 'none';
+                el.style.transition = 'none';
+                el.style.transform = `translate3d(${visualDx}px, 0, 0)`;
+                el.style.opacity = String(1 - Math.min(0.24, Math.abs(visualDx) / 360));
+            }
+        };
+        const suppressNextClick = () => {
+            const onClick = (ev: MouseEvent) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+            };
+            window.addEventListener('click', onClick, { capture: true, once: true });
+            window.setTimeout(() => window.removeEventListener('click', onClick, { capture: true }), 80);
+        };
+        const onPointerUp = (e: PointerEvent) => {
+            const st = tabSwipeRef.current;
+            if (st.mode !== 'drag' && st.mode !== 'pending') {
+                st.mode = 'idle';
+                st.id = null;
+                return;
+            }
+            if (st.id === null || e.pointerId !== st.id) return;
+            const wasDrag = st.mode === 'drag';
+            st.mode = 'idle';
+            st.id = null;
+            if (hasBlockingOverlay) {
+                if (wasDrag) resetSurface(true);
+                return;
+            }
+            if (wasDrag) suppressNextClick();
+            const dx = e.clientX - st.x;
+            const dy = e.clientY - st.y;
+            const dt = Math.max(1, Date.now() - st.t);
+            const velocity = Math.abs(dx) / dt;
+            const horizontal = wasDrag || Math.abs(dx) > Math.abs(dy) * 1.15;
+            const shouldSwitch = horizontal && (Math.abs(dx) >= 48 || (Math.abs(dx) >= 28 && velocity >= 0.35));
+            const order = getOrder();
+            const idx = order.indexOf(currentView);
+            const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+            if (shouldSwitch && idx !== -1 && nextIdx >= 0 && nextIdx < order.length) {
+                resetSurface(false);
+                setQuickPanelOpen(false);
+                resetSettingsView();
+                handleViewChange(order[nextIdx]);
+                return;
+            }
+            if (wasDrag) resetSurface(true);
+        };
+        const onPointerCancel = () => {
+            if (tabSwipeRef.current.mode === 'drag') resetSurface(true);
+            tabSwipeRef.current.mode = 'idle';
+            tabSwipeRef.current.id = null;
+        };
+        window.addEventListener('pointerdown', onPointerDown, { passive: true });
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        window.addEventListener('pointerup', onPointerUp, { passive: true });
+        window.addEventListener('pointercancel', onPointerCancel, { passive: true });
+        return () => {
+            window.removeEventListener('pointerdown', onPointerDown);
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', onPointerUp);
+            window.removeEventListener('pointercancel', onPointerCancel);
+            resetSurface(false);
+        };
+    }, [currentView, handleViewChange, hasBlockingOverlay]);
 
     const handleEditEvent = (e: DoseEvent) => { setEditingEvent(e); setIsFormOpen(true); };
 
@@ -812,7 +1360,13 @@ const AppContent = () => {
                 return {
                     label: t('quickadd.button'),
                     icon: 'mark',
-                    onClick: () => setQuickRecordOpen(true),
+                    onClick: () => setQuickDoseBarOpen(open => !open),
+                    toolbar: {
+                        open: quickDoseBarOpen,
+                        label: t('quickadd.button'),
+                        actions: quickDoseActions,
+                        emptyMessage: quickDoseActions.length === 0 ? t('quickadd.empty_hint') : undefined,
+                    },
                 };
             case 'history':
                 return {
@@ -850,20 +1404,21 @@ const AppContent = () => {
         <PrototypeShell
             items={navItems.map(item => ({ id: item.id, label: item.label }))}
             activeId={activeSection}
+            navSide={landscapeNavSide}
             onNavigate={(v) => {
                 resetSettingsView();
                 if (v === 'settings') setSettingsResetTick(t => t + 1);
                 handleViewChange(v as ViewKey);
             }}
             scrollRef={mainScrollRef}
-            fab={quickRecordOpen ? null : shellFab(currentView)}
+            fab={shellFab(currentView)}
         >
                 {/* The milestone notice sits *between* the navigation and the
                     scrolling content, so it is in the shell rather than in a page.
 
                     In flow, not fixed: it takes its own strip of the layout, so it
-                    covers no row of the page, cannot collide with the floating
-                    bottom navigation (which is fixed to the viewport floor), and
+                    covers no row of the page, cannot collide with the shell
+                    navigation (which is anchored separately from page flow), and
                     needs no z-index dance with the rail — as a child of
                     `.m3-shell-body` it inherits the same 80px offset the content
                     does, so from 840 up it starts beside the rail rather than
@@ -885,7 +1440,7 @@ const AppContent = () => {
                         cap here would fight those per-page decisions, and the sticky
                         headers inside each page need to span the column they stick
                         within. */}
-                    <div className="w-full flex-1 flex flex-col">
+                    <div ref={swipeSurfaceRef} className="w-full flex-1 flex flex-col">
                     {currentView === 'home' && (
                         <Home
                             t={t}
@@ -905,7 +1460,7 @@ const AppContent = () => {
                             onNavigateToHistory={() => handleViewChange('history')}
                             onNavigateToLab={() => handleViewChange('lab')}
                             onNavigateToShare={() => handleViewChange('share')}
-                            onNavigateToImport={() => { setImportReturnView('home'); handleViewChange('settings-import'); }}
+                            onNavigateToImport={() => openDataModal('import')}
                             userId={coreSession.user?.userId ?? null}
                             /* Same reason as ShareSettings below: the share feature
                                authenticates against the Core. */
@@ -918,10 +1473,15 @@ const AppContent = () => {
                             aaChartMode={aaChartMode}
                             nowMs={currentTime.getTime()}
                             chartStyle={chartStyle}
+                            onToggleChartStyle={() => setChartStyle(s => (s === '1d' ? 'line' : '1d'))}
                             readingDecimals={readingDecimals}
                             hideAA={hideAA}
-                            quickRecordOpen={quickRecordOpen}
-                            onQuickRecordClose={() => setQuickRecordOpen(false)}
+                            showHomeNextDose={showHomeNextDose}
+                            showHomeChart={showHomeChart}
+                            showHomeRecentDoses={showHomeRecentDoses}
+                            quickDoseBarOpen={quickDoseBarOpen}
+                            onQuickDoseBarClose={closeQuickDoseBar}
+                            onQuickDoseActionsChange={setQuickDoseActions}
                             syncStatus={coreSyncState.status}
                             syncRemoteRevision={coreSyncState.remoteRevision}
                         />
@@ -1035,8 +1595,8 @@ const AppContent = () => {
                             onNavigateToLanguage={() => handleViewChange('settings-language')}
                             onNavigateToAppearance={() => handleViewChange('settings-appearance')}
                             onNavigateToWeight={() => handleViewChange('settings-weight')}
-                            onNavigateToExport={() => handleViewChange('settings-export')}
-                            onNavigateToImport={() => { setImportReturnView('settings'); handleViewChange('settings-import'); }}
+                            onNavigateToExport={() => openDataModal('export')}
+                            onNavigateToImport={() => openDataModal('import')}
                             autoSync={autoSync}
                             setAutoSync={setAutoSync}
                             isLoggedIn={coreSession.isSignedIn}
@@ -1093,6 +1653,14 @@ const AppContent = () => {
                             setChartStyle={setChartStyle}
                             readingDecimals={readingDecimals}
                             setReadingDecimals={setReadingDecimals}
+                            showHomeNextDose={showHomeNextDose}
+                            setShowHomeNextDose={setShowHomeNextDose}
+                            showHomeChart={showHomeChart}
+                            setShowHomeChart={setShowHomeChart}
+                            showHomeRecentDoses={showHomeRecentDoses}
+                            setShowHomeRecentDoses={setShowHomeRecentDoses}
+                            landscapeNavSide={landscapeNavSide}
+                            setLandscapeNavSide={setLandscapeNavSide}
                             onBack={() => handleViewChange('settings')}
                         />
                     )}
@@ -1240,6 +1808,415 @@ const AppContent = () => {
                 initialUsername={prefillUsername}
                 onSignedIn={() => setPrefillUsername('')}
             />
+
+            <AdaptiveSheet
+                open={isDataModalOpen}
+                onClose={() => setIsDataModalOpen(false)}
+                ariaLabel={lang === 'ko' ? '데이터 관리' : 'Data management'}
+                hideCloseButton
+                hideHandle
+            >
+                <div className="data-modal-body">
+                    <div className="data-modal-head">
+                        <h2 className="data-modal-title">{lang === 'ko' ? '데이터 관리' : 'Data management'}</h2>
+                        <button
+                            type="button"
+                            className="data-modal-clear-btn"
+                            onClick={clearAllEvents}
+                            disabled={!events.length}
+                            aria-label={t('drawer.clear')}
+                        >
+                            <Icon icon={Trash2} size={14} />
+                            <span>{t('drawer.clear')}</span>
+                        </button>
+                    </div>
+                    <div className="data-modal-scroll">
+                        {dataModalTab === 'export' ? (
+                            <ExportSection
+                                events={events}
+                                labResults={labResults}
+                                weight={weight}
+                                onExport={handleExportConfirm}
+                                onQuickExport={handleQuickExport}
+                                compact
+                            />
+                        ) : (
+                            <ImportSection
+                                onImportJson={importEventsFromJson}
+                                canOverwrite={Boolean(coreSession.token) && coreSyncState.restoreAvailable}
+                                restoreDisabledReason={
+                                    !coreSession.token ? 'signed-out'
+                                        : coreSyncState.restoreAvailable ? undefined
+                                            : 'server-off'
+                                }
+                                onRestorePreview={restorePreviewFor}
+                                onPreview={previewImport}
+                                review={importReview}
+                                onReviewConsumed={() => setImportReview(null)}
+                            />
+                        )}
+                    </div>
+                    <div className="data-modal-footer">
+                        <button
+                            type="button"
+                            className="data-modal-close-btn"
+                            onClick={() => setIsDataModalOpen(false)}
+                        >
+                            {t('btn.close')}
+                        </button>
+                        <div className="cg data-modal-tabs">
+                            <button
+                                type="button"
+                                className={dataModalTab === 'export' ? 'on' : ''}
+                                onClick={() => setDataModalTab('export')}
+                            >
+                                {lang === 'ko' ? '내보내기' : t('export.title')}
+                            </button>
+                            <button
+                                type="button"
+                                className={dataModalTab === 'import' ? 'on' : ''}
+                                onClick={() => setDataModalTab('import')}
+                            >
+                                {lang === 'ko' ? '가져오기' : t('import.title')}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </AdaptiveSheet>
+
+            <AdaptiveSheet
+                open={isMedPlanModalOpen}
+                onClose={() => setIsMedPlanModalOpen(false)}
+                ariaLabel={lang === 'ko' ? '복용 계획' : t('plan.title')}
+                hideCloseButton
+                hideHandle
+            >
+                <div className="data-modal-body">
+                    <div className="data-modal-head">
+                        <h2 className="data-modal-title">{lang === 'ko' ? '복용 계획' : t('plan.title')}</h2>
+                    </div>
+                    <div className="data-modal-scroll">
+                        <MedPlanSettings
+                            muted="muted"
+                            on="text-m3e-on"
+                            doseTemplates={doseTemplates}
+                            events={events}
+                        />
+                    </div>
+                    <div className="data-modal-footer">
+                        <button
+                            type="button"
+                            className="data-modal-close-btn"
+                            onClick={() => setIsMedPlanModalOpen(false)}
+                        >
+                            {t('btn.close')}
+                        </button>
+                    </div>
+                </div>
+            </AdaptiveSheet>
+
+            <Snackbar
+                open={quickPanelUndo !== null}
+                message={t('quickadd.done').replace('{name}', quickPanelUndo?.name ?? '')}
+                actionLabel={t('quickadd.undo')}
+                onAction={() => {
+                    if (quickPanelUndo) deleteEvent(quickPanelUndo.id);
+                    setQuickPanelUndo(null);
+                }}
+                onClose={() => setQuickPanelUndo(null)}
+            />
+
+            {typeof document !== 'undefined' && createPortal(<>
+                <div
+                    role="button"
+                    tabIndex={0}
+                    className={`home-quick-panel-zone${quickPanelOpen ? ' is-hidden' : ''}`}
+                    aria-expanded={quickPanelOpen}
+                    aria-controls="home-quick-panel"
+                    aria-label={t('home.empty_cta')}
+                    onPointerDown={onQuickHandleDown}
+                    onPointerMove={onQuickHandleMove}
+                    onPointerUp={onQuickHandleUp}
+                    onPointerCancel={onQuickHandleCancel}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setQuickPanelOpen(open => !open);
+                        }
+                    }}
+                >
+                    <span ref={quickHintRef} className="home-quick-panel-hint" aria-hidden="true" />
+                </div>
+
+                <div
+                    ref={quickBackdropRef}
+                    className={`home-quick-panel-backdrop${quickPanelOpen ? ' is-open' : ''}`}
+                    aria-hidden={!quickPanelOpen}
+                    onClick={closeQuickPanel}
+                />
+
+                <section
+                    ref={quickPanelRef}
+                    id="home-quick-panel"
+                    className={`home-quick-panel${quickPanelOpen ? ' is-open' : ''}`}
+                    aria-hidden={!quickPanelOpen}
+                    onPointerDown={onQuickSheetDown}
+                    onPointerMove={onQuickSheetMove}
+                    onPointerUp={onQuickSheetUp}
+                    onPointerCancel={onQuickHandleCancel}
+                    onClickCapture={onQuickSheetClickCapture}
+                >
+                    {/* Top row (furthest reach): low-frequency utility actions */}
+                    <div className="home-quick-panel-top">
+                        <div className="home-quick-panel-utils">
+                            <button
+                                type="button"
+                                className="home-quick-panel-util"
+                                aria-label={shareCopy.action}
+                                onClick={() => {
+                                    closeQuickPanel();
+                                    if (!coreSession.token) { setIsCoreAuthOpen(true); return; }
+                                    handleViewChange('share');
+                                }}
+                            >
+                                <Icon icon={Share2} size={15} />
+                            </button>
+                            <button
+                                type="button"
+                                className="home-quick-panel-util"
+                                onClick={() => { closeQuickPanel(); handleViewChange('account'); }}
+                            >
+                                <Icon icon={UserCircle} size={15} />
+                                <span>{t('nav.account')}</span>
+                            </button>
+                            <button
+                                type="button"
+                                className="home-quick-panel-util"
+                                onClick={() => { closeQuickPanel(); handleViewChange('settings'); }}
+                            >
+                                <Icon icon={SettingsIcon} size={15} />
+                                <span>{t('nav.settings')}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Top row 2: important quick tiles in 2 columns */}
+                    <div className="home-quick-panel-primary-grid">
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => { closeQuickPanel(); handleViewChange('lab'); }}
+                        >
+                            <Icon icon={Info} size={16} />
+                            <span>{t('nav.lab')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                setChartStyle(s => (s === '1d' ? 'line' : '1d'));
+                                closeQuickPanel();
+                            }}
+                        >
+                            <Icon icon={Clock3} size={16} />
+                            <span>{t(chartStyle === '1d' ? 'settings.chart_style.line' : 'settings.chart_style.1d')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
+                                openDataModal('export');
+                            }}
+                        >
+                            <Icon icon={Database} size={16} />
+                            <span>{lang === 'ko' ? '데이터 관리' : 'Data'}</span>
+                        </button>
+                        {!isTransmasc && calibration && calibration.method !== 'off' && calibration.n > 0 && (
+                            <button
+                                type="button"
+                                className="home-quick-panel-tile"
+                                onClick={() => { closeQuickPanel(); handleViewChange('lab-calibration'); }}
+                            >
+                                <Icon icon={Info} size={16} />
+                                <span>{t('cal.current')}</span>
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Top row 3: inline Medication Plans with direct toggle & quick log */}
+                    <div className="home-quick-panel-plans">
+                        <div className="home-quick-panel-section-head">
+                            <span className="home-quick-panel-section-title">
+                                <span>{lang === 'ko' ? '복용 계획' : t('plan.title')}</span>
+                                {quickAllPlans.length > 0 && (
+                                    <span className="home-quick-panel-badge">{quickAllPlans.length}</span>
+                                )}
+                            </span>
+                            <button
+                                type="button"
+                                className="home-quick-panel-link"
+                                onClick={() => { closeQuickPanel(); setIsMedPlanModalOpen(true); }}
+                            >
+                                {lang === 'ko' ? '관리' : t('nav.settings')}
+                            </button>
+                        </div>
+                        {quickAllPlans.length === 0 ? (
+                            <div className="home-quick-panel-plan-empty">
+                                <span>{lang === 'ko' ? '등록된 복용 계획이 없어요' : 'No medication plans yet'}</span>
+                                <button
+                                    type="button"
+                                    className="home-quick-panel-link"
+                                    onClick={() => { closeQuickPanel(); setIsMedPlanModalOpen(true); }}
+                                >
+                                    {lang === 'ko' ? '추가' : t('btn.add')}
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="home-quick-panel-plan-list">
+                                {quickAllPlans.slice(0, 4).map(plan => {
+                                    const st = quickPlanStatusById.get(plan.id);
+                                    const planTitle = plan.alias || t(`ester.${plan.ester}`);
+                                    const cadence = plan.mode === 'hours'
+                                        ? (lang === 'ko' ? `${plan.intervalHours ?? 12}시간마다` : `Every ${plan.intervalHours ?? 12}h`)
+                                        : plan.mode === 'days'
+                                            ? (lang === 'ko' ? `${plan.everyDays ?? 1}일마다` : `Every ${plan.everyDays ?? 1}d`)
+                                            : (lang === 'ko' ? '매일' : 'Daily');
+                                    const sub = !plan.enabled
+                                        ? (lang === 'ko' ? '꺼짐' : 'Off')
+                                        : st?.nextDueUtcMs
+                                            ? `${plan.dose} · ${formatQuickAlertTime(st.nextDueUtcMs)}`
+                                            : `${plan.dose} · ${cadence}`;
+                                    const quickEntry = quickPlanEntries.find(entry => entry.medPlanId === plan.id);
+                                    return (
+                                        <div key={plan.id} className={`home-quick-panel-plan${plan.enabled ? '' : ' is-off'}`}>
+                                            <div className="home-quick-panel-plan-meta">
+                                                <strong>{planTitle}</strong>
+                                                <span>{sub}</span>
+                                            </div>
+                                            <div className="home-quick-panel-plan-actions">
+                                                {plan.enabled && quickEntry && (
+                                                    <button
+                                                        type="button"
+                                                        className="home-quick-panel-plan-log"
+                                                        onClick={() => { logQuickPanelTemplate(quickEntry); closeQuickPanel(); }}
+                                                    >
+                                                        <SpriteIcon id={QUICK_ROUTE_ICON_ID[plan.route ?? 'oral'] ?? 'pill'} />
+                                                        <span>{lang === 'ko' ? '기록' : 'Log'}</span>
+                                                    </button>
+                                                )}
+                                                <Switch
+                                                    checked={plan.enabled}
+                                                    onChange={() => toggleQuickPlanEnabled(plan.id)}
+                                                    label={planTitle}
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Middle: One UI-style notification / alert center */}
+                    <div className="home-quick-panel-alerts">
+                        <div className="home-quick-panel-alerts-head">
+                            <span>{lang === 'ko' ? '알림센터' : 'Notifications'}</span>
+                            {quickAlertCount > 0 && (
+                                <span className="home-quick-panel-badge">{quickAlertCount}</span>
+                            )}
+                        </div>
+                        {quickAlertCount === 0 ? (
+                            <div className="home-quick-panel-alert-empty">
+                                <Icon icon={Clock3} size={15} />
+                                <span>{lang === 'ko' ? '현재 표시할 알림이 없어요' : 'No active notifications'}</span>
+                            </div>
+                        ) : (
+                            <div className="home-quick-panel-patches">
+                                {quickPanelPatches.map(patch => (
+                                    <div key={patch.id} className="home-quick-panel-patch">
+                                        <div className="home-quick-panel-patch-meta">
+                                            <strong>{t(`ester.${patch.ester}`)}</strong>
+                                            <span>{elapsedQuickPatch(patch)}</span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            className="home-quick-panel-chip"
+                                            onClick={() => { removeQuickPatch(patch); closeQuickPanel(); }}
+                                        >
+                                            <SpriteIcon id="peel" />
+                                            <span>{t('home.patch.remove_action')}</span>
+                                        </button>
+                                    </div>
+                                ))}
+                                {quickPlanAlerts.map(({ plan, status, nextDueUtcMs }) => {
+                                    const planTitle = plan.alias || t(`ester.${plan.ester}`);
+                                    const statusText = status === 'overdue'
+                                        ? (lang === 'ko' ? '예정 시간 지남' : 'Overdue')
+                                        : status === 'due_soon'
+                                            ? (lang === 'ko' ? '곧 예정' : 'Due soon')
+                                            : (lang === 'ko' ? '다음 예정' : 'Upcoming');
+                                    const dueLabel = nextDueUtcMs !== null ? `${statusText} · ${formatQuickAlertTime(nextDueUtcMs)}` : statusText;
+                                    const quickEntry = quickPlanEntries.find(entry => entry.medPlanId === plan.id);
+                                    return (
+                                        <div key={plan.id} className={`home-quick-panel-alert${status === 'overdue' ? ' is-overdue' : status === 'due_soon' ? ' is-soon' : ''}`}>
+                                            <div className="home-quick-panel-patch-meta">
+                                                <strong>{planTitle}</strong>
+                                                <span>{dueLabel}</span>
+                                            </div>
+                                            {quickEntry && (
+                                                <button
+                                                    type="button"
+                                                    className="home-quick-panel-chip"
+                                                    onClick={() => { logQuickPanelTemplate(quickEntry); closeQuickPanel(); }}
+                                                >
+                                                    <SpriteIcon id={QUICK_ROUTE_ICON_ID[plan.route ?? 'oral'] ?? 'pill'} />
+                                                    <span>{lang === 'ko' ? '기록' : 'Log'}</span>
+                                                </button>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Bottom (closest thumb reach): frequent quick-logging actions */}
+                    <div className="home-quick-panel-freq">
+                        <div className="home-quick-panel-row">
+                            <button
+                                type="button"
+                                className="home-quick-panel-chip is-primary"
+                                onClick={() => {
+                                    closeQuickPanel();
+                                    handleViewChange('history');
+                                    window.setTimeout(() => setIsQuickAddOpen(true), 0);
+                                }}
+                            >
+                                <span>+ {t('home.empty_cta')}</span>
+                            </button>
+                            {quickPanelTemplates.slice(0, 4).map(template => (
+                                <button
+                                    key={template.id}
+                                    type="button"
+                                    className="home-quick-panel-chip"
+                                    onClick={() => { logQuickPanelTemplate(template); closeQuickPanel(); }}
+                                >
+                                    <SpriteIcon id={QUICK_ROUTE_ICON_ID[template.route] ?? 'pill'} />
+                                    <span>{template.name}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="home-quick-panel-close"
+                        aria-label={t('btn.close')}
+                        onClick={closeQuickPanel}
+                    />
+                </section>
+            </>, document.body)}
         </>
     );
 };

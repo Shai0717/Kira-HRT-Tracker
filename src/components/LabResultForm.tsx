@@ -273,25 +273,39 @@ const LabResultForm: React.FC<LabResultFormProps> = ({ resultToEdit, onSave, onC
         ? new Date(dateStr).toLocaleDateString(LOCALE_MAP[lang] || 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })
         : '—';
     const timeLabel = dateStr
-        ? new Date(dateStr).toLocaleTimeString(LOCALE_MAP[lang] || 'en-US', { hour: '2-digit', minute: '2-digit' })
+        ? new Date(dateStr).toLocaleTimeString(LOCALE_MAP[lang] || 'en-US', { hour: 'numeric', minute: '2-digit' })
         : '';
 
     const timeRow = (
-        <button
-            type="button"
-            onClick={() => setIsTimePageOpen(true)}
-            className="li tap"
-            style={{ width: '100%', border: 0, font: 'inherit', color: 'inherit', textAlign: 'left', borderRadius: 20 }}
-            aria-expanded={isTimePageOpen}
-        >
-            <div className="ic p"><SpriteIcon id="clock" /></div>
-            <div className="tx" style={{ minWidth: 0 }}>
-                <div className="t" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {dateStr ? `${dateLabel} ${timeLabel}` : t('m3e.time.now')}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+                type="button"
+                onClick={() => setIsTimePageOpen(true)}
+                className="li tap"
+                style={{ flex: 1, minWidth: 0, border: 0, font: 'inherit', color: 'inherit', textAlign: 'left', borderRadius: 20 }}
+                aria-expanded={isTimePageOpen}
+            >
+                <div className="ic p"><SpriteIcon id="clock" /></div>
+                <div className="tx" style={{ flex: 1, minWidth: 0 }}>
+                    <div className="t" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {dateStr ? `${dateLabel} ${timeLabel}` : t('m3e.time.now')}
+                    </div>
                 </div>
-            </div>
-            <SpriteIcon id="chev" />
-        </button>
+                <SpriteIcon id="chev" style={{ marginLeft: 'auto', flexShrink: 0 }} />
+            </button>
+            {resultToEdit && onDelete && !showDeleteConfirm && (
+                <button
+                    type="button"
+                    onClick={() => setShowDeleteConfirm(true)}
+                    className="ic-btn danger"
+                    style={{ width: 44, height: 44, flexShrink: 0 }}
+                    aria-label={t('btn.delete')}
+                    title={t('btn.delete')}
+                >
+                    <Icon icon={Trash2} size={19} />
+                </button>
+            )}
+        </div>
     );
 
     const monitoringHeaderRef = React.useRef<HTMLDivElement>(null);
@@ -455,7 +469,11 @@ const LabResultForm: React.FC<LabResultFormProps> = ({ resultToEdit, onSave, onC
                 }}
             />
 
+<<<<<<< Updated upstream
             <div className="hrow" style={{ gap: 8, position: 'sticky', bottom: 0, background: 'var(--sc)', paddingTop: 12, paddingBottom: 2, zIndex: 6, marginTop: 4, borderTop: '1px solid rgba(154,141,149,0.14)' }}>
+=======
+            <div className="hrow" style={{ gap: 8, position: 'sticky', bottom: 0, background: 'transparent', paddingTop: 10, paddingBottom: 2, zIndex: 6, marginTop: 2, borderTop: '1px solid color-mix(in srgb, var(--sch) 80%, transparent)', justifyContent: 'space-between' }}>
+>>>>>>> Stashed changes
                 {showDeleteConfirm ? (
                     <>
                         <span className="sub" style={{ margin: 0, flex: 1 }}>{t('lab.delete_confirm')}</span>
@@ -471,25 +489,13 @@ const LabResultForm: React.FC<LabResultFormProps> = ({ resultToEdit, onSave, onC
                     </>
                 ) : (
                     <>
-                        {resultToEdit && onDelete && (
-                            <button
-                                type="button"
-                                onClick={() => setShowDeleteConfirm(true)}
-                                className="ic-btn danger"
-                                style={{ marginRight: 'auto' }}
-                                aria-label={t('btn.delete')}
-                                title={t('btn.delete')}
-                            >
-                                <Icon icon={Trash2} size={19} />
-                            </button>
-                        )}
                         <button type="button" onClick={onCancel} className="btn x">{t('btn.cancel')}</button>
                         <button
                             type="button"
                             onClick={handleSave}
                             disabled={!canSave || !dateStr}
                             className="btn"
-                            style={{ flex: resultToEdit ? undefined : 1, opacity: canSave && dateStr ? 1 : .4 }}
+                            style={{ minWidth: 112, opacity: canSave && dateStr ? 1 : .4 }}
                         >
                             <Icon icon={Check} size={17} />
                             {t('btn.save')}

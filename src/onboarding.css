@@ -27,6 +27,8 @@
     font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
+    word-break: keep-all;
+    overflow-wrap: break-word;
 }
 
 /* The prototype's shadow is tuned for a dark stage; on the light palette it

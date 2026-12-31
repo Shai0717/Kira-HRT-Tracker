@@ -302,9 +302,18 @@ input[type=number] {
     width: 100%; min-width: 0;
     text-align: center;
     color: currentColor; background: transparent;
+<<<<<<< Updated upstream
     border: 0;
     outline: 0;
+=======
+    border-bottom: 1.5px solid color-mix(in srgb, currentColor 22%, transparent); padding-bottom: 2px;
+    outline: 0; font-variant-numeric: tabular-nums;
+>>>>>>> Stashed changes
     appearance: none;
+    transition: border-color .2s var(--spring-settled);
+}
+.dose-panel .dh-input:focus {
+    border-bottom-color: currentColor;
 }
 .dose-panel .dh-unit { flex: none; font-size: 16px; font-weight: 800; opacity: .82; white-space: nowrap; }
 
@@ -330,7 +339,7 @@ input[type=number] {
 :root:not(.dark) .dose-panel .dose-hero.progest-mode .preset-pill { color: #231932; }
 :root:not(.dark) .dose-panel .dose-hero.hair-mode .preset-pill { color: #082a26; }
 .dose-panel .preset-pill.on {
-    background: var(--onpric); color: var(--pric);
+    background: var(--pri); color: var(--onpri);
     border-radius: 99px; font-weight: 800; transform: scale(1.03);
 }
 .dose-panel .dose-hero.aux-mode .preset-pill.on { background: #ffdea8; color: #4b3812; }
@@ -339,10 +348,16 @@ input[type=number] {
 /* The light-mode colour overrides above are more specific than the base `.on`
    rule, so the selected fill needs an explicit light rule of its own — otherwise
    the label lands dark-on-dark in the amber and secondary heroes. */
+<<<<<<< Updated upstream
 :root:not(.dark) .dose-panel .dose-hero .preset-pill.on { background: var(--onpric); color: var(--pric); }
 :root:not(.dark) .dose-panel .dose-hero.aux-mode .preset-pill.on { background: #2b1b00; color: #ffe4b5; }
 :root:not(.dark) .dose-panel .dose-hero.progest-mode .preset-pill.on { background: #231932; color: #ebe2f6; }
 :root:not(.dark) .dose-panel .dose-hero.hair-mode .preset-pill.on { background: #082a26; color: #d7f2ec; }
+=======
+:root:not(.dark) .dose-panel .dose-hero .preset-pill.on { background: var(--pri); color: var(--onpri); }
+:root:not(.dark) .dose-panel .dose-hero.aux-mode .preset-pill.on { background: var(--onterc); color: var(--terc); }
+:root:not(.dark) .dose-panel .dose-hero.progest-mode .preset-pill.on { background: var(--onsecc); color: var(--secc); }
+>>>>>>> Stashed changes
 
 /* GnRH no-dose card */
 .dose-panel .gnrh-card {
@@ -385,11 +400,11 @@ input[type=number] {
 .dose-panel .peak-bar {
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px; padding: 12px 16px; border-radius: 20px;
-    background: var(--okc); color: var(--ok);
+    background: var(--sc); color: var(--on);
     font-size: 13px; font-weight: 700; margin-bottom: 10px;
 }
 .dose-panel .peak-bar.warn-only { background: var(--warnc); color: var(--warn); }
-.dose-panel .peak-bar b { font-weight: 800; white-space: nowrap; }
+.dose-panel .peak-bar b { font-weight: 800; color: var(--pri); white-space: nowrap; }
 
 /* 5. Segmented list. Only visible `.li` may be a direct child of `.list`. */
 .dose-panel .list { display: flex; flex-direction: column; gap: 3px; }
@@ -485,6 +500,50 @@ input[type=number] {
 .dose-panel .m3e-num-val {
     width: 54px; text-align: center; font-size: 14px; font-weight: 800; color: var(--on);
     font-variant-numeric: tabular-nums;
+}
+
+/* Collapsible dose advisory */
+.dose-panel .li.col-li.advisory-li { gap: 0; }
+.dose-panel .advisory-toggle {
+    width: 100%;
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.dose-panel .advisory-preview {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.dose-panel .advisory-chev {
+    color: var(--var);
+    flex: none;
+    transition: transform .28s var(--spring-settled);
+}
+.dose-panel .advisory-chev.open {
+    transform: rotate(180deg);
+}
+.dose-panel .advisory-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows .28s var(--spring-settled), opacity .2s var(--spring-effects);
+}
+.dose-panel .advisory-collapse.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+.dose-panel .advisory-collapse-inner {
+    overflow: hidden;
+}
+.dose-panel .advisory-body {
+    margin-top: 0;
+    padding: 8px 0 0;
+    line-height: 1.5;
 }
 
 /* 7. Bottom action bar */

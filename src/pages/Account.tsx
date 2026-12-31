@@ -459,6 +459,11 @@ const Account: React.FC<AccountProps> = ({
                         </div>
 
                         <div className="list">
+                            <div className="li" role="button" tabIndex={0} onClick={() => onNavigate('settings')} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('settings'); } }}>
+                                <span className="ic"><SpriteIcon id="set" /></span>
+                                <div className="t"><b>{t('nav.settings')}</b></div>
+                                <SpriteIcon id="chev" />
+                            </div>
                             <div className="li" role="button" tabIndex={0} onClick={() => onNavigate('settings-mcp')} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('settings-mcp'); } }}>
                                 <span className="ic p"><SpriteIcon id="link" /></span>
                                 <div className="t"><b>{t('mcp.title')}</b><span className="s">{t('mcp.row_desc')}</span></div>

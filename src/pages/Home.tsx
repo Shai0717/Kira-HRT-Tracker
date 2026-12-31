@@ -2,9 +2,9 @@ import { useDeviceTimeZone } from '../hooks/useDeviceTimeZone';
 import { ReminderAdjustment } from '../components/ReminderAdjustment';
 import React from 'react';
 import Icon from '../components/Icon';
-import { Info, Share2, AlertTriangle, TriangleWarning, X, Bookmark, Check, ChevronRight, Upload } from '../icons';
+import { Info, Share2, AlertTriangle, TriangleWarning, X, Check, ChevronDown, ChevronRight, Upload } from '../icons';
 import { M3LoadingIndicator } from '@alerix/m3-loading-indicator/react';
-import { DoseEvent, ExtraKey, Route, SimulationResult, LabResult, AntiandrogenChartMode, CalibrationResult, CalibrationRouteKey, getDoseAdvisory, getHormoneLevelAdvisory, isTestosteroneLab, isEstradiolLab, isMonitoringOnlyLab, modelledEvents, antiandrogenReading } from '../../logic';
+import { DoseEvent, Ester, ExtraKey, Route, SimulationResult, LabResult, AntiandrogenChartMode, CalibrationResult, CalibrationRouteKey, getDoseAdvisory, getHormoneLevelAdvisory, isTestosteroneLab, isEstradiolLab, isMonitoringOnlyLab, modelledEvents, antiandrogenReading, interpolateConcentration_CPA } from '../../logic';
 import ResultChart from '../components/ResultChart';
 import FitText from '../components/FitText';
 import EstimateInfoModal from '../components/EstimateInfoModal';
@@ -26,11 +26,14 @@ import {
     SegmentedList,
     SegmentedListItem,
     Snackbar,
-    type LeadingTone,
 } from '../ui/proto';
 import { Icon as SpriteIcon } from '../ui/SvgDefs';
+import type { ShellFabToolbarAction } from '../ui/PrototypeShell';
 import { categoryForEster, modeOf } from '../components/dose_form/catalog';
 import type { CoreSyncStatus } from '../hooks/useCoreSync';
+import { calendarDateIn } from '../../shared/timezone';
+
+export type QuickDoseAction = ShellFabToolbarAction;
 
 interface HomeProps {
     t: (key: string) => string;
@@ -72,13 +75,18 @@ interface HomeProps {
     nowMs: number;
     /** Line or candles for the chart — the same personalization setting. */
     chartStyle: ChartStyle;
+    /** Toggle between line and 1d candle views from the Quick Panel. */
+    onToggleChartStyle?: () => void;
     /** Whether E2/T readings show a decimal place. Default off (whole numbers). */
     readingDecimals: boolean;
     /** Whether the overview hides the anti-androgen reading entirely. */
     hideAA: boolean;
-    /** The shell's FAB opens this sheet; the page owns its content. */
-    quickRecordOpen: boolean;
-    onQuickRecordClose: () => void;
+    showHomeNextDose: boolean;
+    showHomeChart: boolean;
+    showHomeRecentDoses: boolean;
+    quickDoseBarOpen: boolean;
+    onQuickDoseBarClose: () => void;
+    onQuickDoseActionsChange: (actions: QuickDoseAction[]) => void;
     /** Background cloud sync state, surfaced as a subtle pill while syncing. */
     syncStatus?: CoreSyncStatus;
     /** Bumps when a cloud sync applies remote changes locally. */
@@ -139,10 +147,15 @@ const Home: React.FC<HomeProps> = ({
     aaChartMode,
     nowMs,
     chartStyle,
+    onToggleChartStyle,
     readingDecimals,
     hideAA,
-    quickRecordOpen,
-    onQuickRecordClose,
+    showHomeNextDose,
+    showHomeChart,
+    showHomeRecentDoses,
+    quickDoseBarOpen,
+    onQuickDoseBarClose,
+    onQuickDoseActionsChange,
     syncStatus,
     syncRemoteRevision = 0,
 }) => {
@@ -162,8 +175,8 @@ const Home: React.FC<HomeProps> = ({
         if (armedTimer.current) window.clearTimeout(armedTimer.current);
     }, []);
     React.useEffect(() => {
-        if (!quickRecordOpen) setArmedTemplate(null);
-    }, [quickRecordOpen]);
+        if (!quickDoseBarOpen) setArmedTemplate(null);
+    }, [quickDoseBarOpen]);
 
     // M3E contained sync indicator: stays quiet on fast no-op syncs (<250ms),
     // springs in as a tonal circular M3LoadingIndicator during longer syncs,
@@ -295,6 +308,9 @@ const Home: React.FC<HomeProps> = ({
     const shareCopy = getShareCopy(lang);
 
     const doseAdvisory = React.useMemo(() => getDoseAdvisory(events), [events]);
+    const [cpaAdvisoryOpen, setCpaAdvisoryOpen] = React.useState(false);
+    const cpaAdvisoryPanelId = React.useId();
+    React.useEffect(() => setCpaAdvisoryOpen(false), [doseAdvisory?.kind]);
     const hormoneAdvisory = React.useMemo(() => getHormoneLevelAdvisory(labResults), [labResults]);
     const chartEvents = React.useMemo(() => modelledEvents(events), [events]);
     const hormoneLabs = React.useMemo(() => labResults.filter(l => !isMonitoringOnlyLab(l)), [labResults]);
@@ -314,10 +330,65 @@ const Home: React.FC<HomeProps> = ({
     }, [absurd]);
 
     const zone = useDeviceTimeZone();
+    const doseActivityWeeks = React.useMemo(() => {
+        const dosesByDay = new Map<string, number>();
+        for (const event of events) {
+            if (event.route === Route.patchRemove) continue;
+            const key = calendarDateIn(zone, event.timeH * 3_600_000);
+            dosesByDay.set(key, (dosesByDay.get(key) ?? 0) + 1);
+        }
+        const todayKey = calendarDateIn(zone, nowMs);
+        const today = new Date(`${todayKey}T00:00:00.000Z`);
+        const mondayOffset = (today.getUTCDay() + 6) % 7;
+        const firstDay = today.getTime() - (17 * 7 + mondayOffset) * 86_400_000;
+        return Array.from({ length: 18 }, (_, week) =>
+            Array.from({ length: 7 }, (_, day) => {
+                const date = new Date(firstDay + (week * 7 + day) * 86_400_000).toISOString().slice(0, 10);
+                return { date, count: dosesByDay.get(date) ?? 0 };
+            }),
+        );
+    }, [events, nowMs, zone]);
+    const activityMonths = React.useMemo(
+        () => [...new Set(doseActivityWeeks.map(week => week[0].date.slice(0, 7)))].slice(-3),
+        [doseActivityWeeks],
+    );
+    const activityWeekdayLabels = React.useMemo(
+        () => Array.from({ length: 7 }, (_, day) =>
+            new Date(Date.UTC(2024, 0, 1 + day)).toLocaleDateString(lang, { weekday: 'short' }),
+        ),
+        [lang],
+    );
+    const cpaEventCount = events.filter(event => event.ester === Ester.CPA && event.route === Route.oral).length;
+    const cpaDoseAdvisory = !isTransmasc && cpaEventCount > 0
+        && (doseAdvisory?.kind === 'cpa' || doseAdvisory?.kind === 'e2_cpa')
+        ? doseAdvisory
+        : null;
+    const remainingDoseAdvisory = cpaDoseAdvisory ? null : doseAdvisory;
+    const cpaCurrent = simulation && cpaEventCount > 0
+        ? interpolateConcentration_CPA(simulation, nowMs / 3_600_000)
+        : null;
     const antiandrogen = React.useMemo(
         () => antiandrogenReading(events, nowMs / 3_600_000, aaChartMode, zone),
         [events, nowMs, aaChartMode, zone],
     );
+    const showCpaEstimate = !isTransmasc && (cpaEventCount > 0 || antiandrogen.kind === 'none');
+    const calibrateButton = showCalibrate ? (
+        <button
+            type="button"
+            className={`btn x ${cpaDoseAdvisory ? 'home-cpa-alert-calibrate' : 'home-calibrate'}`}
+            style={{
+                alignSelf: 'flex-start', height: 'auto', minHeight: 44,
+                borderRadius: 999, padding: '8px 14px',
+                justifyContent: 'flex-start', textAlign: 'left',
+                whiteSpace: 'normal', lineHeight: 1.35,
+                fontWeight: 500, color: 'var(--var)',
+            }}
+            onClick={onNavigateToLab}
+        >
+            <Icon icon={Info} size={14} className="shrink-0" />
+            <span>{t('advisory.calibrate.cta')}</span>
+        </button>
+    ) : null;
     // The heading is the tile's own slot, not the drug's full name: half a tile
     // cannot hold "Cyproterone Acetate (CPA)" in English, and the value below it
     // is the reading anyway. `label.aa_short.*` is the abbreviated label.
@@ -330,6 +401,7 @@ const Home: React.FC<HomeProps> = ({
     const [showOverdue, setShowOverdue] = React.useState(false);
     const [showSuspectImport, setShowSuspectImport] = React.useState(false);
     const [showCalDetail, setShowCalDetail] = React.useState(false);
+
     const suspiciousOralE2 = React.useMemo(
         () => (isTransmasc ? [] : findSuspiciousImportedOralE2(events)),
         [events, isTransmasc],
@@ -394,8 +466,8 @@ const Home: React.FC<HomeProps> = ({
     const primaryDecimals = readingDecimals ? 1 : 0;
 
     const pricePair = isTransmasc
-        ? { label: t('label.total_t'), value: currentT.toFixed(0), unit: 'ng/dl' }
-        : { label: t('label.e2'), value: currentLevel.toFixed(primaryDecimals), unit: 'pg/ml' };
+        ? { label: t('label.total_t'), value: currentT.toFixed(0), unit: 'ng/dL' }
+        : { label: t('label.e2'), value: currentLevel.toFixed(primaryDecimals), unit: 'pg/mL' };
 
     const sinceParts = antiandrogen.kind === 'since'
         ? formatRelativeParts(nowSec - antiandrogen.sinceH * 3600, nowSec, t)
@@ -452,17 +524,18 @@ const Home: React.FC<HomeProps> = ({
         [doseTemplates, planState.entries],
     );
 
-    const logTemplate = (template: DoseTemplate) => {
+    const logTemplate = React.useCallback((template: DoseTemplate) => {
         const event = templateToEvent(template, crypto.randomUUID(), Date.now() / 3600000);
         const plan = planState.entries.find(entry => entry.id === template.id);
         if (plan) event.medPlanId = plan.medPlanId;
         onAddEvent(event);
-        onQuickRecordClose();
+        onQuickDoseBarClose();
         setUndo({ kind: 'dose', id: event.id, name: template.name });
-    };
+    }, [planState.entries, onAddEvent, onQuickDoseBarClose]);
+
 
     /** The × control: arm on the first tap, delete on the second. */
-    const armTemplateDelete = (id: string) => {
+    const armTemplateDelete = React.useCallback((id: string) => {
         if (armedTimer.current) window.clearTimeout(armedTimer.current);
         if (armedTemplate === id) {
             setArmedTemplate(null);
@@ -471,7 +544,45 @@ const Home: React.FC<HomeProps> = ({
         }
         setArmedTemplate(id);
         armedTimer.current = window.setTimeout(() => setArmedTemplate(null), 3000);
-    };
+    }, [armedTemplate, onDeleteDoseTemplate]);
+
+    const logTemplateRef = React.useRef(logTemplate);
+    logTemplateRef.current = logTemplate;
+    const armTemplateDeleteRef = React.useRef(armTemplateDelete);
+    armTemplateDeleteRef.current = armTemplateDelete;
+    const quickDoseActions = React.useMemo(
+        () => orderedTemplates.map(template => {
+            const deletable = !!onDeleteDoseTemplate && doseTemplates.some(d => d.id === template.id);
+            const armed = deletable && armedTemplate === template.id;
+            return {
+                id: template.id,
+                label: template.name,
+                title: `${template.name} · ${template.doseMG.toFixed(2)} mg`,
+                icon: <SpriteIcon id={ROUTE_ICON_ID[template.route] ?? 'pill'} />,
+                onClick: () => logTemplateRef.current(template),
+                onDelete: deletable ? () => armTemplateDeleteRef.current(template.id) : undefined,
+                deleteLabel: t('btn.delete'),
+                deleteArmedLabel: t('quickadd.arm_delete'),
+                deleteArmed: armed,
+            };
+        }),
+        [orderedTemplates, onDeleteDoseTemplate, doseTemplates, armedTemplate, t],
+    );
+    const quickDoseActionsRef = React.useRef(quickDoseActions);
+    quickDoseActionsRef.current = quickDoseActions;
+    const quickDoseSignature = JSON.stringify(
+        {
+            actions: quickDoseActions.map(({ id, label, title, deleteLabel, deleteArmedLabel, deleteArmed }) =>
+                [id, label, title, deleteLabel, deleteArmedLabel, deleteArmed],
+            ),
+            templates: orderedTemplates.map(({ id, name, doseMG, ester, route, extras, createdAt }) =>
+                [id, name, doseMG, ester, route, extras, createdAt],
+            ),
+        },
+    );
+    React.useEffect(() => {
+        onQuickDoseActionsChange(quickDoseActionsRef.current);
+    }, [quickDoseSignature, onQuickDoseActionsChange]);
 
     const timeLabel = (timeH: number): string =>
         new Date(timeH * 3_600_000).toLocaleString(lang, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -488,72 +599,6 @@ const Home: React.FC<HomeProps> = ({
             />
             <OverdueSheet statuses={planState.statuses} isOpen={showOverdue} onClose={() => setShowOverdue(false)} t={t} onIgnore={ignoreOccurrences} />
 
-            <AdaptiveSheet open={quickRecordOpen} onClose={onQuickRecordClose} title={t('quickadd.button')}>
-                {orderedTemplates.length === 0 ? (
-                    <div
-                        className="d-col"
-                        style={{
-                            minHeight: 220,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: 8,
-                            textAlign: 'center',
-                        }}
-                    >
-                        <span className="ic" style={{ width: 48, height: 48, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'var(--sch)', color: 'var(--var)' }}>
-                            <Icon icon={Bookmark} size={22} />
-                        </span>
-                        <p className="sub" style={{ margin: 0, maxWidth: 280 }}>{t('quickadd.empty_hint')}</p>
-                    </div>
-                ) : (
-                    <SegmentedList label={t('quickadd.button')}>
-                        {orderedTemplates.map(template => {
-                            const category = categoryForEster(modeOf(isTransmasc), template.ester);
-                            const tone: LeadingTone = category === 'aa' || category === 'cycle'
-                                ? 'amber'
-                                : category === 'progest' || category === 'hair'
-                                    ? 'secondary'
-                                    : 'primary';
-                            // Only saved doses can be deleted; a plan's generated entry
-                            // belongs to the plan, not to this list.
-                            const deletable = !!onDeleteDoseTemplate
-                                && doseTemplates.some(d => d.id === template.id);
-                            const armed = deletable && armedTemplate === template.id;
-                            return (
-                                <SegmentedListItem
-                                    key={template.id}
-                                    sprite={ROUTE_ICON_ID[template.route] ?? 'pill'}
-                                    leadingTone={tone}
-                                    title={template.name}
-                                    subtitle={armed
-                                        ? t('quickadd.arm_delete')
-                                        : `${t(`route.${template.route}`)} · ${template.doseMG.toFixed(2)} mg`}
-                                    trailing={deletable ? (
-                                        <span className={`qrec-x${armed ? ' on' : ''}`} aria-hidden="true">
-                                            <Icon icon={X} size={18} />
-                                        </span>
-                                    ) : undefined}
-                                    onClick={(e) => {
-                                        // The right 48px is the × target, measured rather
-                                        // than nested: a button inside a button is invalid
-                                        // markup and steals the row's own click.
-                                        if (deletable) {
-                                            const rect = e.currentTarget.getBoundingClientRect();
-                                            if (e.clientX >= rect.right - 48) {
-                                                armTemplateDelete(template.id);
-                                                return;
-                                            }
-                                            if (armed) { setArmedTemplate(null); return; }
-                                        }
-                                        logTemplate(template);
-                                    }}
-                                />
-                            );
-                        })}
-                    </SegmentedList>
-                )}
-            </AdaptiveSheet>
-
             <Snackbar
                 open={undo !== null}
                 message={t(undo?.kind === 'ignore' ? 'plan.overdue_ignored' : 'quickadd.done').replace('{name}', undo?.name ?? '')}
@@ -565,6 +610,7 @@ const Home: React.FC<HomeProps> = ({
                 }}
                 onClose={() => setUndo(null)}
             />
+
 
             <div className="hrow home-hrow">
                 <h1>{t('nav.home')}</h1>
@@ -791,9 +837,9 @@ const Home: React.FC<HomeProps> = ({
                 )}
             </AdaptiveSheet>
 
-            {planState.overdue && (
+            {showHomeNextDose && planState.overdue && (
                 <div
-                    className="card tap anim-in"
+                    className="card tap anim-in home-next-plan"
                     onClick={() => setShowOverdue(true)}
                     role="button"
                     tabIndex={0}
@@ -897,19 +943,20 @@ const Home: React.FC<HomeProps> = ({
                     </div>
                 </div>
             ) : (
-                <div className="d-grid">
+                <div className="d-grid home-dashboard-grid">
                     <div className="d-col">
-                        <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: 10 }}>
+                        <div className="home-summary-tiles">
                             <div
                                 className="tile"
                                 data-m
-                                style={{ ['--mo' as string]: '46px 14px 46px 14px', background: 'var(--pric)', color: 'var(--onpric)', borderRadius: 28, minHeight: 136 }}
+                                style={{ ['--mo' as string]: '46px 14px 46px 14px', minHeight: 136 }}
                             >
-                                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                                    <span className="l">{pricePair.label}</span>
+                                <span className="home-summary-label">
+                                    <span className={`home-summary-dot ${isTransmasc ? 't' : 'e2'}`} aria-hidden="true" />
+                                    <span className="l">{pricePair.label}{isTransmasc ? '' : ' (E2)'}</span>
                                     <button
                                         type="button"
-                                        className="chip"
+                                        className="chip home-summary-info"
                                         style={{ background: 'rgba(255,255,255,.16)', color: 'inherit', padding: '5px 10px' }}
                                         aria-label={t('status.read_me')}
                                         onClick={() => setIsEstimateInfoOpen(true)}
@@ -917,13 +964,25 @@ const Home: React.FC<HomeProps> = ({
                                         <Icon icon={Info} size={13} />
                                     </button>
                                 </span>
-                                <div style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-1.5px', lineHeight: 1, minWidth: 0 }}>
+                                <div className="home-primary-reading" style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-1.5px', lineHeight: 1, minWidth: 0, fontVariantNumeric: 'tabular-nums' }}>
                                     <FitText minRatio={0.44}>
                                         <span>{pricePair.value}</span>
-                                        <span style={{ fontSize: '.3em', fontWeight: 800, marginLeft: 4, letterSpacing: 0 }}>{pricePair.unit}</span>
+                                        <span style={{ fontSize: 13, fontWeight: 700, marginLeft: 4, letterSpacing: 0, lineHeight: 1, opacity: 0.72 }}>{pricePair.unit}</span>
                                     </FitText>
                                 </div>
-                                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                                {!isTransmasc && <div
+                                    className="home-summary-meter"
+                                    aria-hidden="true"
+                                    style={{
+                                        '--meter-position': `${Math.max(0, Math.min(100, currentLevel / 350 * 100))}%`,
+                                        '--meter-start': `${100 / 350 * 100}%`,
+                                        '--meter-width': `${150 / 350 * 100}%`,
+                                    } as React.CSSProperties}
+                                >
+                                    <span className="home-summary-meter-target" />
+                                    <span className="home-summary-meter-marker" />
+                                </div>}
+                                <span className="home-summary-status">
                                     {currentStatus ? (
                                         <span className="chip" style={statusChipStyle}>{t(currentStatus.label)}</span>
                                     ) : <span />}
@@ -936,7 +995,7 @@ const Home: React.FC<HomeProps> = ({
                                             if (!authToken) { onAuthRequired(); return; }
                                             onNavigateToShare();
                                         }}
-                                        className="chip"
+                                        className="chip home-summary-share"
                                         style={{ background: 'rgba(255,255,255,.16)', color: 'inherit', padding: '5px 10px', opacity: events.length ? 1 : .45 }}
                                     >
                                         <Icon icon={Share2} size={13} />
@@ -949,36 +1008,103 @@ const Home: React.FC<HomeProps> = ({
                                 category, not a feminizing level, and it must stay visible
                                 even while a patch is being worn. Patches get their own
                                 rows below instead of displacing it. */}
-                            {!hideAA && antiandrogen.kind !== 'none' ? (
-                                <div className="tile b" data-m style={{ ['--mo' as string]: '28px', minHeight: 136 }}>
-                                    <span className="l">{aaPair.label}</span>
-                                    <div style={{ fontSize: 44, fontWeight: 800, lineHeight: 1, letterSpacing: '-.5px', minWidth: 0 }}>
-                                        <FitText minRatio={0.42}>
-                                            <span>{aaPair.value || '--'}</span>
-                                            {aaPair.unit ? (
-                                                <span style={{ fontSize: '.34em', fontWeight: 800, marginLeft: 4, letterSpacing: 0 }}>{aaPair.unit}</span>
-                                            ) : null}
-                                        </FitText>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="tile b" data-m style={{ ['--mo' as string]: '28px', minHeight: 136 }}>
-                                    <span className="l">{t('home.last_dose.label')}</span>
-                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, minWidth: 0 }}>
-                                        <span style={{ fontSize: 48, fontWeight: 800, lineHeight: .92, letterSpacing: '-1.5px', minWidth: 0 }}>
-                                            <FitText minRatio={0.42}>{lastDoseValue}</FitText>
-                                        </span>
-                                        {lastDoseUnit ? (
+                            <div
+                                className={`tile b home-secondary-tile${showCpaEstimate ? ' has-cpa-estimate' : ''}${showCpaEstimate && cpaDoseAdvisory ? ' is-clickable' : ''}`}
+                                data-m
+                                style={{ ['--mo' as string]: '28px', minHeight: 136 }}
+                                role={showCpaEstimate && cpaDoseAdvisory ? 'button' : undefined}
+                                tabIndex={showCpaEstimate && cpaDoseAdvisory ? 0 : undefined}
+                                aria-expanded={showCpaEstimate && cpaDoseAdvisory ? cpaAdvisoryOpen : undefined}
+                                aria-controls={showCpaEstimate && cpaDoseAdvisory ? cpaAdvisoryPanelId : undefined}
+                                aria-label={showCpaEstimate && cpaDoseAdvisory ? t(`advisory.${cpaDoseAdvisory.kind}.title`) : undefined}
+                                onClick={showCpaEstimate && cpaDoseAdvisory ? () => setCpaAdvisoryOpen(open => !open) : undefined}
+                                onKeyDown={showCpaEstimate && cpaDoseAdvisory ? (e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        setCpaAdvisoryOpen(open => !open);
+                                    }
+                                } : undefined}
+                            >
+                                <span className="home-summary-label">
+                                    <span className={`home-summary-dot ${showCpaEstimate ? 'cpa' : 'other'}`} aria-hidden="true" />
+                                    <span className="l home-secondary-label-desktop">
+                                        {showCpaEstimate
+                                            ? t('label.cpa_estimated')
+                                            : !hideAA && antiandrogen.kind !== 'none'
+                                                ? aaPair.label
+                                                : t('home.last_dose.label')}
+                                    </span>
+                                    <span className="l home-secondary-label-mobile">
+                                        {showCpaEstimate ? t('label.cpa_estimated') : aaPair.label}
+                                    </span>
+                                </span>
+                                <div className="home-secondary-reading">
+                                    <span className="home-secondary-reading-desktop" style={{ display: 'flex', alignItems: 'baseline', gap: 6, minWidth: 0, fontSize: 44, fontWeight: 800, lineHeight: 1, letterSpacing: '-.5px' }}>
+                                        {showCpaEstimate ? (
+                                            <>
+                                                <FitText minRatio={0.42}>
+                                                    <span>{cpaCurrent === null ? '—' : cpaCurrent.toFixed(1)}</span>
+                                                </FitText>
+                                                {cpaCurrent !== null && (
+                                                    <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.1, opacity: .82, whiteSpace: 'nowrap' }}>ng/mL</span>
+                                                )}
+                                            </>
+                                        ) : !hideAA && antiandrogen.kind !== 'none' ? (
+                                            <FitText minRatio={0.42}>
+                                                <span>{aaPair.value || '--'}</span>
+                                                {aaPair.unit ? (
+                                                    <span style={{ fontSize: '.34em', fontWeight: 800, marginLeft: 4, letterSpacing: 0 }}>{aaPair.unit}</span>
+                                                ) : null}
+                                            </FitText>
+                                        ) : (
+                                            <span style={{ fontSize: 48, fontWeight: 800, lineHeight: .92, letterSpacing: '-1.5px', minWidth: 0 }}>
+                                                <FitText minRatio={0.42}>{lastDoseValue}</FitText>
+                                            </span>
+                                        )}
+                                        {!showCpaEstimate && (!hideAA && antiandrogen.kind !== 'none' ? aaPair.unit : lastDoseUnit) ? (
                                             <span style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.1, opacity: .82, whiteSpace: 'nowrap' }}>
-                                                {lastDoseUnit}
+                                                {!hideAA && antiandrogen.kind !== 'none' ? aaPair.unit : lastDoseUnit}
                                             </span>
                                         ) : null}
+                                    </span>
+                                    {showCpaEstimate && (
+                                        <span className="home-secondary-reading-mobile">
+                                            <span className="home-cpa-value">
+                                                <span>{cpaCurrent === null ? '—' : cpaCurrent.toFixed(1)}</span>
+                                                {cpaCurrent !== null && <small>ng/mL</small>}
+                                            </span>
+                                        </span>
+                                    )}
+                                    {showCpaEstimate && !cpaEventCount && (
+                                        <span className="home-cpa-no-data">{t('home.cpa_no_data')}</span>
+                                    )}
+                                </div>
+                                {showCpaEstimate && cpaDoseAdvisory ? (
+                                    <span className="home-cpa-caption">
+                                        <span style={{ display: 'inline-flex', flex: 'none', marginRight: 6 }}>
+                                            <Icon icon={AlertTriangle} size={12} />
+                                        </span>
+                                        <span>{t(`advisory.${cpaDoseAdvisory.kind}.title`)}</span>
+                                    </span>
+                                ) : <span />}
+                            </div>
+                            {showCpaEstimate && cpaDoseAdvisory && (
+                                <div className="home-cpa-alert-row">
+                                    <div
+                                        id={cpaAdvisoryPanelId}
+                                        className="disclosure"
+                                        data-open={cpaAdvisoryOpen}
+                                        aria-hidden={!cpaAdvisoryOpen}
+                                        inert={!cpaAdvisoryOpen}
+                                    >
+                                        <div className="disclosure-inner">
+                                            <div className="home-cpa-alert-details">
+                                                <strong className="home-cpa-alert-details-title">{t(`advisory.${cpaDoseAdvisory.kind}.title`)}</strong>
+                                                <p>{t(`advisory.${cpaDoseAdvisory.kind}.body`)}</p>
+                                                {calibrateButton}
+                                            </div>
+                                        </div>
                                     </div>
-                                    {/* The worn patch is the strip below, never a third line
-                                        in this tile: "wearing … for 10 days" reflowed the
-                                        label and the reading into a block that no longer fit
-                                        half a tile, and the strip says it once already. */}
-                                    <span />
                                 </div>
                             )}
                         </div>
@@ -1005,35 +1131,19 @@ const Home: React.FC<HomeProps> = ({
                             </div>
                         )}
 
-                        {(doseAdvisory || hormoneAdvisory || showCalibrate) && (
+                        {(remainingDoseAdvisory || hormoneAdvisory || (showCalibrate && !cpaDoseAdvisory)) && (
                             <div className="d-col" style={{ gap: 4 }}>
-                                {doseAdvisory && (
-                                    <p className="sub" style={{ margin: '0 6px', color: 'var(--warn)' }}>{t(`advisory.${doseAdvisory.kind}.body`)}</p>
+                                {remainingDoseAdvisory && (
+                                    <p className="sub" style={{ margin: '0 6px', color: 'var(--warn)' }}>{t(`advisory.${remainingDoseAdvisory.kind}.body`)}</p>
                                 )}
                                 {hormoneAdvisory && (
                                     <p className="sub" style={{ margin: '0 6px', color: 'var(--warn)' }}>{t(`advisory.hormone_${hormoneAdvisory.kind}.body`)}</p>
                                 )}
-                                {showCalibrate && (
-                                    <button
-                                        type="button"
-                                        className="btn x"
-                                        style={{
-                                            alignSelf: 'flex-start', height: 'auto', minHeight: 44,
-                                            borderRadius: 999, padding: '8px 14px',
-                                            justifyContent: 'flex-start', textAlign: 'left',
-                                            whiteSpace: 'normal', lineHeight: 1.35,
-                                            fontWeight: 500, color: 'var(--var)',
-                                        }}
-                                        onClick={onNavigateToLab}
-                                    >
-                                        <Icon icon={Info} size={14} className="shrink-0" />
-                                        <span>{t('advisory.calibrate.cta')}</span>
-                                    </button>
-                                )}
+                                {!cpaDoseAdvisory && calibrateButton}
                             </div>
                         )}
 
-                        <div className="card">
+                        {showHomeChart && <div className="card">
                             <ResultChart
                                 sim={simulation}
                                 events={chartEvents}
@@ -1045,12 +1155,57 @@ const Home: React.FC<HomeProps> = ({
                                 hasRouteCalibration={Boolean(!isTransmasc && calibrationRouteIsolation && calibration?.routes?.some(r => r.calibrated))}
                                 isDarkMode={isDarkMode}
                                 chartStyle={chartStyle}
+                                dashboardMockup
+                                title={t('chart.today')}
                                 tall
                             />
-                        </div>
+                        </div>}
+                        <section className="card home-dose-activity" aria-label={t('home.activity_title')}>
+                            <h2 className="home-dose-activity-title">{t('home.activity_title')}</h2>
+                            <div className="home-dose-activity-layout">
+                                <div className="home-dose-activity-weekdays" aria-hidden="true">
+                                    {activityWeekdayLabels.map((label, day) => (
+                                        <span key={day}>{day === 0 || day === 2 || day === 4 ? label : ''}</span>
+                                    ))}
+                                </div>
+                                <div className="home-dose-activity-scroll">
+                                    <div className="home-dose-activity-months" aria-hidden="true">
+                                        {doseActivityWeeks.map((week, index) => {
+                                            const monthKey = week[0].date.slice(0, 7);
+                                            if (!activityMonths.includes(monthKey)) return null;
+                                            if (index > 0 && doseActivityWeeks[index - 1][0].date.slice(0, 7) === monthKey) return null;
+                                            const month = new Date(`${week[0].date}T00:00:00.000Z`).toLocaleDateString(lang, { month: 'short' });
+                                            return <span key={week[0].date} style={{ gridColumn: index + 1, gridRow: 1 }}>{month}</span>;
+                                        })}
+                                    </div>
+                                    <div className="home-dose-activity-weeks">
+                                        {doseActivityWeeks.map(week => (
+                                            <div className="home-dose-activity-week" key={week[0].date}>
+                                                {week.map(day => {
+                                                    const date = new Date(`${day.date}T00:00:00.000Z`).toLocaleDateString(lang, { month: 'short', day: 'numeric' });
+                                                    const label = day.count === 1
+                                                        ? t('home.activity_day_one').replace('{date}', date)
+                                                        : t('home.activity_day_many').replace('{date}', date).replace('{n}', String(day.count));
+                                                    return (
+                                                        <span
+                                                            key={day.date}
+                                                            className={`home-dose-activity-day${day.date === calendarDateIn(zone, nowMs) ? ' is-today' : ''}`}
+                                                            role="img"
+                                                            aria-label={label}
+                                                            title={label}
+                                                            style={{ '--activity-fill': `${Math.min(80, day.count * 32)}%` } as React.CSSProperties}
+                                                        />
+                                                    );
+                                                })}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
                     </div>
 
-                    <div className="d-col">
+                    {showHomeRecentDoses && <div className="d-col home-recent-doses">
                         <div className="lab" style={{ marginTop: 2 }}>{t('orderbook.title')}</div>
                         <div className="list bigic">
                             {recent.map(event => {
@@ -1090,7 +1245,7 @@ const Home: React.FC<HomeProps> = ({
                                 );
                             })}
                         </div>
-                    </div>
+                    </div>}
                 </div>
             )}
         </div>

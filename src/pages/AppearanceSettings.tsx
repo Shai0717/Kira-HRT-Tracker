@@ -4,6 +4,7 @@ import Switch from '../components/Switch';
 import { ColorPickerSheet } from '../components/ColorPickerSheet';
 import { Check, Palette, Sparkles } from '../icons';
 import { useTranslation } from '../contexts/LanguageContext';
+<<<<<<< Updated upstream
 import { AppTheme, ChartStyle, KEY_COLOR_PRESETS, KeyColor } from '../constants';
 import {
     applyMaterialTheme,
@@ -13,6 +14,9 @@ import {
     isCustomHexColor,
     resolveSeedHex,
 } from '../utils/materialTheme';
+=======
+import { AppTheme, ChartStyle, KeyColor, LandscapeNavSide } from '../constants';
+>>>>>>> Stashed changes
 import { ConnectedButtonGroup, HeaderBack, SegmentedList, SegmentedListItem } from '../ui/proto';
 
 interface AppearanceSettingsProps {
@@ -26,11 +30,20 @@ interface AppearanceSettingsProps {
     /** Whether E2/T readings show a decimal place. */
     readingDecimals: boolean;
     setReadingDecimals: (v: boolean) => void;
+    showHomeNextDose: boolean;
+    setShowHomeNextDose: (v: boolean) => void;
+    showHomeChart: boolean;
+    setShowHomeChart: (v: boolean) => void;
+    showHomeRecentDoses: boolean;
+    setShowHomeRecentDoses: (v: boolean) => void;
+    landscapeNavSide: LandscapeNavSide;
+    setLandscapeNavSide: (side: LandscapeNavSide) => void;
     onBack: () => void;
 }
 
 /** The chart's draw styles, in display order — see `ChartStyle`. */
 const CHART_STYLES: readonly ChartStyle[] = ['line', '1d'];
+const LANDSCAPE_NAV_SIDES: readonly LandscapeNavSide[] = ['left', 'right'];
 
 const TriSwatch: React.FC<{
     top: string;
@@ -93,7 +106,12 @@ const TriSwatch: React.FC<{
 const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
     theme, setTheme, keyColor, setKeyColor,
     chartStyle, setChartStyle,
-    readingDecimals, setReadingDecimals, onBack,
+    readingDecimals, setReadingDecimals,
+    showHomeNextDose, setShowHomeNextDose,
+    showHomeChart, setShowHomeChart,
+    showHomeRecentDoses, setShowHomeRecentDoses,
+    landscapeNavSide, setLandscapeNavSide,
+    onBack,
 }) => {
     const { t } = useTranslation();
     const [pickerOpen, setPickerOpen] = useState(false);
@@ -306,8 +324,42 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                         <b>{t('settings.reading_decimals')}</b>
                         <span className="s" style={{ whiteSpace: 'normal' }}>{t('settings.reading_decimals_desc')}</span>
                     </div>
-                    <Switch checked={readingDecimals} onChange={setReadingDecimals} />
+                    <Switch checked={readingDecimals} onChange={setReadingDecimals} label={t('settings.reading_decimals')} />
                 </div>
+            </SegmentedList>
+
+            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div>
+                    <b style={{ fontSize: 15 }}>{t('settings.landscape_nav_side')}</b>
+                    <p className="sub" style={{ margin: '6px 0 0', whiteSpace: 'normal' }}>
+                        {t('settings.landscape_nav_side_desc')}
+                    </p>
+                </div>
+                <ConnectedButtonGroup
+                    options={LANDSCAPE_NAV_SIDES.map(side => ({
+                        value: side,
+                        label: t(`settings.landscape_nav_side.${side}`),
+                    }))}
+                    value={landscapeNavSide}
+                    onChange={setLandscapeNavSide}
+                    label={t('settings.landscape_nav_side')}
+                />
+            </div>
+
+            <div className="lab">{t('settings.home_layout')}</div>
+            <SegmentedList label={t('settings.home_layout')}>
+                {[
+                    { label: t('settings.home_show_next_dose'), checked: showHomeNextDose, onChange: setShowHomeNextDose },
+                    { label: t('settings.home_show_chart'), checked: showHomeChart, onChange: setShowHomeChart },
+                    { label: t('settings.home_show_recent'), checked: showHomeRecentDoses, onChange: setShowHomeRecentDoses },
+                ].map(option => (
+                    <div className="li" key={option.label} style={{ cursor: 'default' }}>
+                        <div className="t">
+                            <b>{option.label}</b>
+                        </div>
+                        <Switch checked={option.checked} onChange={option.onChange} label={option.label} />
+                    </div>
+                ))}
             </SegmentedList>
 
             <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

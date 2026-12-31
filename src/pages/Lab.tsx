@@ -1,9 +1,15 @@
+<<<<<<< Updated upstream
 import { dayKeyIn, deviceTimeZone, originalTimeLabel, recordInstant } from '../../shared/timezone';
 import React, { useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+=======
+import { deviceTimeZone, originalTimeLabel, recordInstant } from '../../shared/timezone';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
+>>>>>>> Stashed changes
 import { Virtuoso } from 'react-virtuoso';
 import Icon from '../components/Icon';
-import { ChevronDown, Check, PenLine, Trash2 } from '../icons';
+import { ChevronDown, Check, PenLine, Trash2, Plus, Scan } from '../icons';
 import { LabResult, LabItem, labItems, DoseEvent, getMonitoringNotices, getRecheckReminders, visibleRecheckReminders, recheckDueKey, CalibrationMethod, CalibrationResult, CalibrationPoint, getHormoneLevelAdvisory, Ester, RecheckIntervals, OcrModelTier } from '../../logic';
 import type { Lang } from '../i18n/types';
 import { createDayLabelFormatter, formatDate, formatTime, LOCALE_MAP } from '../utils/helpers';
@@ -72,6 +78,15 @@ interface LabProps {
     isScanOpen: boolean;
     setIsScanOpen: (open: boolean) => void;
 }
+
+const formatLabUnit = (unit: string): string => {
+    const lower = unit.toLowerCase();
+    if (lower === 'pg/ml') return 'pg/mL';
+    if (lower === 'ng/dl') return 'ng/dL';
+    if (lower === 'pmol/l') return 'pmol/L';
+    if (lower === 'nmol/l') return 'nmol/L';
+    return unit;
+};
 
 /** A local ISO string for `datetime-local`, which is what the picker round-trips. */
 const localIso = (date: Date): string =>
@@ -144,11 +159,12 @@ const LabItemRow: React.FC<{
         : item.kind === 'T'
             ? t('scan.analyte_t')
             : t(`monitor.${item.kind.toLowerCase()}`);
+    const unitLabel = formatLabUnit(item.unit);
     const subtitle = [
         grouped ? formatTime(d, deviceTimeZone()) : `${formatDate(d, lang, deviceTimeZone())} · ${formatTime(d, deviceTimeZone())}`,
         originalTimeLabel(res, deviceTimeZone(), LOCALE_MAP[lang]),
         analyte,
-        ...(item.uln !== undefined ? [`${t('monitor.uln')} ${item.uln} ${item.unit}`] : []),
+        ...(item.uln !== undefined ? [`${t('monitor.uln')} ${item.uln} ${unitLabel}`] : []),
     ].filter(Boolean).join(' · ');
     const tone = item.kind === 'E2' ? 'p' : item.kind === 'T' ? 'am' : '';
 
@@ -158,7 +174,7 @@ const LabItemRow: React.FC<{
                 <SpriteIcon id="drop" />
             </span>
             <div className="t">
-                <b className="nw">{`${item.value} ${item.unit}`}</b>
+                <b className="nw">{`${item.value} ${unitLabel}`}</b>
                 <span className="s">{subtitle}</span>
             </div>
             {point ? <CalibrationCompare point={point} t={t} /> : null}
@@ -368,6 +384,49 @@ const Lab: React.FC<LabProps> = ({
     const [journalDate, setJournalDate] = useState(() => localIso(new Date()));
     const [journalNote, setJournalNote] = useState('');
     const [journalPickerOpen, setJournalPickerOpen] = useState(false);
+    const [quickJournalOpen, setQuickJournalOpen] = useState(false);
+    const [quickJournalMode, setQuickJournalMode] = useState<'compose' | 'list' | 'edit' | 'time'>('compose');
+    const [quickJournalEditing, setQuickJournalEditing] = useState<JournalEntry | null>(null);
+    const [quickJournalNote, setQuickJournalNote] = useState('');
+    const quickJournalInputRef = useRef<HTMLTextAreaElement | null>(null);
+    const [isDesktop, setIsDesktop] = useState(() =>
+        typeof document !== 'undefined' && document.body.classList.contains('desktop'),
+    );
+    useEffect(() => {
+        const update = () => setIsDesktop(document.body.classList.contains('desktop'));
+        update();
+        const mo = new MutationObserver(update);
+        mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        return () => mo.disconnect();
+    }, []);
+    useBackHandler(quickJournalOpen, () => {
+        setQuickJournalOpen(false);
+        return true;
+    });
+    useEffect(() => {
+        if (!quickJournalOpen) return;
+        const timer = quickJournalMode === 'compose'
+            ? window.setTimeout(() => quickJournalInputRef.current?.focus(), 140)
+            : null;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                if (quickJournalMode === 'time') {
+                    setQuickJournalMode('edit');
+                } else if (quickJournalMode === 'edit') {
+                    setQuickJournalEditing(null);
+                    setQuickJournalNote('');
+                    setQuickJournalMode('list');
+                } else {
+                    setQuickJournalOpen(false);
+                }
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => {
+            if (timer !== null) window.clearTimeout(timer);
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, [quickJournalOpen, quickJournalMode]);
 
     // The lab sheet (add *and* edit), the scan sheet, the journal sheet and the
     // dialog all register themselves — they are AdaptiveSheets. Only the phone
@@ -547,24 +606,291 @@ const Lab: React.FC<LabProps> = ({
     );
 
     return (
-        <div className="pg on long relative" ref={rootRef}>
-            {!examSubOpen && (
-                <>
-                    <h1 style={{ margin: 0 }}>{t('nav.lab')}</h1>
+        <div className="pg on long relative lab-page" ref={rootRef}>
+            {!isDesktop && !examSubOpen && typeof document !== 'undefined' && createPortal(
+                <div className={`card lab-floating-dock-card${quickJournalOpen ? ' is-expanded' : ''}`}>
+                    <div className="lab-floating-composer-wrap" aria-hidden={!quickJournalOpen}>
+                        <div className="lab-floating-composer-inner">
+                            <div className="lab-floating-composer-header">
+                                <div className="lab-floating-composer-title">
+                                    <span>{t('journal.section')}</span>
+                                    {sortedJournal.length > 0 && (
+                                        <span className="lab-floating-count">{sortedJournal.length}</span>
+                                    )}
+                                </div>
+                                {quickJournalMode === 'compose' && (
+                                    <button
+                                        type="button"
+                                        className="lab-floating-link-btn"
+                                        tabIndex={quickJournalOpen ? 0 : -1}
+                                        onClick={() => setQuickJournalMode('list')}
+                                    >
+                                        {t('chart.range_all')}
+                                    </button>
+                                )}
+                            </div>
+                            <p className="lab-floating-disclaimer">{t('journal.register')}</p>
 
-                    <div className="d-grid exam-grid">
-                        <div className="d-col" id="examMain">
-                            <div className="list exam-entry lg:hidden">
-                                <div className="li" role="button" tabIndex={0} onClick={() => switchExamSub(true)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchExamSub(true); } }}>
-                                    <span className="ic p"><SpriteIcon id="note" /></span>
-                                    <div className="t">
-                                        <b>{t('journal.section')}</b>
-                                        <span className="s">{sortedJournal.length} {t('journal.count')}</span>
+                            <div className={`lab-floating-pane-wrap${quickJournalMode === 'compose' ? ' is-open' : ''}`} aria-hidden={quickJournalMode !== 'compose'}>
+                                <div className="lab-floating-pane-inner">
+                                    <textarea
+                                        ref={quickJournalInputRef}
+                                        className="lab-floating-composer-textarea"
+                                        rows={3}
+                                        tabIndex={quickJournalOpen && quickJournalMode === 'compose' ? 0 : -1}
+                                        value={quickJournalNote}
+                                        onChange={(e) => setQuickJournalNote(e.target.value)}
+                                        placeholder={t('journal.note_placeholder')}
+                                    />
+                                    <div className="lab-floating-composer-footer">
+                                        <button
+                                            type="button"
+                                            className="lab-floating-cancel-btn"
+                                            tabIndex={quickJournalOpen && quickJournalMode === 'compose' ? 0 : -1}
+                                            onClick={() => {
+                                                setQuickJournalNote('');
+                                                setQuickJournalOpen(false);
+                                            }}
+                                        >
+                                            {t('btn.cancel')}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="history-floating-add-btn"
+                                            tabIndex={quickJournalOpen && quickJournalMode === 'compose' ? 0 : -1}
+                                            disabled={quickJournalNote.trim() === ''}
+                                            onClick={() => {
+                                                const note = quickJournalNote.trim();
+                                                if (!note) return;
+                                                onSaveJournalEntry({
+                                                    id: uuidv4(),
+                                                    timeH: Date.now() / 3600000,
+                                                    note,
+                                                });
+                                                setQuickJournalNote('');
+                                                setQuickJournalOpen(false);
+                                            }}
+                                        >
+                                            <Icon icon={Check} size={15} />
+                                            <span>{t('btn.save')}</span>
+                                        </button>
                                     </div>
-                                    <SpriteIcon id="chev" />
                                 </div>
                             </div>
 
+                            <div className={`lab-floating-pane-wrap${quickJournalMode === 'list' ? ' is-open' : ''}`} aria-hidden={quickJournalMode !== 'list'}>
+                                <div className="lab-floating-pane-inner">
+                                    <div className="lab-floating-journal-list">
+                                        {sortedJournal.length === 0 ? (
+                                            <div className="lab-floating-journal-empty">
+                                                <CatDoodle />
+                                                <span>{t('journal.empty')}</span>
+                                            </div>
+                                        ) : sortedJournal.map(entry => (
+                                            <button
+                                                key={entry.id}
+                                                type="button"
+                                                className="lab-floating-journal-item"
+                                                tabIndex={quickJournalOpen && quickJournalMode === 'list' ? 0 : -1}
+                                                onClick={() => {
+                                                    setQuickJournalEditing(entry);
+                                                    setJournalDate(localIso(new Date(entry.timeH * 3600000)));
+                                                    setQuickJournalNote(entry.note);
+                                                    setQuickJournalMode('edit');
+                                                }}
+                                            >
+                                                <span className="lab-floating-journal-item-date">{formatJournalWhen(entry)}</span>
+                                                <span className="lab-floating-journal-item-note">{entry.note}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <div className="lab-floating-composer-footer">
+                                        <button
+                                            type="button"
+                                            className="lab-floating-cancel-btn"
+                                            tabIndex={quickJournalOpen && quickJournalMode === 'list' ? 0 : -1}
+                                            onClick={() => setQuickJournalOpen(false)}
+                                        >
+                                            {t('btn.close')}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="history-floating-add-btn"
+                                            tabIndex={quickJournalOpen && quickJournalMode === 'list' ? 0 : -1}
+                                            onClick={() => {
+                                                setQuickJournalEditing(null);
+                                                setQuickJournalNote('');
+                                                setQuickJournalMode('compose');
+                                            }}
+                                        >
+                                            <Icon icon={PenLine} size={15} />
+                                            <span>{t('journal.add')}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className={`lab-floating-pane-wrap${quickJournalMode === 'edit' ? ' is-open' : ''}`} aria-hidden={quickJournalMode !== 'edit'}>
+                                <div className="lab-floating-pane-inner">
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setQuickJournalMode('time')}
+                                            className="lab-floating-journal-item"
+                                            style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10, padding: '8px 12px' }}
+                                            tabIndex={quickJournalOpen && quickJournalMode === 'edit' ? 0 : -1}
+                                        >
+                                            <div className="ic p" style={{ width: 32, height: 32, borderRadius: 999, display: 'grid', placeItems: 'center', flex: 'none' }}><SpriteIcon id="clock" /></div>
+                                            <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                {journalDate
+                                                    ? `${new Date(journalDate).toLocaleDateString(LOCALE_MAP[lang] || 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })} ${new Date(journalDate).toLocaleTimeString(LOCALE_MAP[lang] || 'en-US', { hour: '2-digit', minute: '2-digit' })}`
+                                                    : t('m3e.time.now')}
+                                            </span>
+                                            <SpriteIcon id="chev" style={{ flex: 'none', marginLeft: 'auto' }} />
+                                        </button>
+                                        {quickJournalEditing && (
+                                            <button
+                                                type="button"
+                                                className="ic-btn danger"
+                                                style={{ width: 44, height: 44, flex: 'none' }}
+                                                tabIndex={quickJournalOpen && quickJournalMode === 'edit' ? 0 : -1}
+                                                aria-label={t('btn.delete')}
+                                                title={t('btn.delete')}
+                                                onClick={() => {
+                                                    const entry = quickJournalEditing;
+                                                    showDialog('confirm', t('journal.delete_confirm'), () => {
+                                                        onDeleteJournalEntry(entry.id);
+                                                        setQuickJournalEditing(null);
+                                                        setQuickJournalNote('');
+                                                        setQuickJournalMode('list');
+                                                    });
+                                                }}
+                                            >
+                                                <Icon icon={Trash2} size={18} />
+                                            </button>
+                                        )}
+                                    </div>
+                                    <textarea
+                                        className="lab-floating-composer-textarea"
+                                        rows={4}
+                                        maxLength={2000}
+                                        style={{ scrollbarWidth: 'none' }}
+                                        tabIndex={quickJournalOpen && quickJournalMode === 'edit' ? 0 : -1}
+                                        value={quickJournalNote}
+                                        onChange={(e) => setQuickJournalNote(e.target.value)}
+                                        placeholder={t('journal.note_placeholder')}
+                                    />
+                                    <div className="lab-floating-composer-footer">
+                                        <button
+                                            type="button"
+                                            className="lab-floating-cancel-btn"
+                                            tabIndex={quickJournalOpen && quickJournalMode === 'edit' ? 0 : -1}
+                                            onClick={() => {
+                                                setQuickJournalEditing(null);
+                                                setQuickJournalNote('');
+                                                setQuickJournalMode('list');
+                                            }}
+                                        >
+                                            {t('btn.cancel')}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="history-floating-add-btn"
+                                            tabIndex={quickJournalOpen && quickJournalMode === 'edit' ? 0 : -1}
+                                            disabled={!quickJournalEditing || quickJournalNote.trim() === ''}
+                                            onClick={() => {
+                                                const note = quickJournalNote.trim();
+                                                if (!quickJournalEditing || !note) return;
+                                                const ms = new Date(journalDate).getTime();
+                                                const timeH = Number.isFinite(ms) ? ms / 3600000 : quickJournalEditing.timeH;
+                                                onSaveJournalEntry({
+                                                    id: quickJournalEditing.id,
+                                                    timeH,
+                                                    note,
+                                                });
+                                                setQuickJournalEditing(null);
+                                                setQuickJournalNote('');
+                                                setQuickJournalMode('list');
+                                            }}
+                                        >
+                                            <Icon icon={Check} size={15} />
+                                            <span>{t('btn.save')}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className={`lab-floating-pane-wrap${quickJournalMode === 'time' ? ' is-open' : ''}`} aria-hidden={quickJournalMode !== 'time'}>
+                                <div className="lab-floating-pane-inner">
+                                    <TimePage
+                                        inline
+                                        open={quickJournalOpen && quickJournalMode === 'time'}
+                                        onClose={() => setQuickJournalMode('edit')}
+                                        onConfirm={date => {
+                                            setJournalDate(localIso(date));
+                                            setQuickJournalMode('edit');
+                                        }}
+                                        initialDate={new Date(journalDate)}
+                                        mode="datetime"
+                                        title={t('journal.time')}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="lab-floating-dock-bar-wrap" aria-hidden={quickJournalOpen}>
+                        <div className="lab-floating-dock-bar">
+                            <button
+                                type="button"
+                                className={`lab-floating-journal-btn${quickJournalOpen ? ' is-active' : ''}`}
+                                aria-expanded={quickJournalOpen}
+                                tabIndex={quickJournalOpen ? -1 : 0}
+                                onClick={() => {
+                                    setQuickJournalEditing(null);
+                                    setQuickJournalNote('');
+                                    setQuickJournalMode('compose');
+                                    setQuickJournalOpen(true);
+                                }}
+                            >
+                                <SpriteIcon id="note" />
+                                <span>{t('journal.section')}</span>
+                                {sortedJournal.length > 0 && (
+                                    <span className="lab-floating-count">{sortedJournal.length}</span>
+                                )}
+                            </button>
+                            <div className="lab-floating-actions">
+                                <button
+                                    type="button"
+                                    className="lab-floating-scan-btn"
+                                    tabIndex={quickJournalOpen ? -1 : 0}
+                                    onClick={() => setIsScanOpen(true)}
+                                    aria-label={t('scan.title')}
+                                >
+                                    <Icon icon={Scan} size={16} />
+                                    <span>{t('scan.title')}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="history-floating-add-btn"
+                                    tabIndex={quickJournalOpen ? -1 : 0}
+                                    onClick={() => setIsQuickAddLabOpen(true)}
+                                    aria-label={t('lab.add_title')}
+                                >
+                                    <Icon icon={Plus} size={16} />
+                                    <span>{t('lab.add_title')}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>,
+                document.body,
+            )}
+            {!examSubOpen && (
+                <>
+                    {isDesktop ? <h1 style={{ margin: 0 }}>{t('nav.lab')}</h1> : null}
+
+                    <div className="d-grid exam-grid">
+                        <div className="d-col" id="examMain" style={{ display: isDesktop ? undefined : 'none' }}>
                             <div className="exam-text-desktop">
                                 {journalPanel(sortedJournal)}
                             </div>
@@ -600,6 +926,22 @@ const Lab: React.FC<LabProps> = ({
                                 </div>
                             )}
 
+<<<<<<< Updated upstream
+=======
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                                <div className="lab" style={{ marginTop: 0, paddingLeft: 4 }}>{t('lab.title')}</div>
+                                {labResults.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={onClearLabResults}
+                                        className="btn x"
+                                        style={{ color: 'var(--err)', height: 30, minHeight: 30, padding: '0 10px', fontSize: 12.5, fontWeight: 600 }}
+                                    >
+                                        {t('lab.clear_all')}
+                                    </button>
+                                )}
+                            </div>
+>>>>>>> Stashed changes
                             {labResults.length === 0 ? (
                                 <>
                                     <div className="lab" style={{ marginTop: 0 }}>{t('lab.title')}</div>
@@ -611,6 +953,7 @@ const Lab: React.FC<LabProps> = ({
                                     </div>
                                 </>
                             ) : (
+<<<<<<< Updated upstream
                                 <>
                                     <ResultList rows={labRows} lang={lang} t={t} onOpen={openLabResult} scrollParent={scrollParent} />
                                     <div className="hrow" style={{ justifyContent: 'flex-end' }}>
@@ -619,6 +962,52 @@ const Lab: React.FC<LabProps> = ({
                                         </button>
                                     </div>
                                 </>
+=======
+                                <div className="list bigic">
+                                    {scrollParent ? (
+                                        <Virtuoso
+                                            customScrollParent={scrollParent}
+                                            data={labRows}
+                                            itemContent={(index, row) => (
+                                                <div style={{ paddingBottom: 3 }}>
+                                                    <LabItemRow
+                                                        res={row.res}
+                                                        item={row.item}
+                                                        point={pointFor(row)}
+                                                        t={t}
+                                                        lang={lang}
+                                                        onOpen={openLabResult}
+                                                        radius={labRows.length === 1
+                                                            ? '26px'
+                                                            : index === 0
+                                                                ? '26px 26px 8px 8px'
+                                                                : index === labRows.length - 1
+                                                                    ? '8px 8px 26px 26px'
+                                                                    : '8px'}
+                                                    />
+                                                </div>
+                                            )}
+                                        />
+                                    ) : labRows.map((row, index) => (
+                                        <LabItemRow
+                                            key={row.key}
+                                            res={row.res}
+                                            item={row.item}
+                                            point={pointFor(row)}
+                                            t={t}
+                                            lang={lang}
+                                            onOpen={openLabResult}
+                                            radius={labRows.length === 1
+                                                ? '26px'
+                                                : index === 0
+                                                    ? '26px 26px 8px 8px'
+                                                    : index === labRows.length - 1
+                                                        ? '8px 8px 26px 26px'
+                                                        : '8px'}
+                                        />
+                                    ))}
+                                </div>
+>>>>>>> Stashed changes
                             )}
                         </div>
                     </div>
@@ -635,6 +1024,7 @@ const Lab: React.FC<LabProps> = ({
                 </div>
             )}
 
+<<<<<<< Updated upstream
             {(() => {
                 // Freeze the displayed record while the sheet is playing its close
                 // animation so `tall`, `title`, and `LabResultForm` never flip from
@@ -668,6 +1058,32 @@ const Lab: React.FC<LabProps> = ({
                     </AdaptiveSheet>
                 );
             })()}
+=======
+            <AdaptiveSheet
+                open={labSheetOpen}
+                onClose={closeLabSheet}
+                title={editingLab ? t('lab.edit_title') : t('lab.add_title')}
+                closeLabel={t('btn.cancel')}
+                wide={!editingLab}
+                hideCloseButton
+                hideHandle
+            >
+                <LabResultForm
+                    key={editingLab ? editingLab.id : 'new'}
+                    resultToEdit={editingLab}
+                    initialValues={scanValues}
+                    onSave={(res) => {
+                        onSaveLabResult(res);
+                        closeLabSheet();
+                    }}
+                    onCancel={closeLabSheet}
+                    onDelete={(id) => {
+                        onDeleteLabResult(id);
+                        closeLabSheet();
+                    }}
+                />
+            </AdaptiveSheet>
+>>>>>>> Stashed changes
 
             {/* Scan and manual entry are siblings in the same bottom sheet: a scan
                 only prefills the form, so it never writes a record by itself. */}
@@ -784,6 +1200,7 @@ const Lab: React.FC<LabProps> = ({
                 }
             >
                 <div className="d-col" style={{ gap: 10 }}>
+                    <p className="lab-floating-disclaimer" style={{ margin: 0 }}>{t('journal.register')}</p>
                     <button
                         type="button"
                         onClick={() => setJournalPickerOpen(true)}
@@ -791,27 +1208,15 @@ const Lab: React.FC<LabProps> = ({
                         style={{ width: '100%', border: 0, font: 'inherit', color: 'inherit', textAlign: 'left', borderRadius: 20 }}
                     >
                         <div className="ic p"><SpriteIcon id="clock" /></div>
-                        <div className="tx" style={{ minWidth: 0 }}>
+                        <div className="tx" style={{ flex: 1, minWidth: 0 }}>
                             <div className="t" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                 {journalDate
                                     ? `${new Date(journalDate).toLocaleDateString(LOCALE_MAP[lang] || 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })} ${new Date(journalDate).toLocaleTimeString(LOCALE_MAP[lang] || 'en-US', { hour: '2-digit', minute: '2-digit' })}`
                                     : t('m3e.time.now')}
                             </div>
                         </div>
-                        <SpriteIcon id="chev" />
+                        <SpriteIcon id="chev" style={{ flex: 'none', marginLeft: 'auto' }} />
                     </button>
-
-                    <TimePage
-                        open={journalPickerOpen}
-                        onClose={() => setJournalPickerOpen(false)}
-                        onConfirm={date => {
-                            setJournalDate(localIso(date));
-                            setJournalPickerOpen(false);
-                        }}
-                        initialDate={new Date(journalDate)}
-                        mode="datetime"
-                        title={t('journal.time')}
-                    />
 
                     <label className="sub" htmlFor="lab-journal-note" style={{ margin: 0 }}>{t('journal.note')}</label>
                     <textarea
@@ -821,11 +1226,23 @@ const Lab: React.FC<LabProps> = ({
                         placeholder={t('journal.note_placeholder')}
                         rows={5}
                         maxLength={2000}
-                        className="fld"
-                        style={{ height: 'auto', minHeight: 150, padding: 16, resize: 'vertical' }}
+                        className="lab-floating-composer-textarea"
+                        style={{ minHeight: 140, maxHeight: 240, padding: '12px 14px', scrollbarWidth: 'none' }}
                     />
                 </div>
             </AdaptiveSheet>
+
+            <TimePage
+                open={journalPickerOpen}
+                onClose={() => setJournalPickerOpen(false)}
+                onConfirm={date => {
+                    setJournalDate(localIso(date));
+                    setJournalPickerOpen(false);
+                }}
+                initialDate={new Date(journalDate)}
+                mode="datetime"
+                title={t('journal.time')}
+            />
         </div>
     );
 };

@@ -56,7 +56,7 @@ css = css.replace(
   border-radius:0;
   padding:0;
   display:grid;
-  grid-template-columns:96px 1fr;
+  grid-template-columns:1fr 96px;
 }
 `,
 );

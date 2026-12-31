@@ -257,6 +257,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
     } | null>(null);
     const [snack, setSnack] = useState('');
     const [showInjectionGuide, setShowInjectionGuide] = useState(false);
+    const [showAdvisory, setShowAdvisory] = useState(false);
     const [customGels, setCustomGels] = useState<GelProduct[]>(() => readGelProducts());
 
     const snackTimer = useRef<number | null>(null);
@@ -466,7 +467,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
     const formatDateTime = useCallback((date: Date): string => {
         try {
             return new Intl.DateTimeFormat(locale, {
-                year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+                year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
             }).format(date);
         } catch {
             return date.toLocaleString();
@@ -1211,11 +1212,26 @@ const DoseForm: React.FC<DoseFormProps> = ({
         listEntries.push({
             key: 'advisory',
             node: (
-                <div className="li">
-                    <div className="ic am"><Icon id="warn" /></div>
-                    <div className="tx">
-                        <div className="t">{t('dose.guide.title')}</div>
-                        <div className="s">{t(`advisory.${advisory.kind}.body`)}</div>
+                <div className="li col-li advisory-li">
+                    <button
+                        type="button"
+                        className="li-row advisory-toggle"
+                        aria-expanded={showAdvisory}
+                        onClick={() => setShowAdvisory(v => !v)}
+                    >
+                        <div className="ic am"><Icon id="warn" /></div>
+                        <div className="tx">
+                            <div className="t">{t('dose.guide.title')}</div>
+                            {!showAdvisory && (
+                                <div className="s advisory-preview">{t(`advisory.${advisory.kind}.body`)}</div>
+                            )}
+                        </div>
+                        <Icon id="down" className={`i advisory-chev${showAdvisory ? ' open' : ''}`} />
+                    </button>
+                    <div className={`advisory-collapse${showAdvisory ? ' open' : ''}`} aria-hidden={!showAdvisory}>
+                        <div className="advisory-collapse-inner">
+                            <div className="s advisory-body">{t(`advisory.${advisory.kind}.body`)}</div>
+                        </div>
                     </div>
                 </div>
             ),

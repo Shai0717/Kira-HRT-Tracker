@@ -31,6 +31,8 @@ export interface AdaptiveSheetProps {
     wide?: boolean;
     footer?: React.ReactNode;
     closeLabel?: string;
+    hideCloseButton?: boolean;
+    hideHandle?: boolean;
     bare?: boolean;
     /**
      * Stacking override. The default layer (scrim 40 / sheet 41) is right for
@@ -50,6 +52,8 @@ interface SheetView {
     footer?: React.ReactNode;
     wide: boolean;
     closeLabel: string;
+    hideCloseButton: boolean;
+    hideHandle: boolean;
 }
 
 export function AdaptiveSheet({
@@ -64,6 +68,8 @@ export function AdaptiveSheet({
     wide = false,
     footer,
     closeLabel = 'Close',
+    hideCloseButton = false,
+    hideHandle = false,
     bare = false,
     zIndex,
 }: AdaptiveSheetProps) {
@@ -99,7 +105,7 @@ export function AdaptiveSheet({
      * was. Freezing the last open view keeps the exit showing the thing that is
      * leaving.
      */
-    const currentView: SheetView = { title, ariaLabel, children, footer, wide, closeLabel };
+    const currentView: SheetView = { title, ariaLabel, children, footer, wide, closeLabel, hideCloseButton, hideHandle };
     const lastView = useRef<SheetView>(currentView);
     if (open) lastView.current = currentView;
     const view = open ? currentView : lastView.current;
@@ -211,13 +217,17 @@ export function AdaptiveSheet({
                     ...(zIndex !== undefined ? { zIndex: zIndex + 1 } : {}),
                 }}
             >
-                <button type="button" className="sh-handle" onClick={() => setTall(value => !value)} aria-label={tall ? 'Collapse' : 'Expand'} aria-expanded={tall} />
+                {!view.hideHandle ? (
+                    <button type="button" className="sh-handle" onClick={() => setTall(value => !value)} aria-label={tall ? 'Collapse' : 'Expand'} aria-expanded={tall} />
+                ) : null}
                 {!bare ? (
-                    <div className="hrow" style={{ padding: '2px 0 8px' }}>
+                    <div className="hrow" style={{ padding: '2px 0 10px' }}>
                         {view.title !== undefined ? <b style={{ fontSize: 18 }}>{view.title}</b> : <span />}
-                        <button type="button" className="ic-btn" onClick={onClose} aria-label={view.closeLabel} style={{ width: 38, height: 38 }}>
-                            <Icon id="x" />
-                        </button>
+                        {!view.hideCloseButton ? (
+                            <button type="button" className="ic-btn" onClick={onClose} aria-label={view.closeLabel} style={{ width: 38, height: 38 }}>
+                                <Icon id="x" />
+                            </button>
+                        ) : null}
                     </div>
                 ) : null}
                 {/* Natural height by default; only the explicitly tall sheet

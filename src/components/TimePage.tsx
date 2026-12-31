@@ -37,9 +37,11 @@ export interface TimePageProps {
      * time), so it cannot treat the result as a plain picked instant.
      */
     onRestoreNow?: (date: Date) => void;
+    /** Render inline inside a parent floating card instead of a portal overlay. */
+    inline?: boolean;
 }
 
-export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'datetime', title, showRestoreNow = true, renderClockActions, onRestoreNow }: TimePageProps) {
+export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'datetime', title, showRestoreNow = true, renderClockActions, onRestoreNow, inline = false }: TimePageProps) {
     const { t, lang } = useTranslation();
     const locale = LOCALE_MAP[lang] || 'en-US';
     const [draft, setDraft] = useState(initialDate);
@@ -48,7 +50,20 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
     const [yearText, setYearText] = useState(() => String(initialDate.getFullYear()));
     const [monthText, setMonthText] = useState(() => String(initialDate.getMonth() + 1).padStart(2, '0'));
     const [dayText, setDayText] = useState(() => String(initialDate.getDate()).padStart(2, '0'));
-    const [hourText, setHourText] = useState(() => String(initialDate.getHours()).padStart(2, '0'));
+    const to12Hour = (h24: number) => h24 % 12 || 12;
+    const isPM = draft.getHours() >= 12;
+    const periodLabels = useMemo(() => {
+        try {
+            const fmt = new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true });
+            const am = fmt.formatToParts(new Date(2024, 0, 1, 9, 0)).find(p => p.type === 'dayPeriod')?.value ?? 'AM';
+            const pm = fmt.formatToParts(new Date(2024, 0, 1, 21, 0)).find(p => p.type === 'dayPeriod')?.value ?? 'PM';
+            return { am, pm };
+        } catch {
+            return { am: 'AM', pm: 'PM' };
+        }
+    }, [locale]);
+
+    const [hourText, setHourText] = useState(() => String(to12Hour(initialDate.getHours())).padStart(2, '0'));
     const [minuteText, setMinuteText] = useState(() => String(initialDate.getMinutes()).padStart(2, '0'));
     const [monthMotion, setMonthMotion] = useState<'next' | 'prev'>('next');
     const [clockPulse, setClockPulse] = useState(0);
@@ -58,14 +73,14 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
     /** The overlay itself, for the predictive-back pose. */
     const panelRef = useRef<HTMLDivElement | null>(null);
 
-    useBackHandler(open, () => {
+    useBackHandler(open && !inline, () => {
         onClose();
         return true;
     }, 'overlay', true);
 
     // A full-screen picker answers the gesture like the system's own pages do —
     // scaling into a rounded card — rather than sitting still and then vanishing.
-    useBackPose(open, panelRef, 'card');
+    useBackPose(open && !inline, panelRef, 'card');
 
     /**
      * Seed the page when it opens, and only then.
@@ -88,7 +103,7 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
         setYearText(String(next.getFullYear()));
         setMonthText(String(next.getMonth() + 1).padStart(2, '0'));
         setDayText(String(next.getDate()).padStart(2, '0'));
-        setHourText(String(next.getHours()).padStart(2, '0'));
+        setHourText(String(to12Hour(next.getHours())).padStart(2, '0'));
         setMinuteText(String(next.getMinutes()).padStart(2, '0'));
     }, [open]);
 
@@ -100,8 +115,16 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
         setYearText(String(next.getFullYear()));
         setMonthText(String(next.getMonth() + 1).padStart(2, '0'));
         setDayText(String(next.getDate()).padStart(2, '0'));
-        setHourText(String(next.getHours()).padStart(2, '0'));
+        setHourText(String(to12Hour(next.getHours())).padStart(2, '0'));
         setMinuteText(String(next.getMinutes()).padStart(2, '0'));
+    };
+
+    const setPeriod = (targetPM: boolean) => {
+        const currentPM = draft.getHours() >= 12;
+        if (currentPM === targetPM) return;
+        const next = new Date(draft);
+        next.setHours(targetPM ? next.getHours() + 12 : next.getHours() - 12);
+        applyDraft(next);
     };
 
     const weekdays = useMemo(() => {
@@ -198,27 +221,43 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
      * leaves the raw text alone until blur. Normalising on every keystroke
      * fights the caret: typing "2" then "3" would rewrite the box to "02".
      */
+    const to24Hour = (h12: number, pm: boolean) => {
+        const normalized = Math.min(12, Math.max(1, h12));
+        if (pm) return normalized === 12 ? 12 : normalized + 12;
+        return normalized === 12 ? 0 : normalized;
+    };
+
     const typePart = (kind: 'h' | 'm', raw: string) => {
         const digits = raw.replace(/\D/g, '').slice(0, 2);
         if (kind === 'h') setHourText(digits);
         else setMinuteText(digits);
         if (digits === '') return;
         const n = Number(digits);
-        const max = kind === 'h' ? 23 : 59;
-        if (!Number.isFinite(n) || n > max) return;
-        const next = new Date(draft);
-        if (kind === 'h') next.setHours(n);
-        else next.setMinutes(n);
-        setDraft(next);
+        if (kind === 'h') {
+            if (!Number.isFinite(n) || n < 1 || n > 12) return;
+            const next = new Date(draft);
+            next.setHours(to24Hour(n, draft.getHours() >= 12));
+            setDraft(next);
+        } else {
+            if (!Number.isFinite(n) || n > 59) return;
+            const next = new Date(draft);
+            next.setMinutes(n);
+            setDraft(next);
+        }
     };
 
     const commitPart = (kind: 'h' | 'm') => {
         const raw = kind === 'h' ? hourText : minuteText;
-        const max = kind === 'h' ? 23 : 59;
-        const n = Math.min(max, Math.max(0, Number.parseInt(raw, 10) || 0));
         const next = new Date(draft);
-        if (kind === 'h' && n !== next.getHours()) next.setHours(n);
-        if (kind === 'm' && n !== next.getMinutes()) next.setMinutes(n);
+        if (kind === 'h') {
+            const parsed = Number.parseInt(raw, 10);
+            const h12 = Number.isFinite(parsed) ? Math.min(12, Math.max(1, parsed)) : to12Hour(next.getHours());
+            const h24 = to24Hour(h12, next.getHours() >= 12);
+            if (h24 !== next.getHours()) next.setHours(h24);
+        } else {
+            const n = Math.min(59, Math.max(0, Number.parseInt(raw, 10) || 0));
+            if (n !== next.getMinutes()) next.setMinutes(n);
+        }
         applyDraft(next);
     };
 
@@ -227,23 +266,8 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
         step(kind, delta);
     };
 
-    return createPortal(
-        <div ref={panelRef} className={`dose-panel lab-time${open ? ' open' : ''}`} aria-hidden={!open || undefined}
-            role="dialog" aria-modal={open || undefined} aria-label={title ?? t('m3e.time.title')}>
-            <div className="sub-page open">
-                <div className="hdr">
-                    <div className="hdr-l">
-                        <button type="button" className="ic-btn" data-m style={{ ['--mo' as string]: '12px' }} onClick={onClose} aria-label={t('btn.cancel')}>
-                            <Icon id="chev" style={{ transform: 'rotate(180deg)' }} />
-                        </button>
-                        <span className="hdr-title">{title ?? t('m3e.time.title')}</span>
-                    </div>
-                    {showRestoreNow && <button type="button" className="tpl-chip on" data-m style={{ ['--mo' as string]: '10px' }} onClick={restoreNow}>
-                        {t('m3e.time.now_restore')}
-                    </button>}
-                </div>
-
-                <div className={`tp-layout${!showDate || !showTime ? ' single' : ''}`}>
+    const pickerBody = (
+        <div className={`tp-layout${!showDate || !showTime ? ' single' : ''}`}>
                     {showDate && (
                     <div className="m3e-cal-card">
                         <div className="cal-head">
@@ -329,9 +353,26 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
 
                     {showTime && (
                     <div className="tp-card">
-                        <div className="tp-caption">{t('m3e.time.clock')}</div>
                         {renderClockActions?.(applyDraft)}
                         <div className="tp-display" key={`clock-${clockPulse}`}>
+                            <div className="tp-ampm" role="group" aria-label={t('m3e.time.clock')}>
+                                <button
+                                    type="button"
+                                    className={!isPM ? 'on' : undefined}
+                                    aria-pressed={!isPM}
+                                    onClick={() => setPeriod(false)}
+                                >
+                                    {periodLabels.am}
+                                </button>
+                                <button
+                                    type="button"
+                                    className={isPM ? 'on' : undefined}
+                                    aria-pressed={isPM}
+                                    onClick={() => setPeriod(true)}
+                                >
+                                    {periodLabels.pm}
+                                </button>
+                            </div>
                             <div className="tp-col">
                                 <button type="button" className="tp-step" data-m style={{ ['--mo' as string]: '8px' }} onClick={() => nudgePart('h', 1)}>+</button>
                                 <input
@@ -376,19 +417,44 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
                                 <button type="button" className="tp-step" data-m style={{ ['--mo' as string]: '8px' }} onClick={() => nudgePart('m', -1)}>−</button>
                             </div>
                         </div>
-                        <button
-                            type="button"
-                            className="save-btn tp-confirm"
-                            data-m
-                            style={{ ['--mo' as string]: '16px' }}
-                            onClick={() => onConfirm(draft)}
-                        >
-                            <Icon id="check" />{t('m3e.time.confirm')}
-                        </button>
+                        {!inline && (
+                            <button
+                                type="button"
+                                className="save-btn tp-confirm"
+                                data-m
+                                style={{ ['--mo' as string]: '16px' }}
+                                onClick={() => onConfirm(draft)}
+                            >
+                                <Icon id="check" />{t('m3e.time.confirm')}
+                            </button>
+                        )}
                     </div>
                     )}
 
-                    {!showTime && (
+                    {inline && (
+                        <div className="lab-floating-composer-footer" style={{ width: '100%', justifyContent: 'space-between', marginTop: 2 }}>
+                            <button type="button" className="lab-floating-cancel-btn" onClick={onClose}>
+                                {t('core.back')}
+                            </button>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                {showRestoreNow && (
+                                    <button type="button" className="lab-floating-cancel-btn" onClick={restoreNow}>
+                                        {t('m3e.time.now_restore')}
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    className="history-floating-add-btn"
+                                    onClick={() => onConfirm(draft)}
+                                >
+                                    <Icon id="check" />
+                                    <span>{t('m3e.time.confirm')}</span>
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {!showTime && !inline && (
                         <button
                             type="button"
                             className="save-btn tp-confirm"
@@ -399,7 +465,38 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
                             <Icon id="check" />{t('m3e.time.confirm')}
                         </button>
                     )}
+        </div>
+    );
+
+    if (inline) {
+        return <div className="dose-panel tp-inline">{pickerBody}</div>;
+    }
+
+    return createPortal(
+        <div
+            ref={panelRef}
+            className={`dose-panel lab-time${open ? ' open' : ''}`}
+            aria-hidden={!open || undefined}
+            role="dialog"
+            aria-modal={open || undefined}
+            aria-label={title ?? t('m3e.time.title')}
+            onClick={(e) => {
+                if (e.target === e.currentTarget) onClose();
+            }}
+        >
+            <div className="sub-page open">
+                <div className="hdr">
+                    <div className="hdr-l">
+                        <button type="button" className="ic-btn" data-m style={{ ['--mo' as string]: '12px' }} onClick={onClose} aria-label={t('btn.cancel')}>
+                            <Icon id="chev" style={{ transform: 'rotate(180deg)' }} />
+                        </button>
+                        <span className="hdr-title">{title ?? t('m3e.time.title')}</span>
+                    </div>
+                    {showRestoreNow && <button type="button" className="tpl-chip on" data-m style={{ ['--mo' as string]: '10px' }} onClick={restoreNow}>
+                        {t('m3e.time.now_restore')}
+                    </button>}
                 </div>
+                {pickerBody}
             </div>
         </div>,
         document.body,

@@ -104,11 +104,8 @@ export const formatRelativeParts = (
     return split(t('time.days'), Math.floor(diff / 86400));
 };
 
-// No locale: `hour12: false` with two-digit fields renders "14:05" identically
-// in all seven of the app's locales, so threading `lang` through here would
-// change three call sites and no pixels.
 export const formatTime = (date: Date, timeZone?: string) => {
-    return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone });
+    return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', hour12: true, timeZone });
 };
 
 const iconMuted = "w-5 h-5 text-[var(--color-m3-on-surface-variant)] ";

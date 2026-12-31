@@ -54,6 +54,8 @@ export const normalizeKeyColor = (v: unknown): KeyColor => {
     return 'pink';
 };
 
+export type LandscapeNavSide = 'left' | 'right';
+
 /**
  * How the overview chart draws the primary series.
  *

@@ -4,6 +4,7 @@ import {
     sequentialChainAmount,
     e2VolumeWeightKG,
 } from './src/pk/kernels.ts';
+import { CPA_ORAL_PK, cpaOralAmountMG } from './src/pk/cpaOral.ts';
 import { decompressGzipText } from './src/utils/backup/boundedDecompression.ts';
 import { dayKeyIn as dayKeyInZone, isTimeZone } from './shared/timezone.ts';
 import {
@@ -39,11 +40,10 @@ export enum Ester {
     TC = "TC",  // Testosterone Cypionate
     TE = "TE",  // Testosterone Enanthate
     TU = "TU",  // Testosterone Undecanoate
-    // Anti-androgens that are not estrogens and are not modelled. They live in this
+    // Anti-androgens that are not estrogens. They live in this
     // enum because a record has to name its drug somehow and "ester" is the field it
     // has; nothing outside the recorder may assume an Ester is a hormone. See
-    // UNMODELLED_COMPOUNDS and docs/monitoring-reference.md for why all three are
-    // recorded but never simulated.
+    // UNMODELLED_COMPOUNDS; CPA has a separate oral concentration model.
     SPIRO = "SPIRO", // Spironolactone
     BICAL = "BICAL", // Bicalutamide
     // Progestins, a SERM, the 5α-reductase inhibitors and the GnRH analogues. The
@@ -73,19 +73,17 @@ export const T_ESTERS: ReadonlySet<Ester> = new Set<Ester>([Ester.T, Ester.TC, E
 //     of estradiol, and printing a molar ratio in the same slot where a real one
 //     appears for EV implies the drug contributes estrogen. The sources say CPA
 //     does not produce estradiol at all (docs/monitoring-reference.md).
-//   * None is **simulated**. No source proposes measuring any of the three drugs'
-//     plasma level, which is the direct justification for replacing a concentration
-//     curve with monitoring and adherence. All get the "recorded, not modelled"
-//     treatment that Route.patchRemove already gets.
+//   * None contributes to the E2 or T curves. CPA has a separate oral PK curve;
+//     spironolactone and bicalutamide remain record-only.
 export const ANTIANDROGENS: ReadonlySet<Ester> = new Set<Ester>([Ester.CPA, Ester.SPIRO, Ester.BICAL]);
 
-// Compounds this model draws no concentration curve for. Today the same three as
-// ANTIANDROGENS, but kept a separate set because they are two different claims:
+// Compounds this model draws no concentration curve for. Kept separate from
+// ANTIANDROGENS because the sets make different claims:
 // one is about the class (what the E2/T branches must not claim), the other about
 // the model (who gets a curve). A future unmodelled non-antiandrogen would join
 // only this one.
 export const UNMODELLED_COMPOUNDS: ReadonlySet<Ester> = new Set<Ester>([
-    Ester.CPA, Ester.SPIRO, Ester.BICAL,
+    Ester.SPIRO, Ester.BICAL,
     // The dose panel's progestins, SERM, hair-loss drugs and GnRH analogues are
     // recorded but never simulated — see the dose panel's peak-bar rule.
     Ester.P4, Ester.MPA, Ester.NET, Ester.RALOX, Ester.FIN, Ester.DUT, Ester.GNRH,
@@ -113,11 +111,11 @@ export function isAntiandrogen(e: Ester): boolean {
 }
 
 /**
- * True for a compound this model has no curve for (all three anti-androgens today).
+ * True for a compound this model has no curve for.
  * Callers use it in place of "is this an estrogen?" so a compound that is neither
  * an estrogen nor a testosterone ester cannot be mistaken for one — which is
  * exactly what would put a logged spironolactone dose into the E2 curve, or
- * leave a CPA curve on a chart that is supposed to draw none.
+ * leave an unmodelled compound on a chart that is supposed to draw none.
  */
 export function isUnmodelledCompound(e: Ester): boolean {
     return UNMODELLED_COMPOUNDS.has(e);
@@ -2828,7 +2826,7 @@ const EsterInfo: Partial<Record<Ester, { name: string; mw: number }>> = {
     [Ester.EN]: { name: "Estradiol Enanthate", mw: 384.56 },
     [Ester.EU]: { name: "Estradiol Undecylate", mw: 440.66 },
     // CPA and spironolactone keep an entry so the record-level lookup stays total,
-    // but getToE2Factor refuses every unmodelled compound before looking here: no
+    // but getToE2Factor refuses every anti-androgen before looking here: no
     // ratio converts any of them to estradiol. Their molecular weights are genuine
     // (CPA C24H32O4S, 416.94 g/mol; spironolactone C24H32O4S, 416.57 g/mol) and
     // neither is used for a conversion. Bicalutamide has no entry on purpose: no
@@ -2847,21 +2845,15 @@ const EsterInfo: Partial<Record<Ester, { name: string; mw: number }>> = {
  * mg of the named compound → mg of estradiol equivalent (or, for a testosterone
  * ester, mg of free testosterone).
  *
- * Returns 0 for every unmodelled compound, CPA included. That zero is load-bearing
- * rather than a placeholder: there is no ratio that converts an anti-androgen to
- * estradiol, and because this factor multiplies straight into the E2 curve, any
- * non-zero answer would be a fabricated number *in the chart*. It also used to be
- * printed as "E2 eq" beside a CPA record, which reads as a claim that the dose
- * contributes estrogen — the sources say CPA does not produce estradiol. The guard
- * sits here, at the one conversion every caller shares, rather than at each call
- * site where one omission is silent.
+ * Returns 0 for unmodelled compounds and anti-androgens. CPA has a separate
+ * concentration model; it is never converted into estradiol.
  *
  * Was `EsterInfo[Ester.E2].mw / EsterInfo[ester].mw` with no guard at all: adding a
  * compound to the enum without adding it to EsterInfo returned NaN, which
  * propagates silently into the displayed concentration.
  */
 export function getToE2Factor(ester: Ester): number {
-    if (isUnmodelledCompound(ester)) return 0;
+    if (isUnmodelledCompound(ester) || isAntiandrogen(ester)) return 0;
     if (ester === Ester.E2) return 1.0;
     if (isTestosteroneEster(ester)) {
         // "to‑T" factor: mg of ester → mg of free testosterone
@@ -3225,12 +3217,9 @@ export function getBioavailabilityMultiplier(
     extras: Partial<Record<ExtraKey, number>> = {},
     doseMG: number = 1.5,
 ): number {
-    // Spironolactone is not absorbed as anything this model tracks, on any route.
-    // CPA deliberately does NOT take this branch: it is simulated with its own
-    // hand-written parameters in resolveParams, and short-circuiting here would
-    // remove the CPA curve. The guard is stated rather than inherited from
-    // getToE2Factor returning 0, because two zeros agreeing is not a guarantee.
-    if (isUnmodelledCompound(ester)) return 0;
+    // CPA has a dedicated oral model in resolveParams; this function only
+    // describes bioavailability for the E2/T curves.
+    if (isUnmodelledCompound(ester) || ester === Ester.CPA) return 0;
 
     const mwFactor = getToE2Factor(ester);
 
@@ -3323,6 +3312,23 @@ function resolveParams(event: DoseEvent): PKParams {
     const defaultK3 = event.route === Route.injection ? _activePKParams.e2_kClearInj : _activePKParams.e2_kClear;
     const toE2 = getToE2Factor(event.ester);
     const extras = event.extras ?? {};
+
+    if (event.ester === Ester.CPA) {
+        if (event.route !== Route.oral) {
+            return { Frac_fast: 0, k1_fast: 0, k1_slow: 0, k2: 0, k3: defaultK3, F: 0, rateMGh: 0, F_fast: 0, F_slow: 0 };
+        }
+        return {
+            Frac_fast: 1,
+            k1_fast: CPA_ORAL_PK.absorptionRate,
+            k1_slow: CPA_ORAL_PK.fastEliminationRate,
+            k2: 0,
+            k3: CPA_ORAL_PK.terminalEliminationRate,
+            F: CPA_ORAL_PK.bioavailability,
+            rateMGh: 0,
+            F_fast: CPA_ORAL_PK.bioavailability * CPA_ORAL_PK.fastWeight,
+            F_slow: CPA_ORAL_PK.bioavailability * CPA_ORAL_PK.slowWeight,
+        };
+    }
 
     // A compound with no curve: a real, storable record that contributes to no
     // concentration series on any route. F = 0 zeroes the contribution; the
@@ -3643,6 +3649,9 @@ class PrecomputedEventModel {
                 this.model = (timeH: number) => {
                     const tau = timeH - startTime;
                     if (tau < 0) return 0;
+                    if (event.route === Route.oral && event.ester === Ester.CPA) {
+                        return cpaOralAmountMG(dose, tau);
+                    }
                     return absorbedThenEliminated(tau, dose, params.F, params.k1_fast, params.k3);
                 };
                 break;
@@ -3757,11 +3766,11 @@ export function runSimulation(events: DoseEvent[], bodyWeightKG: number): Simula
     const totalHours = endTime - startTime;
     const steps = Math.min(100000, Math.max(2000, Math.ceil(totalHours)));
 
-    // Different Vd for E2 and T. Anti-androgens are never simulated, so they have
-    // no distribution volume here; `concPGmL_CPA` stays in the result shape only
-    // because the chart and the share snapshot index it, and it is zeros throughout.
+    // The CPA curve is an estimate from high-dose oral reference data; it is
+    // separate from E2 and uses the reference model's apparent volume.
     const plasmaVolumeML_E2 = CorePK.vdPerKG * e2VolumeWeightKG(bodyWeightKG) * 1000; // E2: ~2.0 L/kg
     const plasmaVolumeML_T = T_CorePK.vdPerKG * bodyWeightKG * 1000; // T: ~1.0 L/kg
+    const plasmaVolumeML_CPA = CPA_ORAL_PK.volumeLPerKG * bodyWeightKG * 1000;
 
     const timeH: number[] = [];
     const concPGmL: number[] = [];
@@ -3822,15 +3831,14 @@ export function runSimulation(events: DoseEvent[], bodyWeightKG: number): Simula
 
         let totalAmountMG_E2 = 0;
         let totalAmountMG_T = 0;
+        let totalAmountMG_CPA = 0;
 
         for (const { model, ester } of active) {
             const amount = model.amount(t);
-            // An unmodelled compound is dropped here rather than accumulated into any
-            // bucket: its amount() is 0 by construction (F = 0) and it has no
-            // concentration series of its own. Naming it explicitly is what stops a
-            // future non-zero F from landing in whichever bucket `else` happens to be.
             if (isUnmodelledCompound(ester)) {
                 // no bucket: recorded, not modelled
+            } else if (ester === Ester.CPA) {
+                totalAmountMG_CPA += amount;
             } else if (T_ESTERS.has(ester)) {
                 totalAmountMG_T += amount;
             } else {
@@ -3844,13 +3852,14 @@ export function runSimulation(events: DoseEvent[], bodyWeightKG: number): Simula
         // T: ng/dL (mg → ng: *1e6; mL → dL: /100 → factor 1e8/V_mL)
         const currentConc_T = (totalAmountMG_T * 1e8) / plasmaVolumeML_T;
 
-        // The combined series carries E2 alone now that CPA is not simulated.
+        // The combined series remains E2-only; CPA is provided in its own series.
         const currentConc = currentConc_E2;
+        const currentConc_CPA = (totalAmountMG_CPA * 1e6) / plasmaVolumeML_CPA;
 
         timeH.push(t);
         concPGmL.push(currentConc);
         concPGmL_E2.push(currentConc_E2); // pg/mL
-        concPGmL_CPA.push(0); // ng/mL — anti-androgens are recorded, not modelled
+        concPGmL_CPA.push(currentConc_CPA); // ng/mL
         concNGdL_T.push(currentConc_T); // ng/dL
 
         if (i > 0) {

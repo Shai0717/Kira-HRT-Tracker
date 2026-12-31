@@ -58,7 +58,7 @@ body.desktop .phone{
   height:min(760px, calc(100svh - 68px));
   border-radius:32px;
   display:grid;
-  grid-template-columns:96px 1fr;
+  grid-template-columns:1fr 96px;
 }
 
 @media (max-width:430px){
@@ -70,9 +70,9 @@ body.desktop .phone{
 .scroll::-webkit-scrollbar{display:none}
 body.desktop .scroll{
   position:relative;
-  grid-column:2;
+  grid-column:1;
   height:100%;
-  padding:32px 36px 40px;
+  padding:36px 36px 40px;
 }
 
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -140,40 +140,24 @@ body.desktop .exam-text-desktop{display:flex;flex-direction:column;gap:12px}
 .btn.danger-wide:hover{filter:brightness(1.08)}
 .btn.danger-wide svg.i{width:22px;height:22px;stroke:var(--err)}
 
-/* FAB (Mobile bottom-right, Desktop top of Navigation Rail) */
+/* FAB (Mobile bottom-right; desktop top of the side rail) */
 .fab{position:absolute;right:16px;bottom:92px;display:none;align-items:center;gap:10px;height:56px;padding:0 22px;border:0;border-radius:22px;background:var(--pric);color:var(--onpric);font:inherit;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.32);cursor:pointer;z-index:6}
 .fab.on{display:flex}
 body.desktop .fab{
   position:absolute;
-  left:18px;
-  top:22px;
-  right:auto;
-  bottom:auto;
-  width:60px;
-  height:56px;
+  left:auto;
+  top:auto;
+  right:8px;
+  bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--app-safe-bottom,0px)));
+  width:84px;
+  min-width:84px;
+  height:84px;
   padding:0;
   justify-content:center;
-  border-radius:18px;
+  border-radius:22px;
   box-shadow:0 4px 12px rgba(0,0,0,.22);
 }
-body.desktop .fab .fab-txt{display:none}
-
-/* Desktop Rail Logo (替代 FAB 出现在导航栏顶部) */
-.rail-logo{
-  display:none;
-  position:absolute;
-  left:18px;top:22px;
-  width:60px;height:56px;
-  border:0;border-radius:18px;
-  background:var(--pric);color:var(--onpric);
-  place-items:center;cursor:pointer;z-index:6;
-  box-shadow:0 4px 12px rgba(0,0,0,.22);
-  transition:transform .28s cubic-bezier(.3,1.7,.5,1),background .2s;
-}
-body.desktop .rail-logo.on{display:grid}
-.rail-logo:hover{transform:scale(1.06)}
-.rail-logo:active{transform:scale(.92)}
-.rail-logo svg.i{width:29px;height:29px;stroke-width:1.7}
+body.desktop .fab .fab-txt-wrap{display:none}
 
 /* Tiles */
 .tile{display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px;cursor:pointer;min-width:0}
@@ -350,21 +334,45 @@ body.desktop .detail-pane{
 .foot{text-align:center;font-size:11.5px;color:var(--out);padding-top:6px}
 .empty{text-align:center;color:var(--var);font-size:13px;padding:16px 0 8px}
 
-/* Navigation Bar (Mobile Bottom) & Navigation Rail (Desktop Left) */
+/* Mobile bottom bar; desktop keeps the same destinations in a side rail. */
 .nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:var(--sc);display:flex;justify-content:space-around;padding:9px 6px 12px;z-index:5}
 body.desktop .nav{
-  position:relative;
-  grid-column:1;
-  grid-row:1;
-  height:100%;
-  width:96px;
+  position:absolute;
+  left:auto;
+  right:8px;
+  top:min(calc(50% - 170px),calc(100% - 464px));
+  bottom:auto;
+  transform:none;
+  width:84px;
+  height:auto;
   flex-direction:column;
   justify-content:center;
   align-items:center;
-  gap:14px;
-  padding:88px 0 24px;
-  border-right:1px solid rgba(154,141,149,.14);
+  gap:6px;
+  padding:12px 8px;
+  border:1px solid var(--sch);
+  border-radius:26px;
+  background:var(--sc);
+  box-shadow:0 10px 28px rgba(0,0,0,.16);
 }
+body.desktop .nav button{
+  display:flex;
+  flex:0 0 auto;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  width:72px;
+  min-width:72px;
+  min-height:58px;
+  max-width:none;
+  border-radius:18px;
+  line-height:1.1;
+  text-align:center;
+  white-space:normal;
+}
+body.desktop .nav .p{width:58px;height:30px;border-radius:15px}
+body.desktop .nav button.on .p{width:64px}
 .nav button{border:0;background:none;color:var(--var);font:inherit;font-size:12px;font-weight:600;display:grid;justify-items:center;gap:4px;min-width:64px;cursor:pointer}
 .nav .p{width:58px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .25s,width .3s cubic-bezier(.3,1.5,.5,1)}
 .nav button.on{color:var(--on)}
@@ -415,7 +423,7 @@ body.desktop #fm{
   bottom:auto;
   align-items:flex-start;
 }
-.fmi{display:flex;align-items:center;gap:10px;height:52px;padding:0 20px;border:0;border-radius:26px;background:var(--sch);color:var(--on);font:inherit;font-weight:700;font-size:15px;box-shadow:0 6px 16px rgba(0,0,0,.3);opacity:0;transform:translateY(14px) scale(.85);transition:opacity .25s,transform .38s cubic-bezier(.3,1.5,.5,1);cursor:pointer}
+.fmi{display:flex;align-items:center;gap:10px;height:52px;padding:0 20px;border:0;border-radius:22px;background:var(--sch);color:var(--on);font:inherit;font-weight:700;font-size:15px;box-shadow:0 6px 16px rgba(0,0,0,.3);opacity:0;transform:translateY(14px) scale(.85);transition:opacity .25s,transform .38s cubic-bezier(.3,1.5,.5,1);cursor:pointer}
 #fm.on .fmi{opacity:1;transform:none}
 #fm.on .fmi:nth-child(1){transition-delay:.05s}
 
@@ -956,12 +964,8 @@ body.desktop #snack{left:auto;right:28px;bottom:24px;min-width:320px}
 
 </div>
 
-<!-- 悬浮按钮 (手机端右下角 / 桌面端左侧导航栏顶部) -->
+<!-- 悬浮按钮 (手机端右下角 / 横屏右下角) -->
 <button class="fab" id="fab" data-m style="--mo:16px"></button>
-<!-- 桌面端导航栏顶部 Logo（当该页无 FAB 时顶替显示） -->
-<button class="rail-logo" id="railLogo" aria-label="Kira HRT Tracker 首页">
- <svg class="i"><use href="#tube"/></svg>
-</button>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"></div>
@@ -975,7 +979,7 @@ body.desktop #snack{left:auto;right:28px;bottom:24px;min-width:320px}
 </div>
 <div id="snack"><span></span><button>撤销</button></div>
 
-<!-- 导航栏 (自适应 Bottom Nav / Navigation Rail) -->
+<!-- 导航栏 (竖屏底栏 / 横屏上方导航列) -->
 <div class="nav" id="nav">
  <button><span class="p"><svg class="i"><use href="#home"/></svg></span>概览</button>
  <button><span class="p"><svg class="i"><use href="#list"/></svg></span>记录</button>

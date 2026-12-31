@@ -146,6 +146,7 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 3000,
       host: '0.0.0.0',
+      allowedHosts: ['hrt.star-n.uk'],
       // The dev watcher must not recurse into build output. `src-tauri/target` is
       // multiple GB of Rust artefacts and `src-tauri/gen` carries Gradle reports,
       // so an APK build running beside the dev server spilled hundreds of "page
@@ -252,7 +253,27 @@ export default defineConfig(({ mode }) => {
               type: 'image/png',
               purpose: 'any maskable'
             }
-          ]
+          ],
+          shortcuts: [
+            {
+              name: '복용 기록',
+              short_name: '복용 기록',
+              url: '/?action=log',
+              icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: '검진 입력',
+              short_name: '검진 입력',
+              url: '/?action=lab',
+              icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: '퀵패널 열기',
+              short_name: '퀵패널',
+              url: '/?action=quick-panel',
+              icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+          ],
         },
         workbox: {
           // The FCM background handler rides inside this worker rather than a second

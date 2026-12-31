@@ -1,10 +1,16 @@
 import { useDeviceTimeZone } from '../hooks/useDeviceTimeZone';
 import { addCalendarDays, doseDayKeyIn, isDoseDayNextCalendarDay, recordInstant } from '../../shared/timezone';
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { GroupedVirtuoso } from 'react-virtuoso';
 import Icon from '../components/Icon';
+<<<<<<< Updated upstream
 import { Check, Trash2, ListChecks } from '../icons';
 import { DoseEvent, Route, Ester, ExtraKey, getToE2Factor, isTestosteroneEster, isAntiandrogen, isUnmodelledCompound } from '../../logic';
+=======
+import { Check, Trash2, ListChecks, Plus } from '../icons';
+import { DoseEvent, Route, Ester, ExtraKey, getToE2Factor, isTestosteroneEster, isAntiandrogen, isUnmodelledCompound, type PkEngineId } from '../../logic';
+>>>>>>> Stashed changes
 import { formatTime } from '../utils/helpers';
 import { toYmd, fromYmd } from '../utils/hrtStart';
 import { TimePage } from '../components/TimePage';
@@ -231,6 +237,16 @@ const History: React.FC<HistoryProps> = ({
     const [selectMode, setSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
     const [backupBannerDismissed, setBackupBannerDismissed] = useState(backupBannerDismissedInSession);
+    const [isDesktop, setIsDesktop] = useState(() =>
+        typeof document !== 'undefined' && document.body.classList.contains('desktop'),
+    );
+    useEffect(() => {
+        const update = () => setIsDesktop(document.body.classList.contains('desktop'));
+        update();
+        const mo = new MutationObserver(update);
+        mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        return () => mo.disconnect();
+    }, []);
 
     const allRecords = React.useMemo(() => groupedEvents.flatMap(g => g.events), [groupedEvents]);
     const totalRecords = allRecords.length;
@@ -430,8 +446,72 @@ const History: React.FC<HistoryProps> = ({
         return () => onToolbarChange(undefined);
     }, [onToolbarChange]);
 
+    const summaryCard = (
+        <div className="card history-floating-dock-card" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '12px 14px', borderRadius: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
+                    <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+                        {stats.total} <small style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--var)' }}>{t('timeline.records')}</small>
+                    </div>
+                    {selectMode && (
+                        <span
+                            className="chip"
+                            aria-live="polite"
+                            style={{
+                                padding: '4px 9px',
+                                background: 'var(--secc)',
+                                color: 'var(--onsecc)',
+                            }}
+                        >
+                            {selectedIds.size} / {allEvents.length}
+                        </span>
+                    )}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 'none' }}>
+                    {totalRecords > 0 ? (
+                        <button type="button" onClick={selectMode ? exitSelectMode : enterSelectMode} className="btn t" data-m style={{ ['--mo' as string]: '14px', minWidth: 0, height: 36, padding: '0 12px' }}>
+                            <Icon icon={ListChecks} size={16} />
+                            <span key={selectMode ? 'cancel' : 'select'} className="m3e-swap">
+                                {selectMode ? t('btn.cancel') : t('timeline.select')}
+                            </span>
+                        </button>
+                    ) : null}
+                    {!isDesktop && !selectMode ? (
+                        <button
+                            type="button"
+                            className="history-floating-add-btn"
+                            onClick={() => setIsQuickAddOpen(true)}
+                            aria-label={t('timeline.add_title')}
+                        >
+                            <Icon icon={Plus} size={16} />
+                            <span>{t('timeline.add_title')}</span>
+                        </button>
+                    ) : null}
+                </div>
+            </div>
+            <div className="cg" style={{ marginTop: 0 }}>
+                {(isTransmasc
+                    ? [
+                        { value: 'all' as const, label: t('chart.range_all') },
+                        { value: 't' as const, label: t('m3e.cat.hrt_ftm') },
+                        { value: 'cycle' as const, label: t('m3e.cat.cycle') },
+                    ]
+                    : [
+                        { value: 'all' as const, label: t('chart.range_all') },
+                        { value: 'e2' as const, label: t('m3e.cat.hrt_mtf') },
+                        { value: 'aa' as const, label: t('m3e.cat.aa') },
+                    ]).map(option => (
+                    <button type="button" key={option.value} className={filter === option.value ? 'on' : ''} onClick={() => setFilter(option.value)}>
+                        {option.label}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+
     return (
-        <div className="pg on long relative" id="p1" ref={rootRef}>
+        <div className="pg on long relative history-page" id="p1" ref={rootRef}>
+            {!isDesktop && typeof document !== 'undefined' && createPortal(summaryCard, document.body)}
             <FullScreenSheet bare open={isQuickAddOpen} onClose={() => setIsQuickAddOpen(false)} onReopen={() => setIsQuickAddOpen(true)} title={t('timeline.add_title')}>
                 <DoseForm
                     key={isQuickAddOpen ? 'open' : 'closed'}
@@ -464,6 +544,7 @@ const History: React.FC<HistoryProps> = ({
                 )}
             </FullScreenSheet>
 
+<<<<<<< Updated upstream
             <div className="hrow">
                 <h1 style={{ margin: 0 }}>{t('nav.history')}</h1>
                 {totalRecords > 0 ? (
@@ -567,6 +648,11 @@ const History: React.FC<HistoryProps> = ({
                             </div>
                         ) : null}
                     </div>
+=======
+            <div className="d-grid records-grid">
+                <div className="d-col">
+                    {isDesktop ? summaryCard : null}
+>>>>>>> Stashed changes
                     {showBackupBanner ? (
                         <div
                             className="card"
@@ -622,7 +708,7 @@ const History: React.FC<HistoryProps> = ({
                                    inside the header instead. */
                                 <div
                                     className="lab"
-                                    style={{ background: 'var(--bg)', margin: 0, padding: '10px 8px 4px' }}
+                                    style={{ background: 'var(--bg)', margin: 0, padding: index === 0 ? '4px 8px 4px' : '10px 8px 4px' }}
                                 >
                                     {groups[index].label}
                                 </div>
