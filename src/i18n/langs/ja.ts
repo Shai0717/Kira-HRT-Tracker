@@ -1397,13 +1397,8 @@ const PACK: LangPack = {
     "pill.ester.GNRH": "GnRH analogue",
     "m3e.cat.hrt_mtf": "エストロゲン",
     "m3e.cat.hrt_ftm": "Androgens",
-<<<<<<< Updated upstream
-    "m3e.cat.aa": "Anti-androgens",
-    "m3e.cat.progest": "補助薬",
-=======
     "m3e.cat.aa": "抗アンドロゲン",
-    "m3e.cat.progest": "Progestins/SERM",
->>>>>>> Stashed changes
+    "m3e.cat.progest": "補助薬",
     "m3e.cat.hair": "Hair",
     "m3e.cat.cycle": "Cycle management",
     "m3e.route.oral_capsule": "Oral capsules",

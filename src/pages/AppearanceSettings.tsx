@@ -4,8 +4,7 @@ import Switch from '../components/Switch';
 import { ColorPickerSheet } from '../components/ColorPickerSheet';
 import { Check, Palette, Sparkles } from '../icons';
 import { useTranslation } from '../contexts/LanguageContext';
-<<<<<<< Updated upstream
-import { AppTheme, ChartStyle, KEY_COLOR_PRESETS, KeyColor } from '../constants';
+import { AppTheme, ChartStyle, KEY_COLOR_PRESETS, KeyColor, LandscapeNavSide } from '../constants';
 import {
     applyMaterialTheme,
     getAndroidDynamicSeedColor,
@@ -14,9 +13,6 @@ import {
     isCustomHexColor,
     resolveSeedHex,
 } from '../utils/materialTheme';
-=======
-import { AppTheme, ChartStyle, KeyColor, LandscapeNavSide } from '../constants';
->>>>>>> Stashed changes
 import { ConnectedButtonGroup, HeaderBack, SegmentedList, SegmentedListItem } from '../ui/proto';
 
 interface AppearanceSettingsProps {

@@ -11,12 +11,8 @@ import { useTranslation, LanguageProvider } from './contexts/LanguageContext';
 import { useDialog, DialogProvider } from './contexts/DialogContext';
 import { HRTModeProvider, useHRTMode } from './contexts/HRTModeContext';
 import ErrorBoundary from './components/ErrorBoundary';
-<<<<<<< Updated upstream
-import { APP_VERSION, AppTheme, ChartStyle, KeyColor, normalizeChartStyle, normalizeKeyColor } from './constants';
+import { APP_VERSION, AppTheme, ChartStyle, KeyColor, LandscapeNavSide, normalizeChartStyle, normalizeKeyColor } from './constants';
 import { applyMaterialTheme } from './utils/materialTheme';
-=======
-import { APP_VERSION, AppTheme, ChartStyle, KeyColor, LandscapeNavSide, normalizeChartStyle } from './constants';
->>>>>>> Stashed changes
 import { DoseEvent } from '../logic';
 import type { Lang } from './i18n/types';
 import { useAppData } from './hooks/useAppData';
@@ -102,7 +98,7 @@ const QUICK_ROUTE_ICON_ID: Record<string, string> = {
 const AppContent = () => {
     const { t, lang, setLang } = useTranslation();
     const { showDialog } = useDialog();
-    const { mode } = useHRTMode();
+    const { mode, setMode } = useHRTMode();
 
     // The prototype's two shells (compact bottom bar / horizontal landscape header)
     // and its press morph are document-level behaviours, so they are installed
@@ -737,6 +733,7 @@ const AppContent = () => {
     const [quickPanelOpen, setQuickPanelOpen] = useState(false);
     const [isDataModalOpen, setIsDataModalOpen] = useState(false);
     const [isMedPlanModalOpen, setIsMedPlanModalOpen] = useState(false);
+    const [medPlanAddRequestId, setMedPlanAddRequestId] = useState(0);
     const [dataModalTab, setDataModalTab] = useState<'export' | 'import'>('export');
     const openDataModal = useCallback((tab: 'export' | 'import' = 'export') => {
         setDataModalTab(tab);
@@ -1894,6 +1891,24 @@ const AppContent = () => {
                 <div className="data-modal-body">
                     <div className="data-modal-head">
                         <h2 className="data-modal-title">{lang === 'ko' ? '복용 계획' : t('plan.title')}</h2>
+                        <div className="cg hrt-mode-toggle" role="group" aria-label={lang === 'ko' ? 'HRT 모드 전환' : 'Switch HRT mode'}>
+                            <button
+                                type="button"
+                                className={mode === 'transfem' ? 'on' : ''}
+                                aria-pressed={mode === 'transfem'}
+                                onClick={() => setMode('transfem')}
+                            >
+                                {lang === 'ko' ? '여성화 HRT' : 'Feminizing'}
+                            </button>
+                            <button
+                                type="button"
+                                className={mode === 'transmasc' ? 'on' : ''}
+                                aria-pressed={mode === 'transmasc'}
+                                onClick={() => setMode('transmasc')}
+                            >
+                                {lang === 'ko' ? '남성화 HRT' : 'Masculinizing'}
+                            </button>
+                        </div>
                     </div>
                     <div className="data-modal-scroll">
                         <MedPlanSettings
@@ -1901,6 +1916,7 @@ const AppContent = () => {
                             on="text-m3e-on"
                             doseTemplates={doseTemplates}
                             events={events}
+                            openAddRequestId={medPlanAddRequestId}
                         />
                     </div>
                     <div className="data-modal-footer">
@@ -2053,13 +2069,37 @@ const AppContent = () => {
                                     <span className="home-quick-panel-badge">{quickAllPlans.length}</span>
                                 )}
                             </span>
-                            <button
-                                type="button"
-                                className="home-quick-panel-link"
-                                onClick={() => { closeQuickPanel(); setIsMedPlanModalOpen(true); }}
-                            >
-                                {lang === 'ko' ? '관리' : t('nav.settings')}
-                            </button>
+                            <div className="home-quick-panel-section-right">
+                                <div
+                                    className="home-quick-panel-mode-toggle"
+                                    role="group"
+                                    aria-label={lang === 'ko' ? 'HRT 모드 전환' : 'Switch HRT mode'}
+                                >
+                                    <button
+                                        type="button"
+                                        className={mode === 'transfem' ? 'on' : ''}
+                                        aria-pressed={mode === 'transfem'}
+                                        onClick={() => setMode('transfem')}
+                                    >
+                                        {lang === 'ko' ? '여성화' : 'MtF'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={mode === 'transmasc' ? 'on' : ''}
+                                        aria-pressed={mode === 'transmasc'}
+                                        onClick={() => setMode('transmasc')}
+                                    >
+                                        {lang === 'ko' ? '남성화' : 'FtM'}
+                                    </button>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="home-quick-panel-link"
+                                    onClick={() => { closeQuickPanel(); setMedPlanAddRequestId(0); setIsMedPlanModalOpen(true); }}
+                                >
+                                    {lang === 'ko' ? '관리' : t('nav.settings')}
+                                </button>
+                            </div>
                         </div>
                         {quickAllPlans.length === 0 ? (
                             <div className="home-quick-panel-plan-empty">
@@ -2067,7 +2107,7 @@ const AppContent = () => {
                                 <button
                                     type="button"
                                     className="home-quick-panel-link"
-                                    onClick={() => { closeQuickPanel(); setIsMedPlanModalOpen(true); }}
+                                    onClick={() => { closeQuickPanel(); setMedPlanAddRequestId(id => id + 1); setIsMedPlanModalOpen(true); }}
                                 >
                                     {lang === 'ko' ? '추가' : t('btn.add')}
                                 </button>

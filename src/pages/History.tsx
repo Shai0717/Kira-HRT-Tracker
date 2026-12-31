@@ -4,13 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { GroupedVirtuoso } from 'react-virtuoso';
 import Icon from '../components/Icon';
-<<<<<<< Updated upstream
-import { Check, Trash2, ListChecks } from '../icons';
-import { DoseEvent, Route, Ester, ExtraKey, getToE2Factor, isTestosteroneEster, isAntiandrogen, isUnmodelledCompound } from '../../logic';
-=======
 import { Check, Trash2, ListChecks, Plus } from '../icons';
 import { DoseEvent, Route, Ester, ExtraKey, getToE2Factor, isTestosteroneEster, isAntiandrogen, isUnmodelledCompound, type PkEngineId } from '../../logic';
->>>>>>> Stashed changes
 import { formatTime } from '../utils/helpers';
 import { toYmd, fromYmd } from '../utils/hrtStart';
 import { TimePage } from '../components/TimePage';
@@ -544,115 +539,9 @@ const History: React.FC<HistoryProps> = ({
                 )}
             </FullScreenSheet>
 
-<<<<<<< Updated upstream
-            <div className="hrow">
-                <h1 style={{ margin: 0 }}>{t('nav.history')}</h1>
-                {totalRecords > 0 ? (
-                    <button type="button" onClick={selectMode ? exitSelectMode : enterSelectMode} className="btn t" data-m style={{ ['--mo' as string]: '14px', minWidth: 0 }}>
-                        <Icon icon={ListChecks} size={17} />
-                        <span key={selectMode ? 'cancel' : 'select'} className="m3e-swap">
-                            {selectMode ? t('btn.cancel') : t('timeline.select')}
-                        </span>
-                    </button>
-                ) : null}
-            </div>
-
-            <TimePage
-                open={rangeEditor !== null}
-                mode="date"
-                initialDate={fromYmd((rangeEditor === 'to' ? rangeTo : rangeFrom) ?? '') ?? new Date()}
-                onClose={() => setRangeEditor(null)}
-                onConfirm={picked => {
-                    const day = toYmd(picked);
-                    if (rangeEditor === 'to') setRangeTo(day); else setRangeFrom(day);
-                    setRangeEditor(null);
-                }}
-            />
-
-            <div className="d-grid records-grid">
-                <div className="d-col">
-                    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <div className="hrow" style={{ alignItems: 'baseline' }}>
-                            <div className="sub" style={{ margin: 0 }}>{t('timeline.stats')}</div>
-                            {/* Reserved even outside selection mode: inserting this
-                                line used to grow the stats card and shove the whole
-                                virtual list down the instant batch mode opened. */}
-                            <span
-                                className="chip"
-                                aria-live="polite"
-                                style={{
-                                    padding: '4px 9px',
-                                    background: 'var(--secc)',
-                                    color: 'var(--onsecc)',
-                                    opacity: selectMode ? 1 : 0,
-                                    transform: selectMode ? 'none' : 'translateY(-3px)',
-                                    transition: 'opacity .2s ease, transform .25s cubic-bezier(.2,.9,.2,1)',
-                                    pointerEvents: 'none',
-                                }}
-                            >
-                                {selectedIds.size} / {allEvents.length}
-                            </span>
-                        </div>
-                        <div style={{ fontSize: 36, fontWeight: 800, lineHeight: 1 }}>
-                            {stats.total} <small style={{ fontSize: 15, fontWeight: 600, color: 'var(--var)' }}>{t('timeline.records')}</small>
-                        </div>
-                        <div className="cg" style={{ marginTop: 4 }}>
-                            {(isTransmasc
-                                ? [
-                                    { value: 'all' as const, label: t('chart.range_all') },
-                                    { value: 't' as const, label: t('m3e.cat.hrt_ftm') },
-                                    { value: 'cycle' as const, label: t('m3e.cat.cycle') },
-                                ]
-                                : [
-                                    { value: 'all' as const, label: t('chart.range_all') },
-                                    { value: 'e2' as const, label: t('m3e.cat.hrt_mtf') },
-                                    { value: 'aa' as const, label: t('m3e.cat.aa') },
-                                ]).map(option => (
-                                <button type="button" key={option.value} className={filter === option.value ? 'on' : ''} onClick={() => setFilter(option.value)}>
-                                    {option.label}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <div className="sub" style={{ margin: 0 }}>{t('timeline.filter_title')}</div>
-                        <div className="cg" style={{ marginTop: 0 }}>
-                            {(['all', '7d', '30d', 'custom'] as RangePreset[]).map(id => (
-                                <button
-                                    type="button"
-                                    key={id}
-                                    className={rangePreset === id ? 'on' : ''}
-                                    onClick={() => applyRangePreset(id)}
-                                >
-                                    {presetLabel(id)}
-                                </button>
-                            ))}
-                        </div>
-                        {rangePreset === 'custom' ? (
-                            <div className="cg" style={{ marginTop: 0 }}>
-                                {(['from', 'to'] as const).map(end => (
-                                    <button
-                                        type="button"
-                                        key={end}
-                                        onClick={() => setRangeEditor(end)}
-                                    >
-                                        {(end === 'from' ? rangeFrom : rangeTo)
-                                            ?? (end === 'from' ? t('timeline.filter_from') : t('timeline.filter_to'))}
-                                    </button>
-                                ))}
-                            </div>
-                        ) : null}
-                        {rangeLabel ? (
-                            <div className="sub" style={{ margin: 0 }}>
-                                {t('timeline.filter_count').replace('{n}', String(allEvents.length))}
-                            </div>
-                        ) : null}
-                    </div>
-=======
             <div className="d-grid records-grid">
                 <div className="d-col">
                     {isDesktop ? summaryCard : null}
->>>>>>> Stashed changes
                     {showBackupBanner ? (
                         <div
                             className="card"

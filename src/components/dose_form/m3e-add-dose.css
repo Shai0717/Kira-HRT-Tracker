@@ -302,13 +302,8 @@ input[type=number] {
     width: 100%; min-width: 0;
     text-align: center;
     color: currentColor; background: transparent;
-<<<<<<< Updated upstream
-    border: 0;
-    outline: 0;
-=======
     border-bottom: 1.5px solid color-mix(in srgb, currentColor 22%, transparent); padding-bottom: 2px;
     outline: 0; font-variant-numeric: tabular-nums;
->>>>>>> Stashed changes
     appearance: none;
     transition: border-color .2s var(--spring-settled);
 }
@@ -348,16 +343,10 @@ input[type=number] {
 /* The light-mode colour overrides above are more specific than the base `.on`
    rule, so the selected fill needs an explicit light rule of its own — otherwise
    the label lands dark-on-dark in the amber and secondary heroes. */
-<<<<<<< Updated upstream
 :root:not(.dark) .dose-panel .dose-hero .preset-pill.on { background: var(--onpric); color: var(--pric); }
 :root:not(.dark) .dose-panel .dose-hero.aux-mode .preset-pill.on { background: #2b1b00; color: #ffe4b5; }
 :root:not(.dark) .dose-panel .dose-hero.progest-mode .preset-pill.on { background: #231932; color: #ebe2f6; }
 :root:not(.dark) .dose-panel .dose-hero.hair-mode .preset-pill.on { background: #082a26; color: #d7f2ec; }
-=======
-:root:not(.dark) .dose-panel .dose-hero .preset-pill.on { background: var(--pri); color: var(--onpri); }
-:root:not(.dark) .dose-panel .dose-hero.aux-mode .preset-pill.on { background: var(--onterc); color: var(--terc); }
-:root:not(.dark) .dose-panel .dose-hero.progest-mode .preset-pill.on { background: var(--onsecc); color: var(--secc); }
->>>>>>> Stashed changes
 
 /* GnRH no-dose card */
 .dose-panel .gnrh-card {

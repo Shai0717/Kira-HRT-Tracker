@@ -65,7 +65,7 @@ const planRoutes = (mode: DoseMode, cat: CatId) => routesFor(mode, cat).filter(r
  * sync to the account as their own sealed scalar, so nothing here reaches the dose
  * data or the sync engine.
  */
-const MedPlanSettings: React.FC<{ muted: string; on: string; doseTemplates?: DoseTemplate[]; events: readonly PlanDoseRef[] }> = ({ muted, on, doseTemplates = [], events }) => {
+const MedPlanSettings: React.FC<{ muted: string; on: string; doseTemplates?: DoseTemplate[]; events: readonly PlanDoseRef[]; openAddRequestId?: number }> = ({ muted, on, doseTemplates = [], events, openAddRequestId = 0 }) => {
     const { t, lang } = useTranslation();
     const session = useCoreSession();
     const { isTransmasc, mode: hrtMode } = useHRTMode();
@@ -323,6 +323,13 @@ const MedPlanSettings: React.FC<{ muted: string; on: string; doseTemplates?: Dos
         setFormOpen(false);
         setOpenPicker(null);
     };
+
+    useEffect(() => {
+        if (openAddRequestId <= 0) return;
+        emptyForm();
+        setFormOpen(true);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [openAddRequestId]);
 
     const submitPlan = (): void => {
         const selected = routeChoices.includes(route) && esterChoices.includes(ester)

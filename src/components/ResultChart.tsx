@@ -255,16 +255,12 @@ const ResultChart = ({
     const [plotEl, setPlotEl] = useState<HTMLDivElement | null>(null);
     const { width, height } = useElementSize(plotEl);
 
-<<<<<<< Updated upstream
-    const [range, setRange] = useState<RangeKey>('3d');
+    const [range, setRange] = useState<RangeKey>('7d');
     // A pinch or Ctrl+wheel sets this; null means "follow the range preset", which
     // is the untouched behaviour. Picking a range button clears it, so the presets
     // stay reachable after any amount of zooming.
     const [zoomSpan, setZoomSpan] = useState<number | null>(null);
-=======
-    const [range, setRange] = useState<RangeKey>('7d');
     const [showTargetRange, setShowTargetRange] = useState(true);
->>>>>>> Stashed changes
     const [yScale, setYScale] = useSessionYScale();
     const [hover, setHover] = useState<number | null>(null);
     const [panOffset, setPanOffset] = useState(0); // ms the window is dragged from its centered base
@@ -403,12 +399,7 @@ const ResultChart = ({
     // draws daily (or weekly past 120 days). The header chip discloses what
     // actually ran rather than silently drawing something else.
     const isCandle = chartStyle !== 'line';
-<<<<<<< Updated upstream
     // The span the window will show, before any future cap — enough to pick the
-=======
-    const candleBaseH: CandleBaseH = range === '7d' ? 4 : 24;
-    // The span the range will show, before any future cap — enough to pick the
->>>>>>> Stashed changes
     // interval without depending on the window we are about to compute from it.
     // A pinch overrides the preset's own width; null keeps the preset's.
     const presetSpanMs = range === 'all' ? Math.max(DAY, fullMax - fullMin) : RANGE_SPAN_MS[range];
@@ -428,22 +419,11 @@ const ResultChart = ({
     // reading at "now", and the "现在" marker sits on the curve at that moment.
     const lineFutureCap = now + DAY;
 
-<<<<<<< Updated upstream
     // The window a given span produces, anchored the way the presets anchor it.
     // A function rather than only a memo: a pinch has to know what window the span
     // it is heading for would produce, so it can put the pan back under the
     // fingers in the same update instead of drifting away from them.
     const windowForSpan = (span: number): [number, number] => {
-=======
-    // Base window (before drag) — centered on "now" for bounded ranges, full span for "all".
-    const baseWindow = useMemo<[number, number]>(() => {
-        if (data.length === 0) return [fullMin, fullMax];
-        const span = range === 'all' ? (fullMax - fullMin) : RANGE_SPAN_MS[range];
-        if (range === 'all') {
-            const hi = isCandle ? Math.min(fullMax, futureCap) : Math.min(fullMax, lineFutureCap);
-            return [fullMin, Math.max(fullMin, hi)];
-        }
->>>>>>> Stashed changes
         // Anchor the right edge then walk back one span. In candle view the right
         // edge stops two candles past now; in line view one day past now. Only the
         // candle view is clamped back to the last datum — the line view is allowed
@@ -520,15 +500,9 @@ const ResultChart = ({
     }, [labResults, isTransmasc, t0, t1]);
 
     // Dose markers sit on whichever axis their compound belongs to. They are a
-<<<<<<< Updated upstream
     // 3-day-range affordance: on 30 days and "all" a dot per dose is dense enough
     // to read as noise, and the curve already says when the levels moved.
     const showDoseMarkers = spanMs <= 3.5 * DAY;
-=======
-    // 7-day-range affordance: on longer windows a dot per dose is dense enough to
-    // read as noise, and the curve already says when the levels moved.
-    const showDoseMarkers = range === '7d' && !dashboardMockup;
->>>>>>> Stashed changes
     const markers = useMemo(() => {
         if (!sim || !showDoseMarkers) return [];
         return events.map(e => {

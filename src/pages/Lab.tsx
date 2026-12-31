@@ -1,12 +1,6 @@
-<<<<<<< Updated upstream
 import { dayKeyIn, deviceTimeZone, originalTimeLabel, recordInstant } from '../../shared/timezone';
-import React, { useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
-=======
-import { deviceTimeZone, originalTimeLabel, recordInstant } from '../../shared/timezone';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
->>>>>>> Stashed changes
 import { Virtuoso } from 'react-virtuoso';
 import Icon from '../components/Icon';
 import { ChevronDown, Check, PenLine, Trash2, Plus, Scan } from '../icons';
@@ -926,8 +920,6 @@ const Lab: React.FC<LabProps> = ({
                                 </div>
                             )}
 
-<<<<<<< Updated upstream
-=======
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                                 <div className="lab" style={{ marginTop: 0, paddingLeft: 4 }}>{t('lab.title')}</div>
                                 {labResults.length > 0 && (
@@ -941,7 +933,6 @@ const Lab: React.FC<LabProps> = ({
                                     </button>
                                 )}
                             </div>
->>>>>>> Stashed changes
                             {labResults.length === 0 ? (
                                 <>
                                     <div className="lab" style={{ marginTop: 0 }}>{t('lab.title')}</div>
@@ -953,61 +944,7 @@ const Lab: React.FC<LabProps> = ({
                                     </div>
                                 </>
                             ) : (
-<<<<<<< Updated upstream
-                                <>
-                                    <ResultList rows={labRows} lang={lang} t={t} onOpen={openLabResult} scrollParent={scrollParent} />
-                                    <div className="hrow" style={{ justifyContent: 'flex-end' }}>
-                                        <button type="button" onClick={onClearLabResults} className="btn x" style={{ color: 'var(--err)' }}>
-                                            {t('lab.clear_all')}
-                                        </button>
-                                    </div>
-                                </>
-=======
-                                <div className="list bigic">
-                                    {scrollParent ? (
-                                        <Virtuoso
-                                            customScrollParent={scrollParent}
-                                            data={labRows}
-                                            itemContent={(index, row) => (
-                                                <div style={{ paddingBottom: 3 }}>
-                                                    <LabItemRow
-                                                        res={row.res}
-                                                        item={row.item}
-                                                        point={pointFor(row)}
-                                                        t={t}
-                                                        lang={lang}
-                                                        onOpen={openLabResult}
-                                                        radius={labRows.length === 1
-                                                            ? '26px'
-                                                            : index === 0
-                                                                ? '26px 26px 8px 8px'
-                                                                : index === labRows.length - 1
-                                                                    ? '8px 8px 26px 26px'
-                                                                    : '8px'}
-                                                    />
-                                                </div>
-                                            )}
-                                        />
-                                    ) : labRows.map((row, index) => (
-                                        <LabItemRow
-                                            key={row.key}
-                                            res={row.res}
-                                            item={row.item}
-                                            point={pointFor(row)}
-                                            t={t}
-                                            lang={lang}
-                                            onOpen={openLabResult}
-                                            radius={labRows.length === 1
-                                                ? '26px'
-                                                : index === 0
-                                                    ? '26px 26px 8px 8px'
-                                                    : index === labRows.length - 1
-                                                        ? '8px 8px 26px 26px'
-                                                        : '8px'}
-                                        />
-                                    ))}
-                                </div>
->>>>>>> Stashed changes
+                                <ResultList rows={labRows} lang={lang} t={t} onOpen={openLabResult} scrollParent={scrollParent} />
                             )}
                         </div>
                     </div>
@@ -1024,7 +961,6 @@ const Lab: React.FC<LabProps> = ({
                 </div>
             )}
 
-<<<<<<< Updated upstream
             {(() => {
                 // Freeze the displayed record while the sheet is playing its close
                 // animation so `tall`, `title`, and `LabResultForm` never flip from
@@ -1040,6 +976,8 @@ const Lab: React.FC<LabProps> = ({
                         wide={!sheetLab}
                         tall={Boolean(sheetLab?.monitoringOnly)}
                         lockHeight={!sheetLab}
+                        hideCloseButton
+                        hideHandle
                     >
                         <LabResultForm
                             key={sheetLab ? sheetLab.id : 'new'}
@@ -1058,32 +996,6 @@ const Lab: React.FC<LabProps> = ({
                     </AdaptiveSheet>
                 );
             })()}
-=======
-            <AdaptiveSheet
-                open={labSheetOpen}
-                onClose={closeLabSheet}
-                title={editingLab ? t('lab.edit_title') : t('lab.add_title')}
-                closeLabel={t('btn.cancel')}
-                wide={!editingLab}
-                hideCloseButton
-                hideHandle
-            >
-                <LabResultForm
-                    key={editingLab ? editingLab.id : 'new'}
-                    resultToEdit={editingLab}
-                    initialValues={scanValues}
-                    onSave={(res) => {
-                        onSaveLabResult(res);
-                        closeLabSheet();
-                    }}
-                    onCancel={closeLabSheet}
-                    onDelete={(id) => {
-                        onDeleteLabResult(id);
-                        closeLabSheet();
-                    }}
-                />
-            </AdaptiveSheet>
->>>>>>> Stashed changes
 
             {/* Scan and manual entry are siblings in the same bottom sheet: a scan
                 only prefills the form, so it never writes a record by itself. */}
