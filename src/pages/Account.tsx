@@ -602,6 +602,26 @@ const Account: React.FC<AccountProps> = ({
                                 <div className="t"><b>{t('settings.security')}</b><span className="s">{t('settings.security_desc')}</span></div>
                                 <SpriteIcon id="chev" />
                             </div>
+                            {lockPresent && (
+                                <div className="li" style={{ cursor: 'default' }}>
+                                    <span className="ic"><Icon icon={LockKeyhole} size={22} /></span>
+                                    <div className="t">
+                                        <b>{t('settings.app_lock.title')}</b>
+                                        <span className="s" style={{ whiteSpace: 'normal' }}>{t('settings.app_lock.desc')}</span>
+                                    </div>
+                                    <Switch
+                                        checked={lockOn}
+                                        onChange={toggleAppLock}
+                                        disabled={lockBusy}
+                                        label={t('settings.app_lock.title')}
+                                    />
+                                </div>
+                            )}
+                            <div className="li" role="button" tabIndex={0} onClick={() => onNavigate('settings-mcp')} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('settings-mcp'); } }}>
+                                <span className="ic p"><SpriteIcon id="link" /></span>
+                                <div className="t"><b>{t('mcp.title')}</b><span className="s">{t('mcp.row_desc')}</span></div>
+                                <SpriteIcon id="chev" />
+                            </div>
                         </div>
 
                         {methods?.recoveryRisk && (
@@ -615,7 +635,9 @@ const Account: React.FC<AccountProps> = ({
                                 </button>
                             </div>
                         )}
+                    </div>
 
+                    <div className="d-col">
                         <div className="hero">
                             <svg
                                 id="ck2"
@@ -671,31 +693,6 @@ const Account: React.FC<AccountProps> = ({
                             <div className="tile b" data-m style={{ ['--mo' as string]: '28px', minHeight: 104 }}>
                                 <span className="n">{summary ? summary.labCount : '—'}</span>
                                 <span className="l">{t('core.acct.labs')}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="d-col">
-                        <div className="list">
-                            {lockPresent && (
-                                <div className="li" style={{ cursor: 'default' }}>
-                                    <span className="ic"><Icon icon={LockKeyhole} size={22} /></span>
-                                    <div className="t">
-                                        <b>{t('settings.app_lock.title')}</b>
-                                        <span className="s" style={{ whiteSpace: 'normal' }}>{t('settings.app_lock.desc')}</span>
-                                    </div>
-                                    <Switch
-                                        checked={lockOn}
-                                        onChange={toggleAppLock}
-                                        disabled={lockBusy}
-                                        label={t('settings.app_lock.title')}
-                                    />
-                                </div>
-                            )}
-                            <div className="li" role="button" tabIndex={0} onClick={() => onNavigate('settings-mcp')} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('settings-mcp'); } }}>
-                                <span className="ic p"><SpriteIcon id="link" /></span>
-                                <div className="t"><b>{t('mcp.title')}</b><span className="s">{t('mcp.row_desc')}</span></div>
-                                <SpriteIcon id="chev" />
                             </div>
                         </div>
                     </div>

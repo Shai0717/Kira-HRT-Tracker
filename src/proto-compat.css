@@ -3463,6 +3463,37 @@ body.desktop .lab-page .lab-desktop-add-btn {
 body.desktop #p4 > .account-page-title {
     display: none;
 }
+body.desktop #p4 > .d-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 16px;
+    align-items: start;
+}
+@media (max-height: 520px) {
+    body.desktop #p4 > .d-grid {
+        gap: 12px;
+        align-items: stretch;
+    }
+    body.desktop #p4 .d-col {
+        gap: 10px;
+    }
+    body.desktop #p4 .prof {
+        padding: 12px 14px;
+    }
+    body.desktop #p4 .list .li {
+        min-height: 56px;
+        padding: 10px 14px;
+    }
+    body.desktop #p4 .hero {
+        padding: 16px 18px;
+        min-height: 0;
+    }
+    body.desktop #p4 .tiles {
+        gap: 10px;
+    }
+    body.desktop #p4 .tiles .tile {
+        min-height: 88px !important;
+    }
     body.desktop .sheet:has(.data-modal-body),
     .sheet:has(.data-modal-body) {
         width: min(760px, calc(100vw - 24px)) !important;
