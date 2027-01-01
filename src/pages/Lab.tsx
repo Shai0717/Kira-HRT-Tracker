@@ -105,7 +105,7 @@ const CalibrationCompare: React.FC<{ point: CalibrationPoint; t: (key: string) =
             aria-label={`${t('cal.model')} ${Math.round(point.pred)} · ×${point.ratio.toFixed(2)}`}
             className="inline-flex items-center gap-2"
         >
-            <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" className="shrink-0">
+            <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" className="shrink-0 cal-track">
                 <line
                     x1={PAD}
                     y1={H / 2}

@@ -2937,6 +2937,12 @@ body.desktop .history-page .records-grid > .d-col:last-child {
     grid-row: 1;
     min-width: 0;
 }
+/* The side panel is 308px wide: four period chips do not fit on one line. */
+body.desktop .history-side-panel .cg {
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
 body.desktop .history-page .history-floating-dock-card .cg {
     display: flex;
     flex-wrap: wrap;
