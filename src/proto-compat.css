@@ -890,10 +890,15 @@ body:not(.desktop) .phone > .scroll {
     touch-action: pan-y;
     overscroll-behavior-x: none;
 }
+body:not(.desktop) .phone.home-shell {
+    overflow: hidden;
+}
 body:not(.desktop) .phone.home-shell .scroll {
     padding-right: clamp(16px, 5vw, 20px);
     padding-left: clamp(16px, 5vw, 20px);
     padding-bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+    overflow: hidden;
+    overscroll-behavior: none;
 }
 .home-shell .home-dashboard-grid > .card {
     border-radius: 32px;
@@ -987,13 +992,13 @@ body:not(.desktop) .phone.home-shell .home-dose-activity { border-radius: 32px; 
     padding: 6px 9px;
     font-size: 11px;
 }
-body:not(.desktop) .phone.home-shell .home-chart-controls {
+.phone.home-shell .home-chart-controls {
     display: flex;
     flex: none;
     align-items: center;
     gap: 7px;
 }
-body:not(.desktop) .phone.home-shell .home-target-toggle {
+.phone.home-shell .home-target-toggle {
     flex: none;
     min-height: 36px;
     padding: 0 11px;
@@ -1005,19 +1010,19 @@ body:not(.desktop) .phone.home-shell .home-target-toggle {
     font-size: 12px;
     white-space: nowrap;
 }
-body:not(.desktop) .phone.home-shell .home-target-toggle.is-active {
+.phone.home-shell .home-target-toggle.is-active {
     background: color-mix(in srgb, var(--pri) 23%, var(--bg));
 }
-body:not(.desktop) .phone.home-shell .result-chart-header h2 {
+.phone.home-shell .result-chart-header h2 {
     font-size: 20px;
 }
-body:not(.desktop) .phone.home-shell .home-chart-cpa-unavailable {
+.phone.home-shell .home-chart-cpa-unavailable {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     white-space: nowrap;
 }
-body:not(.desktop) .phone.home-shell .home-chart-legend-dot {
+.phone.home-shell .home-chart-legend-dot {
     width: 10px;
     height: 10px;
     flex: none;
@@ -2513,6 +2518,10 @@ body.desktop .scroll {
 }
 body.desktop .phone.nav-side-right .scroll { grid-column: 1; }
 body.desktop .phone.home-shell .scroll { padding-bottom: 112px; }
+body.desktop .phone.home-shell .home-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 960px;
+}
 body.desktop .nav {
     position: absolute;
     display: flex;
