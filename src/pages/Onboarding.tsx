@@ -20,6 +20,7 @@ import {
 } from '../icons';
 import { TimePage } from '../components/TimePage';
 import { fetchLatestApkUrl } from '../utils/native/nativeUpdate';
+import { promptInstall } from '../utils/pwaInstall';
 import { LOCALE_MAP, formatDoseDayCutoff } from '../utils/helpers';
 import { DOSE_DAY_DEFAULT_CUTOFF_MINUTES } from '../../shared/timezone';
 import { toYmd, fromYmd, hrtDaysSince } from '../utils/hrtStart';
@@ -62,25 +63,6 @@ export const shouldShowOnboarding = (): boolean => {
 export const markOnboardingSeen = (): void => {
     secureSet(ONBOARDING_KEY, 'true');
 };
-
-/* ── The install prompt ────────────────────────────────────────────────────
- *
- * `beforeinstallprompt` fires once, early, and only if the browser considers the
- * app installable — usually before this component mounts. Catching it at module
- * scope is what keeps the PWA row working: a listener attached in an effect
- * would regularly arrive after the event has already gone by, and the row would
- * fall back to its hint every time. */
-interface InstallPromptEvent extends Event {
-    prompt: () => Promise<void>;
-    userChoice?: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
-let deferredInstall: InstallPromptEvent | null = null;
-if (typeof window !== 'undefined') {
-    window.addEventListener('beforeinstallprompt', (event) => {
-        event.preventDefault();
-        deferredInstall = event as InstallPromptEvent;
-    });
-}
 
 /* ── The drawing ───────────────────────────────────────────────────────────
  *
@@ -401,18 +383,7 @@ const Onboarding: React.FC<OnboardingProps> = ({
     /* ── PWA ───────────────────────────────────────────────────────────────── */
 
     const installPwa = async () => {
-        const event = deferredInstall;
-        if (!event) {
-            toast(t('ob2.app_pwa_hint'));
-            return;
-        }
-        deferredInstall = null;
-        try {
-            await event.prompt();
-            await event.userChoice;
-        } catch {
-            toast(t('ob2.app_pwa_hint'));
-        }
+        if (!(await promptInstall())) toast(t('ob2.app_pwa_hint'));
     };
 
     /* ── Panels ────────────────────────────────────────────────────────────── */

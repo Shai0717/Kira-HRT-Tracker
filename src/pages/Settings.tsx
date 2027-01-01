@@ -60,6 +60,7 @@ import {
 import { useHRTMode } from '../contexts/HRTModeContext';
 import { formatDoseDayCutoff } from '../utils/helpers';
 import { isNativeApp } from '../utils/native/platform';
+import { isStandalone, promptInstall } from '../utils/pwaInstall';
 import { openExternalUrl } from '../utils/native/externalLinks';
 import MedPlanSettings from '../components/MedPlanSettings';
 import { Icon as SpriteIcon } from '../ui/SvgDefs';
@@ -1770,6 +1771,18 @@ const Settings: React.FC<SettingsProps> = ({
                             openUpdateSheet(update);
                         }).catch(() => showDialog('alert', t('settings.check_updates.error')));
                     }}
+                />
+            )}
+
+            {!isNativeApp() && !isStandalone() && (
+                <SegmentedListItem
+                    icon={Download}
+                    title={t('ob2.app_pwa')}
+                    subtitle={t('ob2.app_pwa_desc')}
+                    trailing={chevron}
+                    onClick={() => void promptInstall().then(shown => {
+                        if (!shown) showDialog('alert', t('ob2.app_pwa_hint'));
+                    })}
                 />
             )}
 
