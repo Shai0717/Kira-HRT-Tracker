@@ -66,9 +66,9 @@ const TriSwatch: React.FC<{
             cursor: 'pointer',
             flexShrink: 0,
             boxShadow: selected
-                ? '0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--pri)'
+                ? '0 0 0 2px var(--sc), 0 0 0 3.5px var(--pri)'
                 : 'inset 0 0 0 1px rgba(128,128,128,.22)',
-            transform: selected ? 'scale(1.06)' : 'none',
+            transform: selected ? 'scale(1.04)' : 'none',
             transition: 'transform .25s var(--spring-settled), box-shadow .2s var(--spring-effects)',
         }}
     >
@@ -296,9 +296,9 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                                 background: customTriad ? 'transparent' : 'var(--sch-h)',
                                 color: 'var(--var)',
                                 boxShadow: isCustom
-                                    ? '0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--pri)'
+                                    ? '0 0 0 2px var(--sc), 0 0 0 3.5px var(--pri)'
                                     : 'inset 0 0 0 1.5px var(--out)',
-                                transform: isCustom ? 'scale(1.06)' : 'none',
+                                transform: isCustom ? 'scale(1.04)' : 'none',
                                 transition: 'transform .25s var(--spring-settled), box-shadow .2s var(--spring-effects)',
                             }}
                         >
