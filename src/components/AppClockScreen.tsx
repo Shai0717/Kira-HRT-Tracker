@@ -96,7 +96,7 @@ const AppClockScreen: React.FC<AppClockScreenProps> = ({ onRetry }) => {
 
             <p
                 style={{
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: 600,
                     letterSpacing: '0.5px',
                     color: 'var(--color-m3-on-surface-variant)',

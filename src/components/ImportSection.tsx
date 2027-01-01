@@ -251,7 +251,7 @@ const ImportSection: React.FC<ImportSectionProps> = ({
                         width: '100%',
                         marginTop: 6,
                         padding: 14,
-                        borderRadius: 26,
+                        borderRadius: 28,
                         border: '1px solid color-mix(in srgb, var(--err) 18%, transparent)',
                         background: 'var(--errc)',
                         textAlign: 'left',
@@ -273,7 +273,7 @@ const ImportSection: React.FC<ImportSectionProps> = ({
                         <Icon icon={TriangleWarning} size={20} />
                     </span>
                     <span style={{ minWidth: 0, display: 'block' }}>
-                        <span style={{ display: 'block', fontSize: 14.5, fontWeight: 600, lineHeight: 1.3, color: 'var(--onerrc)' }}>
+                        <span style={{ display: 'block', fontSize: 14, fontWeight: 600, lineHeight: 1.3, color: 'var(--onerrc)' }}>
                             {t('restore.entry_title')}
                         </span>
                         <span className="s" style={{ display: 'block', margin: 0, whiteSpace: 'normal' }}>

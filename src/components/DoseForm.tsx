@@ -1368,9 +1368,6 @@ const DoseForm: React.FC<DoseFormProps> = ({
             {!hideHeader && (
                 <div className="hdr">
                     <div className="hdr-l">
-                        <button type="button" className="ic-btn" data-m style={{ ['--mo' as string]: '12px' }} onClick={onCancel} aria-label={t('btn.cancel')}>
-                            <Icon id="x" />
-                        </button>
                         <span className="hdr-title">{isEditingExisting ? t('modal.dose.edit_title') : t('modal.dose.add_title')}</span>
                     </div>
                     <div className="hdr-r">
@@ -1593,6 +1590,11 @@ const DoseForm: React.FC<DoseFormProps> = ({
             </div>
 
             <div className="bot-bar">
+                {!hideHeader && (
+                    <button type="button" className="cancel-btn" onClick={onCancel}>
+                        {t('btn.cancel')}
+                    </button>
+                )}
                 {isEditingExisting && hideHeader && (
                     <button
                         type="button"

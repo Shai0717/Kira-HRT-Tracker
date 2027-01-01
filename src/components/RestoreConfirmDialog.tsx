@@ -180,7 +180,7 @@ const RestoreConfirmDialog: React.FC<RestoreConfirmDialogProps> = ({ open, onClo
                             setAck(v => !v);
                         }}
                     >
-                        <span id="restore-ack-text" style={{ fontSize: 13.5, lineHeight: 1.5 }}>
+                        <span id="restore-ack-text" style={{ fontSize: 14, lineHeight: 1.5 }}>
                             {t('restore.ack').replace('{n}', String(diff.removed))}
                         </span>
                         <Switch checked={ack} onChange={setAck} label={t('restore.ack').replace('{n}', String(diff.removed))} />

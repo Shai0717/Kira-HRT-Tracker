@@ -11,6 +11,7 @@
 /* Compatibility aliases for the last `m3e-*` class names still used inside the
    settings panels. New markup uses the prototype classes directly. */
 @import "./proto-compat.css";
+@import "./foldable.css";
 /* The add/edit dose panel's own prototype sheet. Scoped to `.dose-panel` so the
    `.list` / `.li` / `.cg` / `.sheet` rules above keep driving the five pages. */
 @import "./components/dose_form/m3e-add-dose.css";

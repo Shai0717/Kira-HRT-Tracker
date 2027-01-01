@@ -65,7 +65,7 @@ const WeightSettings: React.FC<WeightSettingsProps> = ({ weight, onSave, onBack,
                         />
                         <span style={{ fontSize: 20, fontWeight: 800, opacity: .85 }}>kg</span>
                     </span>
-                    <span className="s" style={{ fontSize: 12.5, opacity: .8 }}>{t('modal.weight.desc')}</span>
+                    <span className="s" style={{ fontSize: 12, opacity: .8 }}>{t('modal.weight.desc')}</span>
                 </div>
 
                 {!embedded && (

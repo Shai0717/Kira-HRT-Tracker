@@ -20,7 +20,7 @@ const DisclaimerModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => 
     const body = (
         <div className="d-col" style={{ gap: 14 }}>
             <b style={{ fontSize: 20, fontWeight: 800 }}>{t('disclaimer.title')}</b>
-            <div className="sub" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65 }}>
+            <div className="sub" style={{ margin: 0, fontSize: 14, lineHeight: 1.65 }}>
                 <p>{t('disclaimer.text.intro')}</p>
                 <ul style={{ margin: '10px 0 0', paddingLeft: 20, display: 'grid', gap: 8 }}>
                     <li>{t('disclaimer.text.point1')}</li>

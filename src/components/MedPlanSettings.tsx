@@ -732,7 +732,7 @@ const MedPlanSettings: React.FC<{ muted: string; on: string; doseTemplates?: Dos
                                         aria-label={t('plan.remove')}
                                         title={t('plan.remove')}
                                         className="ic-btn danger"
-                                        style={{ width: 38, height: 38, borderRadius: 19 }}
+                                        style={{ width: 38, height: 38, borderRadius: 20 }}
                                     >
                                         <Icon icon={Trash2} size={16} />
                                     </button>
@@ -1015,8 +1015,7 @@ const MedPlanSettings: React.FC<{ muted: string; on: string; doseTemplates?: Dos
                     )}
 
                     <div className="bot-bar">
-                        <button type="button" onClick={closeForm} className="tpl-toggle" data-m style={{ ['--mo' as string]: '14px' }}>
-                            <SpriteIcon id="chev" style={{ transform: 'rotate(180deg)' }} />
+                        <button type="button" onClick={closeForm} className="cancel-btn">
                             {t('plan.cancel')}
                         </button>
                         <button

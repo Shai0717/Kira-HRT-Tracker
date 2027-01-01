@@ -2195,7 +2195,7 @@ const AppContent = () => {
                             type="submit"
                             form="quick-weight-form"
                             className="btn"
-                            style={{ flex: 'none', marginLeft: 'auto', height: 40, minHeight: 40, padding: '0 22px', borderRadius: 999, fontSize: 13.5, fontWeight: 700 }}
+                            style={{ flex: 'none', marginLeft: 'auto', height: 48, minHeight: 48, padding: '0 22px', borderRadius: 999, fontSize: 14, fontWeight: 700 }}
                         >
                             {t('btn.save')}
                         </button>

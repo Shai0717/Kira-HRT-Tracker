@@ -70,7 +70,7 @@ const AnnouncementSheet: React.FC = () => {
                             alignItems: 'flex-start',
                             gap: 12,
                             padding: '14px 16px',
-                            borderRadius: 22,
+                            borderRadius: 20,
                             background: announcement.kind === 'maintenance' ? 'var(--warnc)' : 'var(--sch)',
                             color: announcement.kind === 'maintenance' ? 'var(--onterc)' : 'var(--on)',
                         }}
@@ -79,7 +79,7 @@ const AnnouncementSheet: React.FC = () => {
                             style={{
                                 width: 38,
                                 height: 38,
-                                borderRadius: 19,
+                                borderRadius: 20,
                                 display: 'grid',
                                 placeItems: 'center',
                                 flexShrink: 0,
@@ -91,7 +91,7 @@ const AnnouncementSheet: React.FC = () => {
                         </span>
                         <div
                             style={{
-                                fontSize: 13.5,
+                                fontSize: 14,
                                 lineHeight: 1.65,
                                 whiteSpace: 'pre-line',
                                 color: 'inherit',

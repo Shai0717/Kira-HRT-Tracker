@@ -370,7 +370,7 @@ const CoreAuthForm: React.FC<CoreAuthFormProps> = ({
                         style={{
                             width: '100%',
                             height: 50,
-                            borderRadius: 25,
+                            borderRadius: 28,
                             fontSize: 16,
                             fontWeight: 700,
                             display: 'flex',

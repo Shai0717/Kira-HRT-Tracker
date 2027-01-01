@@ -308,7 +308,7 @@ const DonateSettings: React.FC<{ onBack: () => void; onOpenSupporters: () => voi
                         </div>
 
                         <label>
-                            <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--var)' }}>{t('donate.apply_tx')}</span>
+                            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--var)' }}>{t('donate.apply_tx')}</span>
                             <div className="fld">
                                 <input
                                     value={txHash}
@@ -328,7 +328,7 @@ const DonateSettings: React.FC<{ onBack: () => void; onOpenSupporters: () => voi
                         </label>
 
                         <label>
-                            <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--var)' }}>{t('donate.apply_name')}</span>
+                            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--var)' }}>{t('donate.apply_name')}</span>
                             <div className="fld">
                                 <input
                                     value={nickname}

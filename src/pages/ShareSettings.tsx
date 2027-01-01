@@ -241,12 +241,12 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                                 warning. A link created against a server that predates
                                 sealing has no key, and saying otherwise would be false. */}
                             {createdShare.url.includes('#k=') && (
-                                <p className="sub" style={{ margin: '8px 2px 0', fontSize: 12.5 }}>
+                                <p className="sub" style={{ margin: '8px 2px 0', fontSize: 12 }}>
                                     {copy.linkKeyNote}
                                 </p>
                             )}
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-                                <button type="button" className="btn" onClick={handleCopy} style={{ height: 40, minWidth: 0, padding: '0 16px', fontSize: 13.5 }}>
+                                <button type="button" className="btn" onClick={handleCopy} style={{ height: 40, minWidth: 0, padding: '0 16px', fontSize: 14 }}>
                                     <Icon icon={copied ? Check : Copy} size={16} />
                                     {copied ? copy.copied : copy.copy}
                                 </button>
@@ -266,7 +266,7 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                 </div>
             ) : (
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <div className="card" style={{ background: 'var(--sch)', padding: '16px 18px', borderRadius: 24 }}>
+                    <div className="card" style={{ background: 'var(--sch)', padding: '16px 18px', borderRadius: 28 }}>
                         <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: 'var(--var)' }}>
                             {liveEnabled ? copy.liveSnapshotNote : copy.snapshotNote}
                         </p>
@@ -402,7 +402,7 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                     className="card"
                     role="status"
                     aria-live="polite"
-                    style={{ background: 'var(--sch)', borderRadius: 22, padding: '22px 16px', marginTop: 4 }}
+                    style={{ background: 'var(--sch)', borderRadius: 20, padding: '22px 16px', marginTop: 4 }}
                 >
                     <M3ELoading size={26} contained label={copy.loading} />
                 </div>

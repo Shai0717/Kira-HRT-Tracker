@@ -62,7 +62,7 @@ const StepHeading: React.FC<{ n: number; title: string; desc?: string }> = ({ n,
             {n}
         </span>
         <div style={{ minWidth: 0, flex: 1 }}>
-            <b style={{ fontSize: 15, display: 'block', color: 'var(--on)' }}>{title}</b>
+            <b style={{ fontSize: 16, display: 'block', color: 'var(--on)' }}>{title}</b>
             {desc && <span className="sub" style={{ margin: 0, display: 'block', marginTop: 2, fontSize: 12 }}>{desc}</span>}
         </div>
     </div>
@@ -124,7 +124,7 @@ const MintTokenModal: React.FC<{
                     </button>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 16 }}>
-                    <label className="sub" style={{ margin: 0, fontSize: 12.5, fontWeight: 600 }}>{t('mcp.token_name_label')}</label>
+                    <label className="sub" style={{ margin: 0, fontSize: 12, fontWeight: 600 }}>{t('mcp.token_name_label')}</label>
                     <div className="fld" style={{ height: 48, borderRadius: 16, marginTop: 4 }}>
                         <input
                             autoFocus
@@ -133,7 +133,7 @@ const MintTokenModal: React.FC<{
                             onKeyDown={e => { if (e.key === 'Enter') generate(); }}
                             maxLength={64}
                             placeholder={t('mcp.token_default_name')}
-                            style={{ fontSize: 15 }}
+                            style={{ fontSize: 16 }}
                         />
                     </div>
                 </div>
@@ -384,7 +384,7 @@ const TokenManager: React.FC<{ session: CoreSession }> = ({ session }) => {
                                             onKeyDown={e => { if (e.key === 'Enter') void saveRename(); if (e.key === 'Escape') setRenamingId(null); }}
                                             maxLength={64}
                                             className="fld"
-                                            style={{ height: 40, borderRadius: 14, flex: 1, fontSize: 14 }}
+                                            style={{ height: 40, borderRadius: 16, flex: 1, fontSize: 14 }}
                                             aria-label={t('mcp.token_rename')}
                                         />
                                         <button type="button" onClick={() => void saveRename()} className="btn" style={{ height: 40, padding: '0 12px', minWidth: 0 }}>
@@ -470,7 +470,7 @@ const McpSettings: React.FC<McpSettingsProps> = ({ session, onBack, onSignIn }) 
                                     <Icon icon={Check} size={15} />
                                 </span>
                                 <div className="t">
-                                    <b style={{ fontFamily: 'ui-monospace, monospace', fontSize: 13.5 }}>{tool.name}</b>
+                                    <b style={{ fontFamily: 'ui-monospace, monospace', fontSize: 14 }}>{tool.name}</b>
                                     <span className="s">{t(`mcp.tool.${tool.name}`)}</span>
                                 </div>
                             </div>
@@ -482,7 +482,7 @@ const McpSettings: React.FC<McpSettingsProps> = ({ session, onBack, onSignIn }) 
                 <div>
                     <div className="lab">{t('mcp.scope_label')}</div>
                     <div className="card" style={{ padding: 16 }}>
-                        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'var(--on)' }}>{t('mcp.scope_note')}</p>
+                        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--on)' }}>{t('mcp.scope_note')}</p>
                     </div>
                 </div>
             </div>

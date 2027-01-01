@@ -940,7 +940,7 @@ const Settings: React.FC<SettingsProps> = ({
         return (
             <div className="flex flex-col gap-4">
                 <div className="card flex flex-col gap-2">
-                    <b style={{ fontSize: 15 }}>{t('settings.ocr.model_name')}</b>
+                    <b style={{ fontSize: 16 }}>{t('settings.ocr.model_name')}</b>
                     <span className="text-xs muted leading-relaxed">
                         {t('settings.ocr.status_line')
                             .replace('{status}', ocrStatus.installed ? t('settings.ocr.installed') : t('settings.ocr.not_installed'))
@@ -1043,7 +1043,7 @@ const Settings: React.FC<SettingsProps> = ({
                         <div
                             style={{
                                 padding: '14px 16px',
-                                borderRadius: 22,
+                                borderRadius: 20,
                                 background: 'var(--sch)',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -1198,18 +1198,18 @@ const Settings: React.FC<SettingsProps> = ({
                             </div>
                             <div style={{ display: 'flex', gap: 16, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                                 <div>
-                                    <div style={{ fontSize: 11.5, opacity: 0.78 }}>{t('cal.labs')}</div>
+                                    <div style={{ fontSize: 12, opacity: 0.78 }}>{t('cal.labs')}</div>
                                     <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>{calibration.n}</div>
                                 </div>
                                 <div>
-                                    <div style={{ fontSize: 11.5, opacity: 0.78 }}>{t('cal.fit')}</div>
+                                    <div style={{ fontSize: 12, opacity: 0.78 }}>{t('cal.fit')}</div>
                                     <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>
                                         {calibration.fitErrPct === null ? '—' : `±${calibration.fitErrPct.toFixed(0)}%`}
                                     </div>
                                 </div>
                                 {calibration.kMul !== 1 && (
                                     <div>
-                                        <div style={{ fontSize: 11.5, opacity: 0.78 }}>k</div>
+                                        <div style={{ fontSize: 12, opacity: 0.78 }}>k</div>
                                         <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>{calibration.kMul.toFixed(2)}×</div>
                                     </div>
                                 )}
@@ -1376,7 +1376,7 @@ const Settings: React.FC<SettingsProps> = ({
                         <SpriteIcon id="x" />
                     </button>
                     <span className="l">{t('settings.group.reminders')}</span>
-                    <span style={{ fontSize: 15, fontWeight: 700 }}>{recheckKindLabel(next.kind)}</span>
+                    <span style={{ fontSize: 16, fontWeight: 700 }}>{recheckKindLabel(next.kind)}</span>
                     <span className="l" style={{ whiteSpace: 'normal', lineHeight: 1.5 }}>
                         {t(next.basis === 'last_check' ? 'monitor.recheck.basis_check' : 'monitor.recheck.basis')
                             .replace('{drug}', t(`ester.${next.ester}`))
@@ -1390,8 +1390,8 @@ const Settings: React.FC<SettingsProps> = ({
 
                 {isFtm && (
                     <div className="card" style={{ background: 'var(--terc)', color: 'var(--onterc)' }}>
-                        <b style={{ fontSize: 15 }}>{t('settings.reminders.ftm_title')}</b>
-                        <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.55 }}>{t('settings.reminders.ftm_desc')}</p>
+                        <b style={{ fontSize: 16 }}>{t('settings.reminders.ftm_title')}</b>
+                        <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.55 }}>{t('settings.reminders.ftm_desc')}</p>
                     </div>
                 )}
 
@@ -1542,7 +1542,7 @@ const Settings: React.FC<SettingsProps> = ({
                             style={{
                                 width: '100%',
                                 height: 48,
-                                borderRadius: 24,
+                                borderRadius: 28,
                                 background: 'var(--errc)',
                                 color: 'var(--err)',
                                 opacity: storageBusy ? 0.55 : 1,
@@ -1623,7 +1623,7 @@ const Settings: React.FC<SettingsProps> = ({
                                 style={{
                                     width: '100%',
                                     height: 48,
-                                    borderRadius: 24,
+                                    borderRadius: 28,
                                     background: 'var(--errc)',
                                     color: 'var(--err)',
                                     opacity: storageBusy ? 0.55 : 1,
@@ -1641,7 +1641,7 @@ const Settings: React.FC<SettingsProps> = ({
                                 style={{
                                     width: '100%',
                                     height: 48,
-                                    borderRadius: 24,
+                                    borderRadius: 28,
                                     opacity: storageBusy ? 0.55 : 1,
                                 }}
                             >

@@ -239,7 +239,8 @@ export default defineConfig(({ mode }) => {
           theme_color: '#FAF9F7',
           background_color: '#FAF9F7',
           display: 'standalone',
-          orientation: 'portrait',
+          // 'any', not 'portrait': an unfolded foldable is often held landscape.
+          orientation: 'any',
           icons: [
             {
               src: 'pwa-192x192.png',
