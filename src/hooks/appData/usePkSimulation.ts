@@ -7,6 +7,7 @@ import {
     CalibrationMethod,
     CalibrationHistoryMode,
     PKCustomParams,
+    applyPKOverrides,
     isAntiandrogen,
     runSimulation,
     computeCalibration,
@@ -43,6 +44,13 @@ export function usePkSimulation({
     isTransmasc,
     currentTime,
 }: UsePkSimulationParams) {
+    // The engine reads its parameters from module state, so they must be in place
+    // before any memo below runs. Doing this in a `useEffect` (as before) ran it
+    // after the render that had already simulated with the previous parameters,
+    // leaving the curve stale until some other dependency changed. The call is
+    // idempotent and cheap, so it runs on every render.
+    applyPKOverrides(pkParams);
+
     const simulation = useMemo<SimulationResult | null>(() => {
         if (events.length === 0) return null;
         return runSimulation(events, weight);
