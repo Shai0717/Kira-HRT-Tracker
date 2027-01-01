@@ -1772,6 +1772,71 @@ body:not(.desktop) .sheet:has(.data-modal-body) {
 .data-modal-body .cg button:active {
     transform: scale(0.96);
 }
+/* Calibration animation preview legend & card */
+.calib-anim {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.calib-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--var);
+}
+.calib-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+.calib-legend .sw-line {
+    display: inline-block;
+    width: 16px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--pri);
+}
+.calib-legend .sw-line.dashed {
+    height: 0;
+    background: transparent;
+    border-top: 2px dashed color-mix(in srgb, var(--on) 45%, transparent);
+    border-radius: 0;
+}
+.calib-legend .sw-drop {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px 999px 999px 0;
+    transform: rotate(135deg);
+    background: #c62828;
+    border: 1px solid color-mix(in srgb, var(--on) 55%, transparent);
+}
+.calib-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 12px 10px;
+    border-radius: 22px;
+    background: var(--sch);
+}
+.calib-card canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.calib-cap {
+    margin: 0;
+    padding: 0 4px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--var);
+    word-break: keep-all;
+}
 .sheet.tall { height: 88%; }
 body:not(.desktop) .sheet.tall {
     height: auto;

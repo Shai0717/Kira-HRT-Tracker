@@ -1096,7 +1096,7 @@ const Settings: React.FC<SettingsProps> = ({
     // history window re-draws the fitted curve above the choices, so the
     // difference between EKF and OU-Kalman is seen rather than read.
     const renderCalibPanel = (): React.ReactNode => (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
             {/* The animation is per-algorithm, and "关闭" has nothing to draw: no
                 estimator means no fitted curve, so the card is not rendered at all.
                 The key carries the history mode too, so flipping 前向/回顾 replays
@@ -1120,18 +1120,22 @@ const Settings: React.FC<SettingsProps> = ({
             />
 
             {calibrationMethod !== 'off' && (
-                <div className="flex flex-col gap-2">
-                    <p className="lab" style={{ margin: '2px 4px 0' }}>{t('cal.history')}</p>
-                    <ConnectedButtonGroup
-                        options={CALIBRATION_HISTORY_MODES.map(m => ({ value: m, label: t(`cal.${m}`) }))}
-                        value={calibrationHistoryMode}
-                        onChange={(next) => {
-                            setCalibrationHistoryMode(next);
-                            setCalibrationReplay(n => n + 1);
-                        }}
-                        label={t('cal.history')}
-                    />
-                </div>
+                <SegmentedList>
+                    <div className="li" style={{ cursor: 'default', gap: 10 }}>
+                        <div className="t">
+                            <b>{t('cal.history')}</b>
+                        </div>
+                        <ConnectedButtonGroup
+                            options={CALIBRATION_HISTORY_MODES.map(m => ({ value: m, label: t(`cal.${m}`) }))}
+                            value={calibrationHistoryMode}
+                            onChange={(next) => {
+                                setCalibrationHistoryMode(next);
+                                setCalibrationReplay(n => n + 1);
+                            }}
+                            label={t('cal.history')}
+                        />
+                    </div>
+                </SegmentedList>
             )}
 
             {calibrationMethod !== 'off' && mode === 'transfem' && (
