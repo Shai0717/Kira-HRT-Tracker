@@ -497,11 +497,10 @@ export const useAppData = (
         secureSet(sharedKey('weight'), weight.toString());
     }, [weight, scope]);
     useEffect(() => {
-        // The override is applied unconditionally — the simulation must track
-        // whatever is in state right now. Only the *write* waits for the scope
-        // handshake, so a mid-switch commit can't persist the previous account's
-        // parameters into this one's namespace.
-        applyPKOverrides(pkParams);
+        // The engine's parameters are applied during render in `usePkSimulation`,
+        // before the simulation runs — an effect here would be too late. Only the
+        // *write* below waits for the scope handshake, so a mid-switch commit
+        // can't persist the previous account's parameters into this one's namespace.
         if (loadedScopeRef.current !== scope) return;
         if (pkParams) {
             secureSet(sharedKey('pk-params'), JSON.stringify(pkParams));

@@ -139,6 +139,18 @@ const PACK: LangPack = {
     "drawer.github": "GitHub 倉庫",
     "drawer.github_desc": "睇源碼同交回饋。",
     "drawer.empty_export": "而家未有可匯出嘅劑量記錄。",
+    "import.merge_note": "匯入會合併記錄同保留原有記錄；相同 ID 唔會覆蓋。體重同一般設定唔會改變。",
+    "import.mode": "匯入方式",
+    "import.mode_merge": "合併",
+    "import.mode_overwrite": "覆蓋雲端",
+    "import.overwrite_hint": "雲端只會保留呢個檔案入面嘅記錄：雲端有但檔案冇嘅記錄會被刪除，其他裝置下次同步時會跟返呢個狀態。呢個操作無法復原。",
+    "import.overwrite_success": "雲端已經覆蓋，帳戶而家只保留檔案入面嘅記錄。",
+    "import.overwrite_conflict": "匯入期間另一部裝置改咗帳戶，今次冇覆蓋，請再試。",
+    "import.overwrite_needs_signin": "請先登入帳戶，再覆蓋雲端資料。",
+    "import.overwrite_failed": "覆蓋雲端失敗，本機資料冇改變。請檢查網絡後再試。",
+    "import.invalid_records": "檔案入面有 {n} 條記錄無效或超出限制，冇匯入任何資料。請檢查檔案後再試。",
+    "import.merge_partial": "匯入未完成，部分記錄或凝膠產品可能已經儲存。請檢查現有資料後再試。",
+    "import.gel_products_conflict": "檔案入面嘅自訂凝膠產品無效，或者同本機相同 ID 嘅產品唔一致。為免改變原有記錄嘅模型，冇匯入資料。",
     "drawer.import_error": "匯入失敗，請檢查文件內容。",
     "drawer.import_success": "匯入成功，已更新劑量記錄。",
     "drawer.close": "收起側欄",
@@ -847,6 +859,10 @@ const PACK: LangPack = {
     "mcp.tool.hrt_add_journal_entry": "寫一條日記",
 
     "mcp.tool.hrt_add_dose_template": "儲低一個一鍵用藥範本",
+
+    "mcp.tool.hrt_adjust_med_plan_reminder": "調整用藥計劃嘅下一次提醒",
+
+    "mcp.tool.hrt_update_record_time": "改用藥、化驗或者日記嘅時間",
 
     "mcp.tool.hrt_update_settings": "改某項設定（體重、模式、校準……）",
 

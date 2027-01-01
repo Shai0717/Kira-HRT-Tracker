@@ -796,7 +796,8 @@ input[type=number] {
 /* 10. Desktop two-column layout */
 @media (min-width: 760px) {
     .dose-panel .desk-grid {
-        display: grid; grid-template-columns: 1.02fr 1fr;
+        /* minmax(0, …): a bare fr column grows to its longest unwrapped row. */
+        display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
         gap: 22px; align-items: start;
         max-width: 1040px; margin: 0 auto;
     }

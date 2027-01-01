@@ -279,8 +279,14 @@ export function useBackupImportExport({
         }
     };
 
+    // A backup holds both modes, so records in the inactive one count too. Parsing
+    // both stores is only needed when the active mode is empty.
+    const hasBackupData = () => eventsCount > 0 || labResultsCount > 0
+        || Object.values(buildExportPayload().modes as Record<string, { events: unknown[]; labResults: unknown[] }>)
+            .some(m => m.events.length > 0 || m.labResults.length > 0);
+
     const handleQuickExport = (legacy = false) => {
-        if (eventsCount === 0 && labResultsCount === 0) {
+        if (!hasBackupData()) {
             showDialog('alert', t('drawer.empty_export'));
             return;
         }
@@ -321,5 +327,6 @@ export function useBackupImportExport({
         handlePasswordSubmit,
         handleQuickExport,
         handleExportConfirm,
+        hasBackupData,
     };
 }

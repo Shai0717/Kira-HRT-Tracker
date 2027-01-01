@@ -105,11 +105,11 @@ check('server/MCP.md states the current number and no stale one', () => {
     ];
     const word = words[served.length - 10];
     assert.ok(word, `no number word for ${served.length} tools; extend the list in this script`);
-    assert.ok(new RegExp(`\\b${word}\\b`, 'i').test(doc), `MCP.md should say "${word}"`);
+    assert.ok(new RegExp(`\\b${word}\\b(?!-)`, 'i').test(doc), `MCP.md should say "${word}"`);
     for (const other of words) {
         if (other === word) continue;
         assert.ok(
-            !new RegExp(`\\b${other}\\b`, 'i').test(doc),
+            !new RegExp(`\\b${other}\\b(?!-)`, 'i').test(doc),
             `MCP.md still states the stale count "${other}"`,
         );
     }

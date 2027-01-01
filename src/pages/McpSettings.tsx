@@ -36,6 +36,8 @@ const MCP_TOOLS: { name: string }[] = [
     { name: 'hrt_add_lab_result' },
     { name: 'hrt_add_journal_entry' },
     { name: 'hrt_add_dose_template' },
+    { name: 'hrt_adjust_med_plan_reminder' },
+    { name: 'hrt_update_record_time' },
     { name: 'hrt_update_settings' },
     { name: 'hrt_delete_record' },
     { name: 'hrt_create_share' },

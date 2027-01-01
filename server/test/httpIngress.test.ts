@@ -382,6 +382,8 @@ test('every registered route declares access control or belongs to the audited p
         'GET /version',
         'GET /mcp/health',
         'GET /stats',
+        'GET /announcements',
+        'POST /telemetry/self-host',
         'POST /auth/register',
         'POST /auth/login',
         'POST /auth/logout',

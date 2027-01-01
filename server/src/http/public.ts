@@ -9,7 +9,7 @@ import { isGoogleConfigured } from '../oauth.ts';
 import { publicStats } from '../publicStats.ts';
 import { listActiveAnnouncements } from '../announcements.ts';
 import { recordSelfHostPing, validateSelfHostPing } from '../selfHostTelemetry.ts';
-import { send } from './response.ts';
+import { fail, send } from './response.ts';
 
 /**
  * Headers for the status page's probe, and the nonce it must echo.
@@ -182,7 +182,7 @@ export const publicRoutes: HttpPlugin = async (app) => {
   rejectOtherMethods(app, '/telemetry/self-host', 'POST', 'method not allowed; POST on /telemetry/self-host');
   app.post('/telemetry/self-host', { config: { ipLimit: 'stats' } }, async (req, res) => {
     const ping = validateSelfHostPing(req.body);
-    if (!ping) return send(res, 400, { ok: false, error: 'invalid telemetry payload' });
+    if (!ping) return fail(res, 400, 'invalid telemetry payload', { ok: false });
     await recordSelfHostPing(ping);
     return send(res, 200, { ok: true });
   });

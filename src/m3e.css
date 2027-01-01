@@ -37,7 +37,11 @@ input,textarea,[contenteditable="true"],code,pre,.selectable{-webkit-user-select
   width:100vw;
   height:100dvh;
   border-radius:0;
+  /* `clip`, not `hidden`: a hidden box can still be scrolled by focus or
+     scrollIntoView, and the drawer rail parked off-screen gives it 69px to
+     scroll, which left the whole app shifted sideways. */
   overflow:hidden;
+  overflow:clip;
   border:0;
   box-shadow:none;
   background:var(--bg);
@@ -355,7 +359,7 @@ body.desktop .rail-logo.on{display:grid}
 
 /* M3E Segmented List */
 .list{display:grid;gap:3px}
-.li{display:flex;align-items:center;gap:14px;background:var(--sch);padding:12px 16px;border-radius:8px;cursor:pointer;min-height:64px;transition:background .18s,border-radius .25s var(--spring-settled),transform .3s var(--spring-settled),opacity .18s}
+.li{min-width:0;display:flex;align-items:center;gap:14px;background:var(--sch);padding:12px 16px;border-radius:8px;cursor:pointer;min-height:64px;transition:background .18s,border-radius .25s var(--spring-settled),transform .3s var(--spring-settled),opacity .18s}
 .li:disabled{opacity:.42;cursor:not-allowed}
 .li.no-hover:active{background:var(--sch)}
 @media (hover: hover) and (pointer: fine) {
@@ -916,8 +920,13 @@ body.desktop .m3e-ct-inner{height:100%}
 /* Motion is decoration here: the pressed shape, the page slide and the
    selected-pill spring all drop to a plain state change when the OS asks. */
 @media (prefers-reduced-motion: reduce){
-  [data-m],[data-m].mo,.li,.cg button,.chip,.card,.tile,.btn,.sheet,.snack,.fmi,.m3e-swap{transition:none!important;transform:none!important}
+  [data-m],[data-m].mo,.li,.cg button,.chip,.card,.tile,.btn,.snack,.fmi,.m3e-swap{transition:none!important;transform:none!important}
+  /* A sheet keeps its transform: desktop centres it with one. Only the motion goes. */
+  .sheet{transition:none!important}
   .pg.on,.m3e-rise,.m3e-swap{animation:none}
   ::view-transition-old(root),::view-transition-new(root){animation:none}
 }
 
+
+/* 320px: the fit track leaves the lab row no room for its own text; the ratio chip stays. */
+@media (max-width:359px){.cal-track{display:none}}

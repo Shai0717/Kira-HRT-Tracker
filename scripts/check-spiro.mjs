@@ -67,13 +67,13 @@ check('spironolactone is classified as an unmodelled compound', () => {
   assert.equal(isUnmodelledCompound(Ester.SPIRO), true);
 });
 
-check('CPA is an anti-androgen, and is no longer modelled', () => {
-  // CPA joined UNMODELLED_COMPOUNDS: the sources give it no plasma level to
-  // titrate, so it keeps its record, its row and its export, and loses its curve.
-  // The two sets are still separate — a future unmodelled non-antiandrogen would
-  // join only one of them.
+check('CPA is an anti-androgen with its own oral concentration model', () => {
+  // CPA left UNMODELLED_COMPOUNDS when src/pk/cpaOral.ts gave it an oral curve on
+  // its own `concPGmL_CPA` series. It is still an anti-androgen, so it must stay
+  // out of the E2 and T branches, which the checks below pin. The two sets are
+  // separate — spironolactone and bicalutamide are in both.
   assert.equal(isAntiandrogen(Ester.CPA), true);
-  assert.equal(isUnmodelledCompound(Ester.CPA), true);
+  assert.equal(isUnmodelledCompound(Ester.CPA), false);
 });
 
 check('no estrogen or testosterone ester is unmodelled', () => {
@@ -237,12 +237,13 @@ check('the chart still has a real estradiol curve to draw', () => {
     `peak moved by more than 1%: ${peak(baseline)} -> ${peak(withSpiro)}`);
 });
 
-check('a CPA dose alone produces no concentration on any series', () => {
+check('a CPA dose alone produces a CPA series and nothing on the E2 or T series', () => {
   assert.ok(cpaOnly);
   assert.equal(Math.max(...cpaOnly.concPGmL_E2), 0, 'E2');
-  assert.equal(Math.max(...cpaOnly.concPGmL_CPA), 0, 'CPA');
   assert.equal(Math.max(...cpaOnly.concNGdL_T), 0, 'T');
   assert.equal(Math.max(...cpaOnly.concPGmL), 0, 'combined');
+  const peakCpa = Math.max(...cpaOnly.concPGmL_CPA);
+  assert.ok(Number.isFinite(peakCpa) && peakCpa > 0, `CPA series peaks at ${peakCpa}`);
 });
 
 check('a CPA dose does not move the E2 curve beyond grid resampling', () => {
@@ -253,13 +254,14 @@ check('a CPA dose does not move the E2 curve beyond grid resampling', () => {
   assert.ok(worst < 10, `E2 moved by ${worst} pg/mL`);
 });
 
-check('the CPA series stays index-aligned with the time grid, all zeros', () => {
+check('the CPA series stays index-aligned with the time grid, zero without a CPA dose', () => {
   // ResultChart and the share snapshot index concPGmL_CPA positionally; an empty or
   // short array reads as NaN rather than as "no CPA".
   for (const sim of [baseline, withSpiro, withCpa, cpaOnly]) {
     assert.equal(sim.concPGmL_CPA.length, sim.timeH.length);
-    assert.equal(Math.max(...sim.concPGmL_CPA), 0);
   }
+  for (const sim of [baseline, withSpiro]) assert.equal(Math.max(...sim.concPGmL_CPA), 0);
+  for (const sim of [withCpa, cpaOnly]) assert.ok(Math.max(...sim.concPGmL_CPA) > 0, 'a CPA dose left no CPA curve');
 });
 
 check('spironolactone does not make its events immortal in the simulation', () => {

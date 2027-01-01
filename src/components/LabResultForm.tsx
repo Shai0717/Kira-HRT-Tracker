@@ -469,7 +469,7 @@ const LabResultForm: React.FC<LabResultFormProps> = ({ resultToEdit, onSave, onC
                 }}
             />
 
-            <div className="hrow" style={{ gap: 8, position: 'sticky', bottom: 0, background: 'transparent', paddingTop: 10, paddingBottom: 2, zIndex: 6, marginTop: 2, borderTop: '1px solid color-mix(in srgb, var(--sch) 80%, transparent)', justifyContent: 'space-between' }}>
+            <div className="hrow" style={{ gap: 8, position: 'sticky', bottom: 0, background: 'var(--sc)', paddingTop: 10, paddingBottom: 2, zIndex: 6, marginTop: 2, borderTop: '1px solid color-mix(in srgb, var(--sch) 80%, transparent)', justifyContent: 'space-between' }}>
                 {showDeleteConfirm ? (
                     <>
                         <span className="sub" style={{ margin: 0, flex: 1 }}>{t('lab.delete_confirm')}</span>

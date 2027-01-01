@@ -396,6 +396,18 @@ const PACK: LangPack = {
     "drawer.github": "GitHub Deposu",
     "drawer.github_desc": "Kaynak kodu görüntüle ve geri bildirim gönder.",
     "drawer.empty_export": "Henüz dışa aktarılacak doz yok.",
+    "import.merge_note": "İçe aktarma kayıtları birleştirir ve mevcut kayıtları korur; aynı kimlik üzerine yazılmaz. Kilo ve genel ayarlar değişmez.",
+    "import.mode": "İçe aktarma yöntemi",
+    "import.mode_merge": "Birleştir",
+    "import.mode_overwrite": "Bulutu değiştir",
+    "import.overwrite_hint": "Hesapta yalnızca bu dosyadaki kayıtlar kalır. Bulutta olup dosyada olmayan kayıtlar silinir ve diğer cihazlar bir sonraki eşitlemede bu durumu benimser. Bu işlem geri alınamaz.",
+    "import.overwrite_success": "Bulut değiştirildi. Bu hesapta artık dosyadaki kayıtlar var.",
+    "import.overwrite_conflict": "İçe aktarma sırasında başka bir cihaz hesabı değiştirdi. Hiçbir şeyin üzerine yazılmadı; tekrar deneyin.",
+    "import.overwrite_needs_signin": "Bulut verilerini değiştirmeden önce hesaba giriş yapın.",
+    "import.overwrite_failed": "Bulut verileri değiştirilemedi. Bu cihazdaki veriler aynı kaldı; bağlantınızı kontrol edip tekrar deneyin.",
+    "import.invalid_records": "Dosyada {n} geçersiz veya sınır dışı kayıt var. Hiçbir şey içe aktarılmadı; dosyayı kontrol edip tekrar deneyin.",
+    "import.merge_partial": "İçe aktarma tamamlanmadı. Bazı kayıtlar veya jel ürünleri kaydedilmiş olabilir. Tekrar denemeden önce verilerinizi kontrol edin.",
+    "import.gel_products_conflict": "Dosyadaki özel bir jel ürünü geçersiz veya aynı kimlikli mevcut ürünle çelişiyor. Mevcut kayıtların modelini korumak için hiçbir veri içe aktarılmadı.",
     "drawer.import_error": "İçe aktarma başarısız. Lütfen dosyanın geçerli olup olmadığını kontrol edin.",
     "drawer.import_success": "Dozlar başarıyla içe aktarıldı.",
     "drawer.close": "Paneli Kapat",
@@ -1127,6 +1139,10 @@ const PACK: LangPack = {
     "mcp.tool.hrt_add_journal_entry": "Günlük notu yaz",
 
     "mcp.tool.hrt_add_dose_template": "Tek dokunuş doz şablonu kaydet",
+
+    "mcp.tool.hrt_adjust_med_plan_reminder": "Bir ilaç planının sonraki hatırlatmasını ayarla",
+
+    "mcp.tool.hrt_update_record_time": "Bir doz, tahlil veya günlük notunun zamanını değiştir",
 
     "mcp.tool.hrt_update_settings": "Bir ayarı değiştir (ağırlık, mod, kalibrasyon…)",
 
