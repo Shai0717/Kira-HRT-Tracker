@@ -418,15 +418,22 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
                             </div>
                         </div>
                         {!inline && (
-                            <button
-                                type="button"
-                                className="save-btn tp-confirm"
-                                data-m
-                                style={{ ['--mo' as string]: '16px' }}
-                                onClick={() => onConfirm(draft)}
-                            >
-                                <Icon id="check" />{t('m3e.time.confirm')}
-                            </button>
+                            <div className="tp-action-row">
+                                {showRestoreNow && (
+                                    <button type="button" className="tpl-chip on tp-now-btn" data-m style={{ ['--mo' as string]: '14px' }} onClick={restoreNow}>
+                                        {t('m3e.time.now_restore')}
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    className="save-btn tp-confirm"
+                                    data-m
+                                    style={{ ['--mo' as string]: '16px' }}
+                                    onClick={() => onConfirm(draft)}
+                                >
+                                    <Icon id="check" />{t('m3e.time.confirm')}
+                                </button>
+                            </div>
                         )}
                     </div>
                     )}
@@ -455,15 +462,22 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
                     )}
 
                     {!showTime && !inline && (
-                        <button
-                            type="button"
-                            className="save-btn tp-confirm"
-                            data-m
-                            style={{ ['--mo' as string]: '16px', width: '100%', maxWidth: 420, margin: '12px auto 0' }}
-                            onClick={() => onConfirm(draft)}
-                        >
-                            <Icon id="check" />{t('m3e.time.confirm')}
-                        </button>
+                        <div className="tp-action-row" style={{ width: '100%', maxWidth: 420, margin: '12px auto 0' }}>
+                            {showRestoreNow && (
+                                <button type="button" className="tpl-chip on tp-now-btn" data-m style={{ ['--mo' as string]: '14px' }} onClick={restoreNow}>
+                                    {t('m3e.time.now_restore')}
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                className="save-btn tp-confirm"
+                                data-m
+                                style={{ ['--mo' as string]: '16px' }}
+                                onClick={() => onConfirm(draft)}
+                            >
+                                <Icon id="check" />{t('m3e.time.confirm')}
+                            </button>
+                        </div>
                     )}
         </div>
     );
@@ -487,14 +501,11 @@ export function TimePage({ open, initialDate, onClose, onConfirm, mode = 'dateti
             <div className="sub-page open">
                 <div className="hdr">
                     <div className="hdr-l">
-                        <button type="button" className="ic-btn" data-m style={{ ['--mo' as string]: '12px' }} onClick={onClose} aria-label={t('btn.cancel')}>
-                            <Icon id="chev" style={{ transform: 'rotate(180deg)' }} />
-                        </button>
                         <span className="hdr-title">{title ?? t('m3e.time.title')}</span>
                     </div>
-                    {showRestoreNow && <button type="button" className="tpl-chip on" data-m style={{ ['--mo' as string]: '10px' }} onClick={restoreNow}>
-                        {t('m3e.time.now_restore')}
-                    </button>}
+                    <button type="button" className="ic-btn" data-m style={{ ['--mo' as string]: '12px' }} onClick={onClose} aria-label={t('btn.cancel')}>
+                        <Icon id="chev" style={{ transform: 'rotate(180deg)' }} />
+                    </button>
                 </div>
                 {pickerBody}
             </div>
