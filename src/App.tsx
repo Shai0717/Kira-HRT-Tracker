@@ -749,6 +749,7 @@ const AppContent = () => {
     const [isMedPlanModalOpen, setIsMedPlanModalOpen] = useState(false);
     const [medPlanAddRequestId, setMedPlanAddRequestId] = useState(0);
     const [quickSettingsCat, setQuickSettingsCat] = useState<'general' | 'algo' | 'reminders' | 'about' | 'storage' | 'aa' | 'dose_day' | null>(null);
+    const [quickSettingsSubHeader, setQuickSettingsSubHeader] = useState<{ title: string; onBack: () => void } | null>(null);
     const [quickAppearanceOpen, setQuickAppearanceOpen] = useState(false);
     const [quickLanguageOpen, setQuickLanguageOpen] = useState(false);
     const [quickWeightOpen, setQuickWeightOpen] = useState(false);
@@ -1980,19 +1981,21 @@ const AppContent = () => {
                     <div className="data-modal-body">
                         <div className="data-modal-head">
                             <h2 className="data-modal-title">
-                                {quickSettingsCat === 'general'
-                                    ? t('settings.group.general')
-                                    : quickSettingsCat === 'algo'
-                                        ? t('settings.group.algorithm')
-                                        : quickSettingsCat === 'reminders'
-                                            ? t('settings.group.reminders')
-                                            : quickSettingsCat === 'storage'
-                                                ? t('settings.storage.title')
-                                                : quickSettingsCat === 'aa'
-                                                    ? t('settings.aa_display')
-                                                    : quickSettingsCat === 'dose_day'
-                                                        ? t('settings.dose_day.title')
-                                                        : t('settings.group.about')}
+                                {quickSettingsSubHeader
+                                    ? quickSettingsSubHeader.title
+                                    : quickSettingsCat === 'general'
+                                        ? t('settings.group.general')
+                                        : quickSettingsCat === 'algo'
+                                            ? t('settings.group.algorithm')
+                                            : quickSettingsCat === 'reminders'
+                                                ? t('settings.group.reminders')
+                                                : quickSettingsCat === 'storage'
+                                                    ? t('settings.storage.title')
+                                                    : quickSettingsCat === 'aa'
+                                                        ? t('settings.aa_display')
+                                                        : quickSettingsCat === 'dose_day'
+                                                            ? t('settings.dose_day.title')
+                                                            : t('settings.group.about')}
                             </h2>
                         </div>
                         <div className="data-modal-scroll">
@@ -2055,12 +2058,23 @@ const AppContent = () => {
                                 calibration={calibration}
                                 doseTemplates={doseTemplates}
                                 embeddedCategory={quickSettingsCat}
+                                onEmbeddedSubHeaderChange={setQuickSettingsSubHeader}
                             />
                         </div>
                         <div className="data-modal-footer">
+                            {quickSettingsSubHeader && (
+                                <button
+                                    type="button"
+                                    className="data-modal-close-btn"
+                                    onClick={quickSettingsSubHeader.onBack}
+                                >
+                                    {t('core.back')}
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 className="data-modal-close-btn"
+                                style={quickSettingsSubHeader ? { marginLeft: 'auto' } : undefined}
                                 onClick={() => setQuickSettingsCat(null)}
                             >
                                 {t('btn.close')}
