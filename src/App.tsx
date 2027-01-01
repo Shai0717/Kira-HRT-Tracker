@@ -762,10 +762,10 @@ const AppContent = () => {
     const quickDragRef = useRef<{ source: 'handle' | 'sheet'; pointerId: number; startY: number; startT: number; dragged: boolean } | null>(null);
     const quickSuppressClickRef = useRef(false);
     const closeQuickPanel = useCallback(() => setQuickPanelOpen(false), []);
-    const renderQuickDrag = useCallback((offsetY: number, progress: number) => {
+    const renderQuickDrag = useCallback((offsetY: number, progress: number, updateHint = false) => {
         const panel = quickPanelRef.current;
         const backdrop = quickBackdropRef.current;
-        const hint = quickHintRef.current;
+        const hint = updateHint ? quickHintRef.current : null;
         const clamped = Math.max(0, Math.min(1, progress));
         if (panel) {
             panel.style.transition = 'none';
@@ -831,11 +831,11 @@ const AppContent = () => {
         const panelH = quickPanelRef.current?.offsetHeight || 220;
         if (dy > 0) {
             const offsetY = dy <= panelH ? -panelH + dy : Math.min(14, (dy - panelH) * 0.14);
-            renderQuickDrag(offsetY, Math.min(1, dy / panelH));
+            renderQuickDrag(offsetY, Math.min(1, dy / panelH), true);
         } else {
-            renderQuickDrag(-panelH, 0);
+            clearQuickDrag();
         }
-    }, [quickPanelOpen, renderQuickDrag]);
+    }, [quickPanelOpen, renderQuickDrag, clearQuickDrag]);
     const onQuickHandleUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
         const d = quickDragRef.current;
         quickDragRef.current = null;
@@ -2081,11 +2081,11 @@ const AppContent = () => {
             {typeof document !== 'undefined' && createPortal(<>
                 <div
                     role="button"
-                    tabIndex={0}
+                    tabIndex={quickPanelOpen ? -1 : 0}
                     className={`home-quick-panel-zone${quickPanelOpen ? ' is-hidden' : ''}`}
                     aria-expanded={quickPanelOpen}
                     aria-controls="home-quick-panel"
-                    aria-label={t('home.empty_cta')}
+                    aria-label={lang === 'ko' ? '빠른 메뉴 열기' : 'Open quick panel'}
                     onPointerDown={onQuickHandleDown}
                     onPointerMove={onQuickHandleMove}
                     onPointerUp={onQuickHandleUp}

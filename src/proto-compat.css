@@ -29,8 +29,9 @@ input, select, textarea { font: inherit; color: inherit; }
 .home-quick-panel-zone {
     position: fixed;
     top: 0;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
+    margin: 0 auto;
     z-index: 135;
     display: flex;
     justify-content: center;
@@ -47,9 +48,11 @@ input, select, textarea { font: inherit; color: inherit; }
     -webkit-user-select: none;
     cursor: grab;
     -webkit-tap-highlight-color: transparent;
+    transition: none;
 }
 .home-quick-panel-zone:active {
     cursor: grabbing;
+    transform: none;
 }
 .home-quick-panel-zone:focus,
 .home-quick-panel-zone:focus-visible {
@@ -462,6 +465,11 @@ input, select, textarea { font: inherit; color: inherit; }
 }
 .home-quick-panel-close:active {
     cursor: grabbing;
+}
+.home-quick-panel-close:focus,
+.home-quick-panel-close:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
 }
 .home-quick-panel-close::after {
     content: '';
