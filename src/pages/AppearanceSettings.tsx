@@ -35,6 +35,7 @@ interface AppearanceSettingsProps {
     landscapeNavSide: LandscapeNavSide;
     setLandscapeNavSide: (side: LandscapeNavSide) => void;
     embedded?: boolean;
+    hideThemePicker?: boolean;
     onBack: () => void;
 }
 
@@ -109,6 +110,7 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
     showHomeRecentDoses, setShowHomeRecentDoses,
     landscapeNavSide, setLandscapeNavSide,
     embedded = false,
+    hideThemePicker = false,
     onBack,
 }) => {
     const { t } = useTranslation();
@@ -176,18 +178,20 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
         <div
             className={embedded ? undefined : 'pg on'}
             style={embedded
-                ? { display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }
+                ? { display: 'flex', flexDirection: 'column', gap: 6, width: '100%' }
                 : { maxWidth: 720, marginInline: 'auto', width: '100%' }}
         >
             {!embedded && <HeaderBack title={t('settings.theme')} onBack={onBack} backLabel={t('core.back')} />}
 
             {embedded ? (
-                <ConnectedButtonGroup
-                    options={options.map(({ value, labelKey }) => ({ value, label: t(labelKey) }))}
-                    value={theme}
-                    onChange={setTheme}
-                    label={t('settings.theme')}
-                />
+                !hideThemePicker && (
+                    <ConnectedButtonGroup
+                        options={options.map(({ value, labelKey }) => ({ value, label: t(labelKey) }))}
+                        value={theme}
+                        onChange={setTheme}
+                        label={t('settings.theme')}
+                    />
+                )
             ) : (
                 <SegmentedList label={t('settings.theme')}>
                     {options.map(({ value, labelKey }) => {
@@ -233,7 +237,7 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                 )}
 
                 <div
-                    className="li"
+                    className="li appearance-palette-row"
                     style={{
                         cursor: 'default',
                         flexDirection: 'column',
@@ -253,6 +257,7 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                     </div>
 
                     <div
+                        className="appearance-swatches"
                         style={{
                             display: 'grid',
                             gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',

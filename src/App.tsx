@@ -31,7 +31,7 @@ import DoseFormModal, { type DoseTemplate } from './components/DoseFormModal';
 import Icon from './components/Icon';
 import { Activity, Bookmark, CalendarDays, Clock3, Database, Gauge, Globe, HardDrive, Info, Palette, Plus, Scan, SettingsIcon, Share2, Shield, Trash2, Upload, UserCircle } from './icons';
 import { Icon as SpriteIcon } from './ui/SvgDefs';
-import { AdaptiveSheet, Snackbar } from './ui/proto';
+import { AdaptiveSheet, ConnectedButtonGroup, Snackbar } from './ui/proto';
 import Switch from './components/Switch';
 import ExportSection from './components/ExportSection';
 import ImportSection from './components/ImportSection';
@@ -1981,6 +1981,7 @@ const AppContent = () => {
                 }
                 hideCloseButton
                 hideHandle
+                bare
             >
                 {quickSettingsCat !== null && (
                     <div className="data-modal-body">
@@ -2084,6 +2085,21 @@ const AppContent = () => {
                             >
                                 {t('btn.close')}
                             </button>
+                            {quickSettingsCat === 'about' && !quickSettingsSubHeader && (
+                                <span
+                                    className="tabular-nums"
+                                    style={{
+                                        marginLeft: 'auto',
+                                        fontSize: 12,
+                                        fontWeight: 600,
+                                        color: 'var(--var)',
+                                        paddingRight: 4,
+                                        whiteSpace: 'nowrap',
+                                    }}
+                                >
+                                    {t('settings.version')} {APP_VERSION.replace(/^v/, '')}
+                                </span>
+                            )}
                         </div>
                     </div>
                 )}
@@ -2095,10 +2111,21 @@ const AppContent = () => {
                 ariaLabel={t('settings.theme')}
                 hideCloseButton
                 hideHandle
+                bare
             >
                 <div className="data-modal-body">
-                    <div className="data-modal-head">
+                    <div className="data-modal-head data-modal-head--split">
                         <h2 className="data-modal-title">{t('settings.theme')}</h2>
+                        <ConnectedButtonGroup
+                            options={[
+                                { value: 'system' as const, label: t('theme.system') },
+                                { value: 'light' as const, label: t('theme.light') },
+                                { value: 'dark' as const, label: t('theme.dark') },
+                            ]}
+                            value={theme}
+                            onChange={setTheme}
+                            label={t('settings.theme')}
+                        />
                     </div>
                     <div className="data-modal-scroll">
                         <AppearanceSettings
@@ -2119,6 +2146,7 @@ const AppContent = () => {
                             landscapeNavSide={landscapeNavSide}
                             setLandscapeNavSide={setLandscapeNavSide}
                             embedded
+                            hideThemePicker
                             onBack={() => setQuickAppearanceOpen(false)}
                         />
                     </div>
@@ -2140,6 +2168,7 @@ const AppContent = () => {
                 ariaLabel={t('drawer.lang')}
                 hideCloseButton
                 hideHandle
+                bare
             >
                 <div className="data-modal-body">
                     <div className="data-modal-head">
@@ -2172,6 +2201,7 @@ const AppContent = () => {
                 ariaLabel={t('status.weight')}
                 hideCloseButton
                 hideHandle
+                bare
             >
                 <div className="data-modal-body">
                     <div className="data-modal-head">

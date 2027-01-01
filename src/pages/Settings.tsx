@@ -1731,13 +1731,6 @@ const Settings: React.FC<SettingsProps> = ({
                 </div>
             ) : null}
         <SegmentedList label={t('settings.group.about')}>
-            <div className="li" style={{ cursor: 'default' }}>
-                <div className="t">
-                    <b>{t('settings.version')}</b>
-                </div>
-                <span className="r tabular-nums">{APP_VERSION.replace(/^v/, '')}</span>
-            </div>
-
             {onOpenDonate && (
                 <SegmentedListItem
                     icon={Coffee}

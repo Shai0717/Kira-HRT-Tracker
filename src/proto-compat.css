@@ -3292,6 +3292,127 @@ body.desktop .lab-page .lab-desktop-add-btn {
         min-height: 76px;
         max-height: 112px;
         padding: 10px 12px;
+    body.desktop .sheet:has(.data-modal-body),
+    .sheet:has(.data-modal-body) {
+        width: min(760px, calc(100vw - 24px)) !important;
+        max-width: 760px !important;
+        max-height: calc(100dvh - 12px) !important;
+        padding: 10px 16px 6px !important;
+        gap: 0 !important;
+    }
+    .sheet:has(.data-modal-body) .sheet-body {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-body {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        gap: 6px !important;
+        max-height: 100%;
+    }
+    .sheet:has(.data-modal-body) .data-modal-head {
+        flex: none;
+        padding: 0 2px !important;
+        margin: 0 !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-title {
+        font-size: 16px !important;
+        line-height: 1.2 !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-scroll {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow-y: auto !important;
+        padding: 0 !important;
+        scrollbar-width: none;
+    }
+    .sheet:has(.data-modal-body) .data-modal-scroll::-webkit-scrollbar {
+        display: none;
+    }
+    .sheet:has(.data-modal-body) .data-modal-scroll .list {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        background: transparent !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-scroll .list > .li {
+        min-height: 48px !important;
+        padding: 7px 12px !important;
+        border-radius: 16px !important;
+        margin: 0 !important;
+        background: var(--sch) !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-scroll .list > .li .ic {
+        width: 32px !important;
+        height: 32px !important;
+        flex: none;
+    }
+    .sheet:has(.data-modal-body) .data-modal-scroll .list > .li .t b {
+        font-size: 13.5px !important;
+        line-height: 1.22 !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-scroll .list > .li .t .s {
+        font-size: 11px !important;
+        line-height: 1.28 !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-footer {
+        flex: none;
+        padding-top: 4px !important;
+        padding-bottom: 0 !important;
+        margin: 0 !important;
+        border-top: 0 !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-close-btn {
+        height: 32px !important;
+        min-height: 32px !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-head--split {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        flex-wrap: nowrap !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-head--split .cbg,
+    .sheet:has(.data-modal-body) .data-modal-head--split [role="group"] {
+        flex: none !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-head--split button {
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 12px !important;
+        font-size: 12.5px !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-scroll .lab {
+        margin: 2px 0 -2px !important;
+        font-size: 11.5px !important;
+        line-height: 1.2 !important;
+    }
+    .sheet:has(.data-modal-body) .data-modal-scroll .list > .li.appearance-palette-row {
+        grid-column: 1 / -1 !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 14px !important;
+        padding: 7px 14px !important;
+    }
+    .sheet:has(.data-modal-body) .appearance-swatches {
+        flex: none !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
     }
 }
 body.desktop .phone:not(.home-shell) {
