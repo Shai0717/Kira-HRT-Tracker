@@ -819,7 +819,18 @@ const Settings: React.FC<SettingsProps> = ({
                     icon={Droplet}
                     title={t('settings.gel_advanced.title')}
                     subtitle={gelAdvanced ? t('settings.gel_advanced.on') : t('settings.dose_day.off')}
-                    trailing={chevron}
+                    trailing={
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                            <div style={{ display: 'inline-flex' }} onClick={(e) => e.stopPropagation()}>
+                                <Switch
+                                    checked={gelAdvanced}
+                                    onChange={setGelAdvanced}
+                                    label={t('settings.gel_advanced.title')}
+                                />
+                            </div>
+                            {chevron}
+                        </div>
+                    }
                     onClick={() => openSub('gel')}
                 />
             )}
