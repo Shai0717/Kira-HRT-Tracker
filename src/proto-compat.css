@@ -3450,16 +3450,54 @@ body.desktop .lab-page .lab-desktop-add-btn {
         overflow: hidden;
     }
     .lab-journal-sheet-body {
-        gap: 8px !important;
+        gap: 7px !important;
     }
     .lab-journal-sheet-body .lab-floating-disclaimer {
-        font-size: 12px;
+        font-size: 11.5px;
         line-height: 1.38;
+        margin: 0 !important;
+    }
+    .lab-journal-sheet-body > button.li.tap {
+        min-height: 44px !important;
+        padding: 6px 12px !important;
+        border-radius: 16px !important;
+    }
+    .lab-journal-sheet-body > button.li.tap .ic {
+        width: 28px !important;
+        height: 28px !important;
+    }
+    .lab-journal-sheet-body > label.sub {
+        font-size: 11.5px;
+        line-height: 1.2;
+        margin-top: 2px !important;
     }
     .lab-journal-sheet-textarea {
-        min-height: 76px;
-        max-height: 112px;
-        padding: 10px 12px;
+        min-height: 76px !important;
+        max-height: 96px !important;
+        padding: 10px 12px !important;
+        font-size: 13.5px !important;
+        line-height: 1.45 !important;
+    }
+    .sheet:has(.lab-journal-sheet-body),
+    .dialog:has(.lab-journal-sheet-body) {
+        width: min(560px, calc(100vw - 32px)) !important;
+        max-width: 560px !important;
+        max-height: calc(100dvh - 20px) !important;
+        padding: 14px 20px 14px !important;
+        gap: 0 !important;
+    }
+    .sheet:has(.lab-journal-sheet-body) > .hrow {
+        padding: 0 0 8px !important;
+    }
+    .sheet:has(.lab-journal-sheet-body) > div:last-child {
+        padding-top: 10px !important;
+    }
+    .sheet:has(.lab-journal-sheet-body) .sheet-body,
+    .dialog:has(.lab-journal-sheet-body) .sheet-body {
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+}
 body.desktop #p4 > .account-page-title {
     display: none;
 }

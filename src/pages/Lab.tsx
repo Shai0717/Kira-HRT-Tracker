@@ -1118,6 +1118,8 @@ const Lab: React.FC<LabProps> = ({
                 onClose={closeJournalSheet}
                 title={t('journal.section')}
                 closeLabel={t('btn.cancel')}
+                hideCloseButton
+                hideHandle
                 footer={
                     <div className="hrow" style={{ justifyContent: 'flex-end' }}>
                         {journalEditing ? (
