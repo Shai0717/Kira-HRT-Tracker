@@ -22,11 +22,96 @@ import type { CoreSyncStatus } from '../hooks/useCoreSync';
 import { hrtDaysSince, toYmd, fromYmd } from '../utils/hrtStart';
 import { LOCALE_MAP } from '../utils/helpers';
 import { getCachedAvatar, refreshCachedAvatar, clearCachedAvatar } from '../utils/avatarCache';
-import { CookieAvatar, prefersReducedMotion } from '../ui/proto';
+import {
+    confirmLockDisabled,
+    disableLock,
+    enableLock,
+    isAppLockEnabled,
+    lockAvailable,
+    lockStatus,
+    setAppLockFlag,
+    type LockStatus,
+} from '../utils/security/appLock';
+import { AdaptiveSheet, CookieAvatar, prefersReducedMotion } from '../ui/proto';
 import { Icon as SpriteIcon } from '../ui/SvgDefs';
 import { cookie } from '../ui/cookie';
 
 const HERO_COOKIE_D = cookie(0, 0, 70, 8, 0.09).d;
+
+const AVATAR_SWATCHES = ['var(--pri)', '#8e63b8', '#5279b8', '#3f9678', '#c68a32', '#bf5f86'] as const;
+
+interface CustomAvatarPref {
+    imageDataUrl: string | null;
+    color: string;
+    label: string;
+}
+
+const DEFAULT_CUSTOM_AVATAR: CustomAvatarPref = {
+    imageDataUrl: null,
+    color: '',
+    label: '',
+};
+
+const customAvatarKey = (scope: string) => (scope ? `hrt-avatar-custom-v1:${scope}` : null);
+
+const readCustomAvatar = (scope: string): CustomAvatarPref => {
+    const key = customAvatarKey(scope);
+    if (!key) return DEFAULT_CUSTOM_AVATAR;
+    try {
+        const raw = secureGet(key);
+        if (!raw) return DEFAULT_CUSTOM_AVATAR;
+        const parsed = JSON.parse(raw) as Partial<CustomAvatarPref>;
+        return {
+            imageDataUrl: typeof parsed.imageDataUrl === 'string' ? parsed.imageDataUrl : null,
+            color: typeof parsed.color === 'string' ? parsed.color : '',
+            label: typeof parsed.label === 'string' ? parsed.label.slice(0, 2) : '',
+        };
+    } catch {
+        return DEFAULT_CUSTOM_AVATAR;
+    }
+};
+
+const writeCustomAvatar = (scope: string, next: CustomAvatarPref): void => {
+    const key = customAvatarKey(scope);
+    if (!key) return;
+    try {
+        if (!next.imageDataUrl && !next.color && !next.label) {
+            secureRemove(key);
+        } else {
+            secureSet(key, JSON.stringify(next));
+        }
+    } catch {
+        // Storage quota is best-effort for local customization.
+    }
+};
+
+const cropSquareDataUrl = (file: File, size = 256): Promise<string> =>
+    new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error ?? new Error('read_failed'));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('decode_failed'));
+            img.onload = () => {
+                const side = Math.min(img.width, img.height);
+                const sx = Math.max(0, (img.width - side) / 2);
+                const sy = Math.max(0, (img.height - side) / 2);
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    reject(new Error('canvas_unavailable'));
+                    return;
+                }
+                ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                const webp = canvas.toDataURL('image/webp', 0.86);
+                resolve(webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.86));
+            };
+            img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+    });
 
 interface AccountProps {
     session: CoreSession;
@@ -155,6 +240,11 @@ const Account: React.FC<AccountProps> = ({
     const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(
         () => getCachedAvatar(username)?.dataUrl ?? null,
     );
+    const avatarScope = userId || username;
+    const [customAvatar, setCustomAvatar] = useState<CustomAvatarPref>(() => readCustomAvatar(avatarScope));
+    const [isAvatarSheetOpen, setIsAvatarSheetOpen] = useState(false);
+    const [isSecuritySheetOpen, setIsSecuritySheetOpen] = useState(false);
+    const avatarInputRef = useRef<HTMLInputElement | null>(null);
     const [methods, setMethods] = useState<LoginMethods | null>(null);
     const [isStartPickerOpen, setIsStartPickerOpen] = useState(false);
 
@@ -317,12 +407,33 @@ const Account: React.FC<AccountProps> = ({
         return () => { cancelled = true; };
     }, [username, summary?.avatarUrl]);
 
-    const handleSignOut = () => {
-        showDialog('confirm', t('core.acct.sign_out_confirm'), () => { void session.signOut(); });
+    useEffect(() => {
+        setCustomAvatar(readCustomAvatar(avatarScope));
+    }, [avatarScope]);
+
+    const updateCustomAvatar = useCallback((patch: Partial<CustomAvatarPref>) => {
+        setCustomAvatar(prev => {
+            const next: CustomAvatarPref = { ...prev, ...patch };
+            writeCustomAvatar(avatarScope, next);
+            return next;
+        });
+    }, [avatarScope]);
+
+    const handleAvatarFile = async (file: File) => {
+        try {
+            const imageDataUrl = await cropSquareDataUrl(file);
+            updateCustomAvatar({ imageDataUrl });
+        } catch {
+            // Keep existing avatar if decoding fails.
+        } finally {
+            if (avatarInputRef.current) avatarInputRef.current.value = '';
+        }
     };
 
-    const avatarSrc = avatarDataUrl ?? summary?.avatarUrl ?? null;
+    const avatarSrc = customAvatar.imageDataUrl ?? avatarDataUrl ?? summary?.avatarUrl ?? null;
     const initial = username.trim().charAt(0).toUpperCase();
+    const avatarLabel = customAvatar.label.trim() || initial;
+    const avatarColor = customAvatar.color || 'var(--pri)';
     const dateLabel = hrtStartDate
         ? fromYmd(hrtStartDate).toLocaleDateString(LOCALE_MAP[lang] || 'en-US', {
             year: 'numeric',
@@ -343,20 +454,29 @@ const Account: React.FC<AccountProps> = ({
                 <div className="d-grid">
                     <div className="d-col">
                         <div className="prof">
-                            <div style={{ position: 'relative', width: 64, height: 64, flex: 'none', color: 'var(--pri)' }}>
+                            <button
+                                type="button"
+                                className="prof-avatar-btn"
+                                aria-label="프로필 이미지 변경"
+                                onClick={() => setIsAvatarSheetOpen(true)}
+                                style={{ color: avatarColor }}
+                            >
                                 <CookieAvatar size={64} replayKey={username} src={avatarSrc ?? undefined} />
-                                {!avatarSrc && initial ? (
-                                    <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--onpri)', fontSize: 22, fontWeight: 700 }}>
-                                        {initial}
+                                {!avatarSrc && avatarLabel ? (
+                                    <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--onpri)', fontSize: avatarLabel.length > 1 ? 18 : 22, fontWeight: 700 }}>
+                                        {avatarLabel}
                                     </span>
                                 ) : null}
-                                {!avatarSrc && !initial ? (
+                                {!avatarSrc && !avatarLabel ? (
                                     <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--onpri)' }}>
                                         <Icon icon={UserCircle} size={24} />
                                     </span>
                                 ) : null}
-                            </div>
-                            <div style={{ minWidth: 0 }}>
+                                <span className="prof-avatar-badge" aria-hidden="true">
+                                    <Icon icon={Camera} size={11} />
+                                </span>
+                            </button>
+                            <div style={{ minWidth: 0, flex: 1 }}>
                                 <b style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                                     {username || t('core.acct.signed_in_as')}
                                 </b>
@@ -502,6 +622,130 @@ const Account: React.FC<AccountProps> = ({
                 <span aria-hidden="true"> · </span>
                 <a href="https://status.kiramyao.com/" target="_blank" rel="noopener noreferrer">Status</a>
             </footer>
+
+            <AdaptiveSheet
+                open={isAvatarSheetOpen}
+                onClose={() => setIsAvatarSheetOpen(false)}
+                title="프로필 이미지"
+            >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 18, paddingBottom: 4 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '6px 2px 2px' }}>
+                        <div style={{ position: 'relative', width: 72, height: 72, flex: 'none', color: avatarColor }}>
+                            <CookieAvatar size={72} replayKey={username} src={avatarSrc ?? undefined} />
+                            {!avatarSrc && avatarLabel ? (
+                                <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--onpri)', fontSize: avatarLabel.length > 1 ? 21 : 27, fontWeight: 700, lineHeight: 1 }}>
+                                    {avatarLabel}
+                                </span>
+                            ) : null}
+                            {!avatarSrc && !avatarLabel ? (
+                                <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: 'var(--onpri)' }}>
+                                    <Icon icon={UserCircle} size={28} />
+                                </span>
+                            ) : null}
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 7, flex: 1, minWidth: 0 }}>
+                            <input
+                                ref={avatarInputRef}
+                                type="file"
+                                accept="image/*"
+                                style={{ display: 'none' }}
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) void handleAvatarFile(file);
+                                }}
+                            />
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <button
+                                    type="button"
+                                    className="btn t"
+                                    style={{ width: 'auto', minHeight: 38, height: 38, paddingInline: 14, borderRadius: 999, gap: 6, fontSize: 13 }}
+                                    onClick={() => avatarInputRef.current?.click()}
+                                >
+                                    <Icon icon={Upload} size={15} />
+                                    <span>사진 업로드</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="data-modal-close-btn"
+                                    style={{ height: 38, minHeight: 38, paddingInline: 13, gap: 5, display: 'inline-flex', alignItems: 'center', fontSize: 13 }}
+                                    onClick={() => updateCustomAvatar(DEFAULT_CUSTOM_AVATAR)}
+                                >
+                                    <Icon icon={RotateCcw} size={14} />
+                                    <span>기본으로</span>
+                                </button>
+                            </div>
+                            <span style={{ fontSize: 11.5, color: 'var(--var)', paddingLeft: 2 }}>이 기기에만 저장돼요</span>
+                        </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--var)', paddingLeft: 2 }}>배경색</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '4px 5px' }}>
+                            {AVATAR_SWATCHES.map((swatch) => {
+                                const active = avatarColor === swatch;
+                                return (
+                                    <button
+                                        key={swatch}
+                                        type="button"
+                                        aria-label={swatch}
+                                        aria-pressed={active}
+                                        onClick={() => updateCustomAvatar({ color: swatch, imageDataUrl: null })}
+                                        style={{
+                                            width: 34,
+                                            height: 34,
+                                            borderRadius: '50%',
+                                            border: 0,
+                                            background: swatch,
+                                            cursor: 'pointer',
+                                            boxShadow: active ? `0 0 0 2.5px var(--sc), 0 0 0 4.5px ${swatch}` : 'inset 0 0 0 1px rgba(0,0,0,.06)',
+                                        }}
+                                    />
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    <div
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 12,
+                            background: 'var(--sch)',
+                            borderRadius: 20,
+                            padding: '10px 12px 10px 16px',
+                        }}
+                    >
+                        <label htmlFor="account-avatar-label" style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--on)' }}>
+                            이니셜 / 이모지
+                            <span style={{ display: 'block', fontSize: 11.5, fontWeight: 400, color: 'var(--var)', marginTop: 1 }}>
+                                최대 2자
+                            </span>
+                        </label>
+                        <input
+                            id="account-avatar-label"
+                            type="text"
+                            maxLength={2}
+                            value={customAvatar.label}
+                            placeholder={initial || 'S'}
+                            onChange={(e) => updateCustomAvatar({ label: e.target.value, imageDataUrl: null })}
+                            style={{
+                                width: 84,
+                                height: 42,
+                                borderRadius: 14,
+                                border: 0,
+                                background: 'var(--sc)',
+                                color: 'var(--on)',
+                                textAlign: 'center',
+                                fontSize: 18,
+                                fontWeight: 700,
+                                outline: 'none',
+                            }}
+                        />
+                    </div>
+                </div>
+            </AdaptiveSheet>
+
         </div>
     );
 };

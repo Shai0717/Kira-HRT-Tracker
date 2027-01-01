@@ -529,8 +529,12 @@ body.desktop .detail-pane{
 }
 
 /* Account */
-.prof{display:flex;align-items:center;gap:16px;margin:0 6px}
-.prof svg{width:64px;height:64px;flex:none;cursor:pointer}
+.prof{display:flex;align-items:center;gap:14px;margin:0 2px}
+.prof > svg, .prof > div:first-child > svg, .prof-avatar-btn > svg{width:64px;height:64px;flex:none;cursor:pointer}
+.prof-avatar-btn{position:relative;width:64px;height:64px;padding:0;border:0;background:transparent;cursor:pointer;flex:none;border-radius:50%}
+.prof-avatar-badge{position:absolute;right:-1px;bottom:-1px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--sc);color:var(--on);border:1.5px solid var(--bg);box-shadow:0 2px 6px rgba(0,0,0,.14);pointer-events:none}
+.prof-avatar-badge svg{width:11px;height:11px}
+.prof .btn svg{width:15px;height:15px;flex:none;cursor:inherit}
 .prof b{font-size:20px;display:block}
 .prof span{font-size:13px;color:var(--var)}
 .hero{position:relative;overflow:hidden;background:var(--pric);color:var(--onpric);border-radius:30px;padding:18px 16px 18px 22px;display:flex;flex-direction:column;gap:10px;min-height:132px}
