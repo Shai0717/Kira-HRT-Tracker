@@ -2202,10 +2202,8 @@ body:not(.desktop) .m3e-ct .dose-panel .dh-main {
     gap: 8px;
 }
 body:not(.desktop) .m3e-ct .dose-panel .dh-input {
-    width: 84px;
-    flex: 0 1 auto;
+    width: 100%;
     min-width: 60px;
-    max-width: 112px;
 }
 body:not(.desktop) .m3e-ct .dose-panel .peak-bar {
     padding: 9px 14px;

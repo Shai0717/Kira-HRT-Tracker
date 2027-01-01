@@ -108,3 +108,57 @@
 @media (max-height: 520px) {
     body.desktop .phone.phone.home-shell .scroll { overflow-y: auto; }
 }
+
+/* The near-square inner screen of a book-style foldable. Some browsers never
+   report the fold, so the overview always keeps its cards off the centre line:
+   readings on the left page, the chart on the right. */
+@media (min-width: 560px) and (max-width: 767px) and (min-height: 561px) and (min-aspect-ratio: 7/10) {
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) {
+        display: grid;
+        grid-template-columns: calc(var(--hinge, 50vw) - 28px) minmax(0, 1fr);
+        grid-template-rows: auto auto auto 1fr;
+        gap: 0 16px;
+        align-items: start;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > * {
+        grid-column: 1;
+        margin-bottom: 12px;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) {
+        grid-column: 2;
+        grid-row: 1 / -1;
+        height: calc(100dvh - 148px - max(env(safe-area-inset-top, 0px), var(--app-safe-top, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+        margin-bottom: 0;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div { flex: 1; }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .result-chart-plot {
+        flex: 1;
+        height: auto;
+    }
+}
+
+/* Older cover screens and a single page of a narrow foldable leave a card or a
+   dialog less room than the window suggests, so these follow their own width. */
+body:not(.desktop) .phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div,
+body:not(.desktop) .m3e-ct:has(.dose-panel) { container-type: inline-size; }
+.phone.phone.home-shell .result-chart-range { display: flex; width: auto; }
+@container (max-width: 264px) {
+    .phone.phone.home-shell .result-chart-header { flex-wrap: wrap; gap: 8px; }
+    .phone.phone.home-shell .home-chart-controls { flex-wrap: wrap; }
+}
+@container (max-width: 340px) {
+    .dose-panel.dose-panel .dh-input-sizer { font-size: 32px; }
+    .dose-panel.dose-panel #doseInput { font-size: 32px !important; }
+    .dose-panel.dose-panel .cg-inner:not(.col):has(button:nth-child(4)) button { flex: 1 1 40%; border-radius: 16px; }
+}
+@container (max-width: 300px) {
+    .dose-panel.dose-panel .dose-hero { padding: 14px; }
+    .dose-panel.dose-panel .step-btn { width: 44px; height: 48px; }
+    .dose-panel.dose-panel .dh-num-row { min-width: 0; padding: 8px; gap: 4px; }
+    .dose-panel.dose-panel .dh-input-wrap { min-width: 0; max-width: 68px; grid-template-columns: minmax(0, 1fr); }
+    .dose-panel.dose-panel .dh-input-sizer { min-width: 0; padding-inline: 0; font-size: 24px; }
+    .dose-panel.dose-panel #doseInput { min-width: 0; padding-inline: 0; font-size: 24px !important; }
+    body:not(.desktop) .m3e-ct .dose-panel.dose-panel .bot-bar { gap: 6px; }
+    body:not(.desktop) .m3e-ct .dose-panel.dose-panel .bot-bar button { min-width: 0; padding: 0 9px; font-size: 13px; }
+    body:not(.desktop) .m3e-ct .dose-panel.dose-panel .bot-bar svg { display: none; }
+}

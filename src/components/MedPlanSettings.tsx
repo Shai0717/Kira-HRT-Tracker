@@ -2,6 +2,7 @@ import { syncTimestamp } from '../utils/syncClock';
 import { ReminderAdjustment } from './ReminderAdjustment';
 import { calendarDateIn, deviceTimeContext, deviceTimeZone, parseCalendarDate } from '../../shared/timezone';
 import React, { useEffect, useMemo, useState } from 'react';
+import { v4 as uuidv4 } from 'uuid';
 import Icon from './Icon';
 import Switch from './Switch';
 import { useTranslation } from '../contexts/LanguageContext';
@@ -308,7 +309,7 @@ const MedPlanSettings: React.FC<{ muted: string; on: string; doseTemplates?: Dos
         setExtraTimes((p.doseTimes ?? []).map((tt) => {
             const x = new Date();
             x.setHours(tt.hour, tt.minute, 0, 0);
-            return { id: crypto.randomUUID(), date: x };
+            return { id: uuidv4(), date: x };
         }));
         setEditingId(p.id);
         setFormOpen(true);
@@ -360,7 +361,7 @@ const MedPlanSettings: React.FC<{ muted: string; on: string; doseTemplates?: Dos
             intervalReanchoredAt: prior?.mode === mode && prior.firstHour === firstTime.getHours() && prior.firstMinute === firstTime.getMinutes() ? prior.intervalReanchoredAt : undefined,
             createdAt: prior?.createdAt ?? context.nowUtcMs,
             createdTimezone: prior?.createdTimezone ?? context.deviceTimezone,
-            id: editingId ?? crypto.randomUUID(),
+            id: editingId ?? uuidv4(),
             ester: selectedEster,
             hrtMode,
             route: selectedRoute,
@@ -407,7 +408,7 @@ const MedPlanSettings: React.FC<{ muted: string; on: string; doseTemplates?: Dos
         // The next dose defaults an hour after the first, so a fresh row reads as a
         // schedule rather than duplicating the first time.
         d.setHours(d.getHours() + 1 + extraTimes.length);
-        setExtraTimes(prev => [...prev, { id: crypto.randomUUID(), date: d }]);
+        setExtraTimes(prev => [...prev, { id: uuidv4(), date: d }]);
     };
 
     const askWebPermission = async (): Promise<void> => {
