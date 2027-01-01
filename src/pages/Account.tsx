@@ -548,6 +548,54 @@ const Account: React.FC<AccountProps> = ({
                                 </b>
                                 <span>{summary?.createdAt ? t('core.acct.created').replace('{date}', summary.createdAt.slice(0, 10)) : '\u00A0'}</span>
                             </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5, flex: 'none' }}>
+                                <button
+                                    type="button"
+                                    onClick={onSyncNow}
+                                    disabled={syncStatus === 'syncing'}
+                                    aria-label={t('sync.title')}
+                                    className="btn t"
+                                    style={{
+                                        opacity: syncStatus === 'syncing' ? .55 : 1,
+                                        width: 'auto',
+                                        flex: '0 0 auto',
+                                        minHeight: 36,
+                                        height: 36,
+                                        paddingInline: 14,
+                                        borderRadius: 999,
+                                        fontSize: 13,
+                                        gap: 6,
+                                        whiteSpace: 'nowrap',
+                                        justifyContent: 'center',
+                                    }}
+                                >
+                                    <Icon icon={RefreshCw} size={15} className={syncStatus === 'syncing' ? 'animate-spin' : ''} />
+                                    <span>{t('sync.now')}</span>
+                                </button>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--var)', whiteSpace: 'nowrap', paddingRight: 4 }}>
+                                    <span
+                                        aria-hidden="true"
+                                        style={{
+                                            width: 6,
+                                            height: 6,
+                                            borderRadius: '50%',
+                                            flex: 'none',
+                                            background: syncStatus === 'syncing'
+                                                ? 'var(--pri)'
+                                                : syncStatus === 'error'
+                                                    ? 'var(--err)'
+                                                    : lastSyncedAt !== null
+                                                        ? 'var(--ok)'
+                                                        : 'var(--out)',
+                                        }}
+                                    />
+                                    {lastSyncedAt !== null
+                                        ? t('sync.last_synced').replace('{time}', new Date(lastSyncedAt).toLocaleTimeString())
+                                        : t('sync.never')}
+                                </span>
+                            </div>
+                        </div>
+
                         <div className="list">
                             <div className="li" role="button" tabIndex={0} onClick={() => setIsSecuritySheetOpen(true)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setIsSecuritySheetOpen(true); } }}>
                                 <span className="ic"><SpriteIcon id="shield" /></span>
@@ -588,7 +636,10 @@ const Account: React.FC<AccountProps> = ({
                                 </button>
                             )}
                             <div className="row2">
-                                <div className="n">
+                                <div
+                                    className="n"
+                                    style={daysSinceStart === null ? { fontSize: 34, lineHeight: 1.1, opacity: 0.42 } : undefined}
+                                >
                                     {daysSinceStart !== null ? daysSinceStart : '—'}
                                     {daysSinceStart !== null && <small>{t('unit.day_short')}</small>}
                                 </div>
@@ -625,30 +676,6 @@ const Account: React.FC<AccountProps> = ({
                     </div>
 
                     <div className="d-col">
-                        <div className="sync">
-                            <div className="t">
-                                <b>{t('sync.title')}</b>
-                                <span>
-                                    {lastSyncedAt !== null
-                                        ? t('sync.last_synced').replace('{time}', new Date(lastSyncedAt).toLocaleTimeString())
-                                        : t('sync.never')}
-                                </span>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={onSyncNow}
-                                disabled={syncStatus === 'syncing'}
-                                className="btn t"
-                                style={{
-                                    opacity: syncStatus === 'syncing' ? .5 : 1,
-                                    minWidth: 104,
-                                    justifyContent: 'center',
-                                }}
-                            >
-                                <Icon icon={RefreshCw} size={16} className={syncStatus === 'syncing' ? 'animate-spin' : ''} />
-                                <span>{t('sync.now')}</span>
-                            </button>
-                        </div>
                         <div className="list">
                             {lockPresent && (
                                 <div className="li" style={{ cursor: 'default' }}>
