@@ -881,12 +881,50 @@ const Lab: React.FC<LabProps> = ({
             )}
             {!examSubOpen && (
                 <>
-                    {isDesktop ? <h1 style={{ margin: 0 }}>{t('nav.lab')}</h1> : null}
+                    {isDesktop ? <h1 className="lab-page-title" style={{ margin: 0 }}>{t('nav.lab')}</h1> : null}
 
                     <div className="d-grid exam-grid">
                         <div className="d-col" id="examMain" style={{ display: isDesktop ? undefined : 'none' }}>
                             <div className="exam-text-desktop">
-                                {journalPanel(sortedJournal)}
+                                <div className="card lab-desktop-journal-card">
+                                    {journalPanel(sortedJournal)}
+                                </div>
+                                <div className="card lab-desktop-dock-card">
+                                    <div className="lab-desktop-dock-head">
+                                        <div className="lab-desktop-dock-meta">
+                                            <span className="lab-desktop-dock-count">{labResults.length}</span>
+                                        </div>
+                                        {labResults.length > 0 && (
+                                            <button
+                                                type="button"
+                                                onClick={onClearLabResults}
+                                                className="btn x lab-desktop-clear-btn"
+                                            >
+                                                {t('lab.clear_all')}
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="lab-desktop-dock-actions">
+                                        <button
+                                            type="button"
+                                            className="lab-floating-scan-btn lab-desktop-scan-btn"
+                                            onClick={() => setIsScanOpen(true)}
+                                            aria-label={t('scan.title')}
+                                        >
+                                            <Icon icon={Scan} size={16} />
+                                            <span>{t('scan.title')}</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="history-floating-add-btn lab-desktop-add-btn"
+                                            onClick={() => setIsQuickAddLabOpen(true)}
+                                            aria-label={t('lab.add_title')}
+                                        >
+                                            <Icon icon={Plus} size={16} />
+                                            <span>{t('lab.add_title')}</span>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -920,13 +958,13 @@ const Lab: React.FC<LabProps> = ({
                                 </div>
                             )}
 
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                            <div className="lab-side-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                                 <div className="lab" style={{ marginTop: 0, paddingLeft: 4 }}>{t('lab.title')}</div>
                                 {labResults.length > 0 && (
                                     <button
                                         type="button"
                                         onClick={onClearLabResults}
-                                        className="btn x"
+                                        className="btn x lab-side-clear-btn"
                                         style={{ color: 'var(--err)', height: 30, minHeight: 30, padding: '0 10px', fontSize: 12.5, fontWeight: 600 }}
                                     >
                                         {t('lab.clear_all')}
@@ -934,15 +972,12 @@ const Lab: React.FC<LabProps> = ({
                                 )}
                             </div>
                             {labResults.length === 0 ? (
-                                <>
-                                    <div className="lab" style={{ marginTop: 0 }}>{t('lab.title')}</div>
-                                    <div className="card">
-                                        <div className="empty">
-                                            <BloodVial level={0} mode={isTransmasc ? 'transmasc' : 'transfem'} size={64} />
-                                            <p style={{ marginTop: 10 }}>{t('lab.empty')}</p>
-                                        </div>
+                                <div className="card">
+                                    <div className="empty">
+                                        <BloodVial level={0} mode={isTransmasc ? 'transmasc' : 'transfem'} size={64} />
+                                        <p style={{ marginTop: 10 }}>{t('lab.empty')}</p>
                                     </div>
-                                </>
+                                </div>
                             ) : (
                                 <ResultList rows={labRows} lang={lang} t={t} onOpen={openLabResult} scrollParent={scrollParent} />
                             )}
@@ -1111,7 +1146,7 @@ const Lab: React.FC<LabProps> = ({
                     </div>
                 }
             >
-                <div className="d-col" style={{ gap: 10 }}>
+                <div className="d-col lab-journal-sheet-body" style={{ gap: 10 }}>
                     <p className="lab-floating-disclaimer" style={{ margin: 0 }}>{t('journal.register')}</p>
                     <button
                         type="button"
@@ -1136,10 +1171,9 @@ const Lab: React.FC<LabProps> = ({
                         value={journalNote}
                         onChange={e => setJournalNote(e.target.value)}
                         placeholder={t('journal.note_placeholder')}
-                        rows={5}
+                        rows={4}
                         maxLength={2000}
-                        className="lab-floating-composer-textarea"
-                        style={{ minHeight: 140, maxHeight: 240, padding: '12px 14px', scrollbarWidth: 'none' }}
+                        className="lab-floating-composer-textarea lab-journal-sheet-textarea"
                     />
                 </div>
             </AdaptiveSheet>

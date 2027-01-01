@@ -2587,6 +2587,223 @@ body.desktop .history-page .history-floating-dock-card .cg > button {
         flex: none;
     }
 }
+body.desktop .phone:has(.lab-page) > .fab { display: none !important; }
+body.desktop .lab-page > .lab-page-title { display: none; }
+body.desktop .lab-page .exam-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    padding-right: calc(min(308px, 36vw) + 28px);
+}
+body.desktop .lab-page #examSide {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+}
+body.desktop .lab-page .lab-side-header,
+body.desktop .lab-page .lab-side-clear-btn {
+    display: none !important;
+}
+body.desktop .lab-page #examMain {
+    position: fixed;
+    top: 20px;
+    right: 26px;
+    bottom: 16px;
+    width: min(308px, 36vw);
+    height: auto;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    z-index: 4;
+}
+body.desktop .lab-page .exam-text-desktop {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    min-height: 0;
+}
+body.desktop .lab-page .lab-desktop-journal-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: 24px;
+    overflow: hidden;
+}
+body.desktop .lab-page .lab-desktop-journal-card > .d-col {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 8px !important;
+}
+body.desktop .lab-page .lab-desktop-journal-card .hrow {
+    padding: 0 2px;
+}
+body.desktop .lab-page .lab-desktop-journal-card .sub {
+    font-size: 11px !important;
+    line-height: 1.38;
+}
+body.desktop .lab-page .lab-desktop-journal-card .list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    gap: 6px;
+}
+body.desktop .lab-page .lab-desktop-journal-card .list::-webkit-scrollbar {
+    display: none;
+}
+body.desktop .lab-page .lab-desktop-journal-card .list .li {
+    padding: 10px 12px !important;
+    border-radius: 16px !important;
+    background: var(--sch);
+}
+body.desktop .lab-page .lab-desktop-journal-card .list .li button > span:last-child {
+    margin-top: 3px !important;
+    font-size: 14.5px !important;
+    line-height: 1.45 !important;
+}
+body.desktop .lab-page .lab-desktop-journal-card .card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border-radius: 16px;
+}
+body.desktop .lab-page .lab-desktop-journal-card .btn.tonal-add {
+    flex: none;
+    height: 38px;
+    min-height: 38px;
+    border-radius: 14px;
+    font-size: 13px;
+}
+body.desktop .lab-page .lab-desktop-dock-card {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 24px;
+}
+body.desktop .lab-page .lab-desktop-dock-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px;
+}
+body.desktop .lab-page .lab-desktop-dock-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+body.desktop .lab-page .lab-desktop-dock-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--on);
+}
+body.desktop .lab-page .lab-desktop-dock-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--pric);
+    color: var(--onpric);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+body.desktop .lab-page .lab-desktop-clear-btn {
+    height: 28px;
+    min-height: 28px;
+    min-width: 0;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--err);
+    white-space: nowrap;
+}
+body.desktop .lab-page .lab-desktop-dock-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+body.desktop .lab-page .lab-desktop-scan-btn {
+    flex: 0 0 auto;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 14px;
+    white-space: nowrap;
+}
+body.desktop .lab-page .lab-desktop-add-btn {
+    flex: 1 1 auto;
+    height: 38px;
+    min-width: 0;
+    padding: 0 12px;
+    border-radius: 14px;
+    justify-content: center;
+    white-space: nowrap;
+}
+.lab-journal-sheet-textarea {
+    min-height: 120px;
+    max-height: 220px;
+    padding: 12px 14px;
+    background: var(--sch);
+    border: 1px solid color-mix(in srgb, var(--pri) 20%, transparent);
+    field-sizing: fixed;
+    flex: none;
+}
+@media (max-height: 520px) {
+    body.desktop .lab-page .exam-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding-right: calc(min(296px, 37vw) + 26px);
+        gap: 12px;
+    }
+    body.desktop .lab-page #examMain {
+        top: 18px;
+        right: 26px;
+        bottom: 14px;
+        width: min(296px, 37vw);
+    }
+    body.desktop .lab-page .exam-text-desktop {
+        gap: 8px;
+    }
+    body.desktop .lab-page .lab-desktop-journal-card,
+    body.desktop .lab-page .lab-desktop-dock-card {
+        padding: 11px !important;
+        gap: 7px !important;
+    }
+    body.desktop .lab-page .lab-desktop-journal-card .sub {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .lab-journal-sheet-body {
+        gap: 8px !important;
+    }
+    .lab-journal-sheet-body .lab-floating-disclaimer {
+        font-size: 11.5px;
+        line-height: 1.38;
+    }
+    .lab-journal-sheet-textarea {
+        min-height: 76px;
+        max-height: 112px;
+        padding: 10px 12px;
+    }
+}
 body.desktop .phone.home-shell .fab.fab-quick-dose {
     left: auto;
     right: 8px;
