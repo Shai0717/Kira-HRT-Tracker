@@ -2265,6 +2265,7 @@ const AppContent = () => {
                                 }}
                             >
                                 <Icon icon={Share2} size={15} />
+                                <span className="home-quick-panel-util-share-label">{lang === 'ko' ? '공유' : 'Share'}</span>
                             </button>
                             <button
                                 type="button"
