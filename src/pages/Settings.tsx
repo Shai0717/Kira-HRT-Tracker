@@ -194,6 +194,7 @@ interface SettingsProps {
     resetSignal?: number;
     /** When rendered inside a Quick Panel floating popup, show only this category's panel. */
     embeddedCategory?: 'general' | 'algo' | 'reminders' | 'about' | 'storage' | 'aa' | 'dose_day';
+    onEmbeddedSubHeaderChange?: (info: { title: string; onBack: () => void } | null) => void;
 }
 
 type SettingsCat = 'general' | 'algo' | 'plans' | 'reminders' | 'data' | 'about';
@@ -287,6 +288,7 @@ const Settings: React.FC<SettingsProps> = ({
     doseTemplates, labResults,
     resetSignal = 0,
     embeddedCategory,
+    onEmbeddedSubHeaderChange,
 }) => {
     const { mode, setMode } = useHRTMode();
     // Anti-androgens are a transfem concept: masculinising regimens use them never,
@@ -1895,17 +1897,15 @@ const Settings: React.FC<SettingsProps> = ({
                             ? renderData()
                             : renderAbout();
 
+    useEffect(() => {
+        if (!embeddedCategory || !onEmbeddedSubHeaderChange) return;
+        onEmbeddedSubHeaderChange(sub !== null ? { title: paneTitle, onBack: closeSub } : null);
+        return () => onEmbeddedSubHeaderChange(null);
+    }, [embeddedCategory, sub, paneTitle, closeSub, onEmbeddedSubHeaderChange]);
+
     if (embeddedCategory) {
         return (
             <div className="d-col settings-embedded">
-                {sub !== null && (
-                    <HeaderBack
-                        title={paneTitle}
-                        showArrow
-                        onBack={closeSub}
-                        backLabel={t('core.back')}
-                    />
-                )}
                 <div key={`${embeddedCategory}:${sub ?? 'root'}`} className="d-col m3e-rise">
                     {paneBody}
                 </div>
