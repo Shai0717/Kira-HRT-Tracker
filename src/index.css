@@ -2948,11 +2948,11 @@ select,
    plain `scale()` composes with a `transition-colors` already on the element
    rather than replacing it. It is a transform, so it is composited and touches no
    layout; the reduced-motion block below turns it off like every other tween. */
-:where(button, [role="button"], [role="menuitem"], [role="tab"]):not(:disabled):not(.home-quick-panel-zone):active {
+:where(button, [role="button"], [role="menuitem"], [role="tab"]):not(:disabled):not(.home-quick-panel-zone):not(.nav-drawer-zone):active {
     transform: scale(0.97);
 }
 
-:where(button, [role="button"], [role="menuitem"], [role="tab"]):not(:disabled):not(.home-quick-panel-zone) {
+:where(button, [role="button"], [role="menuitem"], [role="tab"]):not(:disabled):not(.home-quick-panel-zone):not(.nav-drawer-zone) {
     transition: transform var(--duration-quick) var(--ease-out);
 }
 
