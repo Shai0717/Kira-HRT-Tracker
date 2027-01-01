@@ -1030,7 +1030,7 @@ body:not(.desktop) .phone.home-shell .home-dose-activity { border-radius: 32px; 
     background: var(--color-m3-chart-series-2);
 }
 
-body:not(.desktop) .nav button[data-nav-id="settings"] { display: none !important; }
+.nav button[data-nav-id="settings"] { display: none !important; }
 body:not(.desktop) .nav .nav-label { display: none; }
 body:not(.desktop) .phone .nav {
     left: 8%;
@@ -1059,6 +1059,8 @@ body:not(.desktop) .phone .nav .nav-slide-pill {
     left: 4px;
     top: 4px;
     bottom: 4px;
+    width: calc((100% - 8px) / var(--nav-count, 4));
+    transform: translate3d(calc(var(--nav-pos, 0) * 100%), 0, 0);
     z-index: 0;
     border-radius: 999px;
     background: var(--pric);
@@ -1097,9 +1099,12 @@ body:not(.desktop) .phone:not(.home-shell).nav-drawer-open .nav {
 }
 body:not(.desktop) .nav-drawer-zone {
     position: fixed;
-    left: 50%;
+    left: 0;
+    right: 0;
     bottom: max(0px, env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%);
+    margin: 0 auto;
+    transform: none;
+    transition: none;
     z-index: 135;
     display: flex;
     align-items: center;
@@ -2510,8 +2515,8 @@ body.desktop .ftool { left: 50%; right: auto; width: 460px; bottom: 24px; transf
 body.desktop .ftool.on { transform: translateX(-50%); }
 
 /* Wide landscapes keep the workspace wide and float navigation on either edge. */
-body.desktop .phone.nav-side-left { grid-template-columns: 96px minmax(0, 1fr); }
-body.desktop .phone.nav-side-right { grid-template-columns: minmax(0, 1fr) 96px; }
+body.desktop .phone.nav-side-left { grid-template-columns: 72px minmax(0, 1fr); }
+body.desktop .phone.nav-side-right { grid-template-columns: minmax(0, 1fr) 72px; }
 body.desktop .scroll {
     grid-column: 2;
     padding: 32px 36px 40px;
@@ -2522,25 +2527,51 @@ body.desktop .phone.home-shell .home-dashboard-grid {
     grid-template-columns: minmax(0, 1fr);
     max-width: 960px;
 }
+body.desktop .nav .nav-label { display: none; }
 body.desktop .nav {
     position: absolute;
     display: flex;
     left: 8px;
     right: auto;
-    top: min(calc(50% - 170px), calc(100% - 464px));
+    top: 50%;
     bottom: auto;
-    transform: none;
-    width: 84px;
+    transform: translateY(-50%);
+    width: 56px;
     height: auto;
+    max-height: calc(100% - 16px);
+    overflow: hidden;
     flex-direction: column;
-    justify-content: center;
+    justify-content: space-around;
     align-items: center;
-    gap: 6px;
-    padding: 12px 8px;
-    border: 1px solid var(--sch);
-    border-radius: 26px;
-    background: var(--sc);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, .16);
+    gap: 0;
+    padding: 4px;
+    border: 1px solid color-mix(in srgb, var(--pri) 18%, var(--sch));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 92%, var(--sc));
+    box-shadow: 0 5px 18px color-mix(in srgb, var(--pri) 12%, transparent);
+    touch-action: none;
+    user-select: none;
+}
+body.desktop .phone .nav .nav-slide-pill {
+    display: block;
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 4px;
+    height: calc((100% - 8px) / var(--nav-count, 4));
+    transform: translate3d(0, calc(var(--nav-pos, 0) * 100%), 0);
+    z-index: 0;
+    border-radius: 999px;
+    background: var(--pric);
+    pointer-events: none;
+    transition: transform .36s var(--spring-settled);
+}
+body.desktop .phone .nav.is-sliding .nav-slide-pill {
+    transition: none;
+}
+body.desktop .phone .nav > button {
+    position: relative;
+    z-index: 1;
 }
 body.desktop .nav button {
     display: flex;
@@ -2548,22 +2579,208 @@ body.desktop .nav button {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    width: 72px;
-    min-width: 72px;
-    min-height: 58px;
+    gap: 0;
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    min-height: 46px;
     max-width: none;
-    border-radius: 18px;
-    line-height: 1.1;
+    padding: 0;
+    border-radius: 999px;
+    line-height: 1;
     text-align: center;
-    white-space: normal;
 }
-body.desktop .nav .p {
-    width: 58px;
-    height: 30px;
-    border-radius: 15px;
+body.desktop .nav .p,
+body.desktop .nav button.on .p {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: transparent !important;
 }
-body.desktop .nav button.on .p { width: 64px; }
+@media (max-height: 520px) {
+    body.desktop .scroll {
+        padding: 16px 12px 12px 16px;
+    }
+    body.desktop .phone.home-shell {
+        overflow: hidden;
+    }
+    body.desktop .phone.home-shell .scroll {
+        padding-top: 22px;
+        padding-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+    body.desktop .phone.home-shell .home-hrow {
+        display: none;
+    }
+    body.desktop .phone.home-shell .home-dashboard-grid {
+        max-width: none;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+    body.desktop .phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) {
+        display: grid;
+        grid-template-columns: minmax(280px, 46%) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        align-items: stretch;
+        gap: 10px;
+        height: 100%;
+    }
+    body.desktop .phone.home-shell .home-recent-doses {
+        display: none !important;
+    }
+    body.desktop .phone.home-shell .home-dashboard-grid > .d-col > .home-summary-tiles {
+        grid-column: 1;
+        grid-row: 1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: stretch;
+        gap: 8px;
+    }
+    body.desktop .phone.home-shell .home-summary-tiles .tile {
+        min-height: 0 !important;
+        padding: 12px 13px;
+        row-gap: 4px;
+    }
+    body.desktop .phone.home-shell .home-summary-tiles .tile:first-child {
+        border-radius: 22px !important;
+    }
+    body.desktop .phone.home-shell .home-summary-tiles .tile.b {
+        border-radius: 28px 10px 28px 10px !important;
+    }
+    body.desktop .phone.home-shell .home-summary-label {
+        gap: 5px;
+        height: 16px;
+    }
+    body.desktop .phone.home-shell .home-summary-label .l {
+        font-size: 11.5px;
+    }
+    body.desktop .phone.home-shell .home-summary-dot {
+        width: 8px;
+        height: 8px;
+    }
+    body.desktop .phone.home-shell .home-primary-reading,
+    body.desktop .phone.home-shell .home-secondary-reading-desktop,
+    body.desktop .phone.home-shell .home-secondary-reading-mobile,
+    body.desktop .phone.home-shell .home-cpa-value {
+        font-size: clamp(23px, 3.2vw, 30px) !important;
+        letter-spacing: -0.9px !important;
+    }
+    body.desktop .phone.home-shell .home-cpa-value small {
+        font-size: 10.5px;
+    }
+    body.desktop .phone.home-shell .home-cpa-caption {
+        font-size: 10px;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    body.desktop .phone.home-shell .home-dashboard-grid > .d-col > .card.home-dose-activity {
+        grid-column: 1;
+        grid-row: 2;
+        display: flex !important;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+        padding: 12px 13px;
+        border-radius: 24px;
+    }
+    body.desktop .phone.home-shell .home-dose-activity-title {
+        margin: 0 0 6px;
+        font-size: 12px;
+        line-height: 1.2;
+    }
+    body.desktop .phone.home-shell .home-dose-activity-layout {
+        grid-template-columns: 12px minmax(0, 1fr);
+        gap: 5px;
+    }
+    body.desktop .phone.home-shell .home-dose-activity-weekdays {
+        padding-top: 15px;
+        gap: 2px;
+        font-size: 9px;
+        line-height: 1;
+    }
+    body.desktop .phone.home-shell .home-dose-activity-scroll {
+        overflow: visible;
+        padding: 2px;
+        margin: -2px;
+    }
+    body.desktop .phone.home-shell .home-dose-activity-months {
+        min-height: 12px;
+        margin-bottom: 3px;
+        font-size: 9px;
+        line-height: 12px;
+        gap: 2px;
+    }
+    body.desktop .phone.home-shell .home-dose-activity-weeks {
+        gap: 2px;
+    }
+    body.desktop .phone.home-shell .home-dose-activity-week {
+        gap: 2px;
+    }
+    body.desktop .phone.home-shell .home-dose-activity-day {
+        border-radius: 3px;
+    }
+    body.desktop .phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+        padding: 14px 16px 12px;
+        border-radius: 24px;
+    }
+    body.desktop .phone.home-shell .home-dashboard-grid > .d-col > :not(.home-summary-tiles):not(.card) {
+        grid-column: 1 / -1;
+    }
+    body.desktop .phone.home-shell .result-chart-header {
+        margin-bottom: 8px;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    body.desktop .phone.home-shell .result-chart-header h2 {
+        font-size: 17px;
+        line-height: 1.2;
+    }
+    body.desktop .phone.home-shell .home-chart-controls {
+        gap: 4px;
+    }
+    body.desktop .phone.home-shell .result-chart-range button {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+    body.desktop .phone.home-shell .home-target-toggle {
+        min-height: 28px;
+        padding: 0 9px;
+        font-size: 11px;
+    }
+    body.desktop .phone.home-shell .result-chart-plot {
+        height: clamp(188px, calc(100dvh - 118px), 270px) !important;
+    }
+    body.desktop .nav {
+        padding: 4px;
+        gap: 0;
+        border-radius: 999px;
+    }
+    body.desktop .nav button {
+        width: 46px;
+        min-width: 46px;
+        height: 46px;
+        min-height: 46px;
+        gap: 0;
+    }
+    body.desktop .nav .p,
+    body.desktop .nav button.on .p {
+        width: 100%;
+        height: 100%;
+    }
+}
 body.desktop .phone.nav-side-right .nav {
     left: auto;
     right: 8px;
@@ -2589,7 +2806,7 @@ body.desktop .fab {
     justify-content: center;
     border-radius: 18px;
 }
-body.desktop .phone.nav-side-right .fab { left: auto; right: 18px; }
+body.desktop .phone.nav-side-right .fab { left: auto; right: 84px; }
 body.desktop .phone:has(.history-page) > .fab { display: none !important; }
 body.desktop .history-page .records-grid {
     display: grid;
@@ -2965,6 +3182,99 @@ body.desktop .lab-page .lab-desktop-add-btn {
         max-height: 112px;
         padding: 10px 12px;
     }
+}
+body.desktop .phone:not(.home-shell) {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+body.desktop .phone:not(.home-shell) .scroll {
+    grid-column: 1 !important;
+}
+body.desktop .phone:not(.home-shell):not(.nav-drawer-open) .nav {
+    transform: translate(-140%, -50%) scale(0.96);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform .32s var(--spring-settled), opacity .2s var(--spring-settled), visibility 0s linear .32s;
+}
+body.desktop .phone.nav-side-right:not(.home-shell):not(.nav-drawer-open) .nav {
+    transform: translate(140%, -50%) scale(0.96);
+}
+body.desktop .phone:not(.home-shell).nav-drawer-open .nav {
+    z-index: 131;
+    transform: translate(0, -50%) scale(1);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform .36s var(--spring-settled), opacity .22s var(--spring-settled), visibility 0s;
+}
+body.desktop .nav-drawer-zone {
+    position: fixed;
+    left: 0;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    margin: auto 0;
+    transform: none;
+    transition: none;
+    z-index: 135;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: min(140px, 40vh);
+    background: transparent;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    touch-action: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+body.desktop .phone.nav-side-right .nav-drawer-zone {
+    left: auto;
+    right: 0;
+}
+body.desktop .nav-drawer-zone:focus,
+body.desktop .nav-drawer-zone:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+body.desktop .nav-drawer-hint {
+    width: 4px;
+    height: 88px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pri) 26%, var(--sch));
+    transition: transform .22s var(--spring-settled), background .2s var(--spring-settled), opacity .18s var(--spring-settled);
+}
+body.desktop .nav-drawer-zone:active .nav-drawer-hint {
+    transform: translateX(2px);
+    background: color-mix(in srgb, var(--pri) 50%, var(--sch));
+}
+body.desktop .phone.nav-side-right .nav-drawer-zone:active .nav-drawer-hint {
+    transform: translateX(-2px);
+}
+body.desktop .nav-drawer-zone[aria-expanded="true"],
+body.desktop .phone.nav-drawer-open .nav-drawer-zone {
+    pointer-events: none;
+}
+body.desktop .nav-drawer-zone[aria-expanded="true"] .nav-drawer-hint,
+body.desktop .phone.nav-drawer-open .nav-drawer-hint {
+    opacity: 0;
+}
+body.desktop .nav-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 130;
+    display: block;
+    background: color-mix(in srgb, var(--on) 24%, transparent);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .24s var(--spring-settled);
+}
+body.desktop .nav-drawer-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
 }
 body.desktop .phone.home-shell .fab.fab-quick-dose {
     left: auto;

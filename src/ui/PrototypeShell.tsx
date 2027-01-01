@@ -225,9 +225,9 @@ export function PrototypeShell({
     const navRef = useRef<HTMLDivElement | null>(null);
     const navBackdropRef = useRef<HTMLDivElement | null>(null);
     const navHintRef = useRef<HTMLSpanElement | null>(null);
-    const navGestureRef = useRef<{ startY: number; startT: number; pointerId: number; dragged: boolean } | null>(null);
+    const navGestureRef = useRef<{ startX: number; startY: number; startT: number; pointerId: number; dragged: boolean } | null>(null);
     const navSuppressHandleClickRef = useRef(false);
-    const applyNavDrawerDrag = (offsetY: number, progress: number) => {
+    const applyNavDrawerDrag = (offsetY: number, progress: number, updateHint = false) => {
         const nav = navRef.current;
         const backdrop = navBackdropRef.current;
         const hint = navHintRef.current;
@@ -243,9 +243,31 @@ export function PrototypeShell({
             backdrop.style.transition = 'none';
             backdrop.style.opacity = String(clamped);
         }
-        if (hint) {
+        if (updateHint && hint) {
             hint.style.transition = 'none';
             hint.style.transform = `translate3d(0, ${-Math.min(24, clamped * 30)}px, 0)`;
+            hint.style.opacity = String(Math.max(0, 1 - clamped * 1.45));
+        }
+    };
+    const applyNavSideDrawerDrag = (offsetX: number, progress: number, dir: -1 | 1) => {
+        const nav = navRef.current;
+        const backdrop = navBackdropRef.current;
+        const hint = navHintRef.current;
+        const clamped = Math.max(0, Math.min(1, progress));
+        if (nav) {
+            nav.style.transition = 'none';
+            nav.style.visibility = 'visible';
+            nav.style.pointerEvents = 'none';
+            nav.style.opacity = String(Math.max(0.2, clamped));
+            nav.style.transform = `translate3d(${offsetX}px, -50%, 0)`;
+        }
+        if (backdrop) {
+            backdrop.style.transition = 'none';
+            backdrop.style.opacity = String(clamped);
+        }
+        if (hint) {
+            hint.style.transition = 'none';
+            hint.style.transform = `translate3d(${dir * Math.min(20, clamped * 26)}px, 0, 0)`;
             hint.style.opacity = String(Math.max(0, 1 - clamped * 1.45));
         }
     };
@@ -581,6 +603,7 @@ export function PrototypeShell({
                     <button
                         type="button"
                         className="nav-drawer-zone"
+                        tabIndex={navDrawerOpen ? -1 : 0}
                         aria-expanded={navDrawerOpen}
                         aria-label="메뉴"
                         onClick={() => {
@@ -592,30 +615,76 @@ export function PrototypeShell({
                         }}
                         onPointerDown={(e) => {
                             navSuppressHandleClickRef.current = false;
-                            navGestureRef.current = { startY: e.clientY, startT: Date.now(), pointerId: e.pointerId, dragged: false };
+                            navGestureRef.current = { startX: e.clientX, startY: e.clientY, startT: Date.now(), pointerId: e.pointerId, dragged: false };
                         }}
                         onPointerMove={(e) => {
                             const g = navGestureRef.current;
                             if (!g || g.pointerId !== e.pointerId) return;
+                            const isSide = document.body.classList.contains('desktop');
+                            if (isSide) {
+                                const isRight = e.currentTarget.closest('.phone')?.classList.contains('nav-side-right') ?? false;
+                                const dx = e.clientX - g.startX;
+                                if (!g.dragged && Math.abs(dx) > 6) {
+                                    g.dragged = true;
+                                    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+                                }
+                                if (g.dragged && !navDrawerOpen) {
+                                    const dragIn = isRight ? -dx : dx;
+                                    if (dragIn > 0) {
+                                        const travel = (navRef.current?.offsetWidth || 56) + 24;
+                                        const signedTravel = isRight ? travel : -travel;
+                                        const offsetX = dragIn <= travel
+                                            ? signedTravel + (isRight ? -dragIn : dragIn)
+                                            : (isRight ? -Math.min(14, (dragIn - travel) * 0.22) : Math.min(14, (dragIn - travel) * 0.22));
+                                        const progress = Math.min(1, dragIn / travel);
+                                        applyNavSideDrawerDrag(offsetX, progress, isRight ? -1 : 1);
+                                    } else {
+                                        clearNavDrawerDrag();
+                                    }
+                                }
+                                return;
+                            }
                             const dy = e.clientY - g.startY;
                             if (!g.dragged && Math.abs(dy) > 6) {
                                 g.dragged = true;
                                 try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
                             }
-                            if (g.dragged && !navDrawerOpen && dy < 0) {
-                                const travel = (navRef.current?.offsetHeight || 64) + 32;
-                                const dragUp = -dy;
-                                const offsetY = dragUp <= travel ? travel - dragUp : -Math.min(18, (dragUp - travel) * 0.22);
-                                const progress = Math.min(1, dragUp / travel);
-                                applyNavDrawerDrag(offsetY, progress);
+                            if (g.dragged && !navDrawerOpen) {
+                                if (dy < 0) {
+                                    const travel = (navRef.current?.offsetHeight || 64) + 32;
+                                    const dragUp = -dy;
+                                    const offsetY = dragUp <= travel ? travel - dragUp : -Math.min(18, (dragUp - travel) * 0.22);
+                                    const progress = Math.min(1, dragUp / travel);
+                                    applyNavDrawerDrag(offsetY, progress, true);
+                                } else {
+                                    clearNavDrawerDrag();
+                                }
                             }
                         }}
                         onPointerUp={(e) => {
                             const g = navGestureRef.current;
                             navGestureRef.current = null;
                             if (!g || g.pointerId !== e.pointerId || !g.dragged) return;
-                            const dy = e.clientY - g.startY;
+                            try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+                            const isSide = document.body.classList.contains('desktop');
                             const dt = Math.max(1, Date.now() - g.startT);
+                            if (isSide) {
+                                const isRight = e.currentTarget.closest('.phone')?.classList.contains('nav-side-right') ?? false;
+                                const dx = e.clientX - g.startX;
+                                const dragIn = isRight ? -dx : dx;
+                                const velocity = Math.abs(dx) / dt;
+                                clearNavDrawerDrag();
+                                if (Math.abs(dx) >= 10) {
+                                    navSuppressHandleClickRef.current = true;
+                                    if (dragIn > 0 && (dragIn >= 32 || (dragIn >= 14 && velocity >= 0.35))) {
+                                        setNavDrawerOpen(true);
+                                    } else if (dragIn < 0) {
+                                        setNavDrawerOpen(false);
+                                    }
+                                }
+                                return;
+                            }
+                            const dy = e.clientY - g.startY;
                             const velocity = Math.abs(dy) / dt;
                             clearNavDrawerDrag();
                             if (Math.abs(dy) >= 10) {
@@ -649,10 +718,18 @@ export function PrototypeShell({
                 const displayPos = navSlidePos !== null ? navSlidePos : activeIdx;
                 const highlightedIdx = navPreviewIndex !== null ? navPreviewIndex : activeIdx;
 
-                const calcPos = (clientX: number) => {
+                const isVerticalNav = () => document.body.classList.contains('desktop');
+
+                const calcPos = (clientX: number, clientY: number) => {
                     const el = navRef.current;
                     if (!el) return activeIdx;
                     const rect = el.getBoundingClientRect();
+                    if (isVerticalNav()) {
+                        const innerHeight = Math.max(1, rect.height - 8);
+                        const slotHeight = innerHeight / mobileCount;
+                        const raw = (clientY - rect.top - 4 - slotHeight / 2) / slotHeight;
+                        return Math.max(0, Math.min(mobileCount - 1, raw));
+                    }
                     const innerWidth = Math.max(1, rect.width - 8);
                     const slotWidth = innerWidth / mobileCount;
                     const raw = (clientX - rect.left - 4 - slotWidth / 2) / slotWidth;
@@ -664,7 +741,6 @@ export function PrototypeShell({
                         ref={navRef}
                         className={`nav${navSlidePos !== null ? ' is-sliding' : ''}`}
                         onPointerDown={(e) => {
-                            if (document.body.classList.contains('desktop')) return;
                             suppressNavClickRef.current = false;
                             navDragRef.current = {
                                 pointerId: e.pointerId,
@@ -679,8 +755,19 @@ export function PrototypeShell({
                             if (!d || d.pointerId !== e.pointerId) return;
                             const dx = e.clientX - d.startX;
                             const dy = e.clientY - d.startY;
+                            const vertical = isVerticalNav();
                             if (d.mode === 'pending') {
-                                if (Math.abs(dx) > 6 && Math.abs(dx) >= Math.abs(dy)) {
+                                if (vertical) {
+                                    if (Math.abs(dy) > 6 && Math.abs(dy) >= Math.abs(dx)) {
+                                        d.mode = 'slide';
+                                        suppressNavClickRef.current = true;
+                                        try {
+                                            e.currentTarget.setPointerCapture(e.pointerId);
+                                        } catch {
+                                            // Ignore synthetic pointers that cannot be captured
+                                        }
+                                    }
+                                } else if (Math.abs(dx) > 6 && Math.abs(dx) >= Math.abs(dy)) {
                                     d.mode = 'slide';
                                     suppressNavClickRef.current = true;
                                     try {
@@ -699,7 +786,7 @@ export function PrototypeShell({
                                 }
                             }
                             if (d.mode === 'slide') {
-                                const pos = calcPos(e.clientX);
+                                const pos = calcPos(e.clientX, e.clientY);
                                 const idx = Math.max(0, Math.min(mobileCount - 1, Math.round(pos)));
                                 d.previewIndex = idx;
                                 setNavSlidePos(pos);
@@ -755,9 +842,9 @@ export function PrototypeShell({
                             className="nav-slide-pill"
                             aria-hidden="true"
                             style={{
-                                width: `calc((100% - 8px) / ${mobileCount})`,
-                                transform: `translate3d(${displayPos * 100}%, 0, 0)`,
-                            }}
+                                ['--nav-count' as string]: mobileCount,
+                                ['--nav-pos' as string]: displayPos,
+                            } as CSSProperties}
                         />
                         {items.map(item => {
                             const tab = item.id as ShellTab;
