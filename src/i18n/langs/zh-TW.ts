@@ -848,6 +848,10 @@ const PACK: LangPack = {
 
     "mcp.tool.hrt_add_dose_template": "儲存一個一鍵用藥範本",
 
+    "mcp.tool.hrt_adjust_med_plan_reminder": "調整用藥計畫的下一次提醒",
+
+    "mcp.tool.hrt_update_record_time": "修改用藥、檢驗或日記的時間",
+
     "mcp.tool.hrt_update_settings": "修改某項設定（體重、模式、校準……）",
 
     "mcp.tool.hrt_delete_record": "刪除用藥、檢驗、日記或範本",

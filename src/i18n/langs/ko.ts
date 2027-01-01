@@ -1262,6 +1262,10 @@ const PACK: LangPack = {
 
     "mcp.tool.hrt_add_dose_template": "한 번에 복약 템플릿 저장",
 
+    "mcp.tool.hrt_adjust_med_plan_reminder": "복약 계획의 다음 알림 조정",
+
+    "mcp.tool.hrt_update_record_time": "복약·검사·일기의 시각 변경",
+
     "mcp.tool.hrt_update_settings": "설정 변경(체중·모드·보정…)",
 
     "mcp.tool.hrt_delete_record": "복약·검사·일기·템플릿 삭제",

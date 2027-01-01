@@ -1177,6 +1177,10 @@ const PACK: LangPack = {
 
     "mcp.tool.hrt_add_dose_template": "Save a one-tap dose template",
 
+    "mcp.tool.hrt_adjust_med_plan_reminder": "Adjust the next reminder on a medication plan",
+
+    "mcp.tool.hrt_update_record_time": "Change the time of a dose, lab or journal entry",
+
     "mcp.tool.hrt_update_settings": "Change a setting (weight, mode, calibration, …)",
 
     "mcp.tool.hrt_delete_record": "Delete a dose, lab, journal entry or template",

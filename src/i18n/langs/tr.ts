@@ -1128,6 +1128,10 @@ const PACK: LangPack = {
 
     "mcp.tool.hrt_add_dose_template": "Tek dokunuş doz şablonu kaydet",
 
+    "mcp.tool.hrt_adjust_med_plan_reminder": "Bir ilaç planının sonraki hatırlatmasını ayarla",
+
+    "mcp.tool.hrt_update_record_time": "Bir doz, tahlil veya günlük notunun zamanını değiştir",
+
     "mcp.tool.hrt_update_settings": "Bir ayarı değiştir (ağırlık, mod, kalibrasyon…)",
 
     "mcp.tool.hrt_delete_record": "Doz, tahlil, günlük notu veya şablonu sil",

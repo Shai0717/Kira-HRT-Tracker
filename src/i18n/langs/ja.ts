@@ -1284,6 +1284,10 @@ const PACK: LangPack = {
 
     "mcp.tool.hrt_add_dose_template": "ワンタップ服薬テンプレートを保存",
 
+    "mcp.tool.hrt_adjust_med_plan_reminder": "服薬プランの次のリマインダーを調整",
+
+    "mcp.tool.hrt_update_record_time": "服薬・検査・日記の日時を変更",
+
     "mcp.tool.hrt_update_settings": "設定を変更（体重・モード・較正…）",
 
     "mcp.tool.hrt_delete_record": "服薬・検査・日記・テンプレートを削除",
