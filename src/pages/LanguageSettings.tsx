@@ -10,14 +10,20 @@ interface LanguageSettingsProps {
     setLang: (lang: Lang) => void;
     languageOptions: { value: Lang; label: string }[];
     onBack: () => void;
+    embedded?: boolean;
 }
 
-const LanguageSettings: React.FC<LanguageSettingsProps> = ({ lang, setLang, languageOptions, onBack }) => {
+const LanguageSettings: React.FC<LanguageSettingsProps> = ({ lang, setLang, languageOptions, onBack, embedded = false }) => {
     const { t } = useTranslation();
 
     return (
-        <div className="pg on" style={{ maxWidth: 720, marginInline: 'auto', width: '100%' }}>
-            <HeaderBack title={t('drawer.lang')} onBack={onBack} backLabel={t('core.back')} />
+        <div
+            className={embedded ? undefined : 'pg on'}
+            style={embedded
+                ? { width: '100%' }
+                : { maxWidth: 720, marginInline: 'auto', width: '100%' }}
+        >
+            {!embedded && <HeaderBack title={t('drawer.lang')} onBack={onBack} backLabel={t('core.back')} />}
             <SegmentedList label={t('drawer.lang')}>
                 {languageOptions.map(({ value, label }) => {
                     const active = lang === value;

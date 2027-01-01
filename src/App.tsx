@@ -749,6 +749,9 @@ const AppContent = () => {
     const [isMedPlanModalOpen, setIsMedPlanModalOpen] = useState(false);
     const [medPlanAddRequestId, setMedPlanAddRequestId] = useState(0);
     const [quickSettingsCat, setQuickSettingsCat] = useState<'general' | 'algo' | 'reminders' | 'about' | 'storage' | 'aa' | 'dose_day' | null>(null);
+    const [quickAppearanceOpen, setQuickAppearanceOpen] = useState(false);
+    const [quickLanguageOpen, setQuickLanguageOpen] = useState(false);
+    const [quickWeightOpen, setQuickWeightOpen] = useState(false);
     const [dataModalTab, setDataModalTab] = useState<'export' | 'import'>('export');
     const openDataModal = useCallback((tab: 'export' | 'import' = 'export') => {
         setDataModalTab(tab);
@@ -2017,9 +2020,9 @@ const AppContent = () => {
                                 setIsWeightModalOpen={setIsWeightModalOpen}
                                 pkParams={pkParams}
                                 onNavigateToPKParams={() => { setQuickSettingsCat(null); handleViewChange('pk-params'); }}
-                                onNavigateToLanguage={() => { setQuickSettingsCat(null); handleViewChange('settings-language'); }}
-                                onNavigateToAppearance={() => { setQuickSettingsCat(null); handleViewChange('settings-appearance'); }}
-                                onNavigateToWeight={() => { setQuickSettingsCat(null); handleViewChange('settings-weight'); }}
+                                onNavigateToLanguage={() => { setQuickSettingsCat(null); setQuickLanguageOpen(true); }}
+                                onNavigateToAppearance={() => { setQuickSettingsCat(null); setQuickAppearanceOpen(true); }}
+                                onNavigateToWeight={() => { setQuickSettingsCat(null); setQuickWeightOpen(true); }}
                                 onNavigateToExport={() => { setQuickSettingsCat(null); openDataModal('export'); }}
                                 onNavigateToImport={() => { setQuickSettingsCat(null); openDataModal('import'); }}
                                 autoSync={autoSync}
@@ -2065,6 +2068,122 @@ const AppContent = () => {
                         </div>
                     </div>
                 )}
+            </AdaptiveSheet>
+
+            <AdaptiveSheet
+                open={quickAppearanceOpen}
+                onClose={() => setQuickAppearanceOpen(false)}
+                ariaLabel={t('settings.theme')}
+                hideCloseButton
+                hideHandle
+            >
+                <div className="data-modal-body">
+                    <div className="data-modal-head">
+                        <h2 className="data-modal-title">{t('settings.theme')}</h2>
+                    </div>
+                    <div className="data-modal-scroll">
+                        <AppearanceSettings
+                            theme={theme}
+                            setTheme={setTheme}
+                            keyColor={keyColor}
+                            setKeyColor={setKeyColor}
+                            chartStyle={chartStyle}
+                            setChartStyle={setChartStyle}
+                            readingDecimals={readingDecimals}
+                            setReadingDecimals={setReadingDecimals}
+                            showHomeNextDose={showHomeNextDose}
+                            setShowHomeNextDose={setShowHomeNextDose}
+                            showHomeChart={showHomeChart}
+                            setShowHomeChart={setShowHomeChart}
+                            showHomeRecentDoses={showHomeRecentDoses}
+                            setShowHomeRecentDoses={setShowHomeRecentDoses}
+                            landscapeNavSide={landscapeNavSide}
+                            setLandscapeNavSide={setLandscapeNavSide}
+                            embedded
+                            onBack={() => setQuickAppearanceOpen(false)}
+                        />
+                    </div>
+                    <div className="data-modal-footer">
+                        <button
+                            type="button"
+                            className="data-modal-close-btn"
+                            onClick={() => setQuickAppearanceOpen(false)}
+                        >
+                            {t('btn.close')}
+                        </button>
+                    </div>
+                </div>
+            </AdaptiveSheet>
+
+            <AdaptiveSheet
+                open={quickLanguageOpen}
+                onClose={() => setQuickLanguageOpen(false)}
+                ariaLabel={t('drawer.lang')}
+                hideCloseButton
+                hideHandle
+            >
+                <div className="data-modal-body">
+                    <div className="data-modal-head">
+                        <h2 className="data-modal-title">{t('drawer.lang')}</h2>
+                    </div>
+                    <div className="data-modal-scroll">
+                        <LanguageSettings
+                            lang={lang}
+                            setLang={setLang}
+                            languageOptions={languageOptions}
+                            embedded
+                            onBack={() => setQuickLanguageOpen(false)}
+                        />
+                    </div>
+                    <div className="data-modal-footer">
+                        <button
+                            type="button"
+                            className="data-modal-close-btn"
+                            onClick={() => setQuickLanguageOpen(false)}
+                        >
+                            {t('btn.close')}
+                        </button>
+                    </div>
+                </div>
+            </AdaptiveSheet>
+
+            <AdaptiveSheet
+                open={quickWeightOpen}
+                onClose={() => setQuickWeightOpen(false)}
+                ariaLabel={t('status.weight')}
+                hideCloseButton
+                hideHandle
+            >
+                <div className="data-modal-body">
+                    <div className="data-modal-head">
+                        <h2 className="data-modal-title">{t('status.weight')}</h2>
+                    </div>
+                    <div className="data-modal-scroll">
+                        <WeightSettings
+                            weight={weight}
+                            onSave={setWeight}
+                            embedded
+                            onBack={() => setQuickWeightOpen(false)}
+                        />
+                    </div>
+                    <div className="data-modal-footer">
+                        <button
+                            type="button"
+                            className="data-modal-close-btn"
+                            onClick={() => setQuickWeightOpen(false)}
+                        >
+                            {t('btn.close')}
+                        </button>
+                        <button
+                            type="submit"
+                            form="quick-weight-form"
+                            className="btn"
+                            style={{ flex: 'none', marginLeft: 'auto', height: 40, minHeight: 40, padding: '0 22px', borderRadius: 999, fontSize: 13.5, fontWeight: 700 }}
+                        >
+                            {t('btn.save')}
+                        </button>
+                    </div>
+                </div>
             </AdaptiveSheet>
 
             <Snackbar
@@ -2159,6 +2278,50 @@ const AppContent = () => {
                             className="home-quick-panel-tile"
                             onClick={() => {
                                 closeQuickPanel();
+                                setQuickLanguageOpen(true);
+                            }}
+                        >
+                            <Icon icon={Globe} size={17} />
+                            <span>{t('drawer.lang')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
+                                setQuickAppearanceOpen(true);
+                            }}
+                        >
+                            <Icon icon={Palette} size={17} />
+                            <span>{t('settings.theme')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
+                                setQuickWeightOpen(true);
+                            }}
+                        >
+                            <Icon icon={Activity} size={17} />
+                            <span>{lang === 'ko' ? '체중' : 'Weight'}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
+                                setQuickSettingsCat('algo');
+                            }}
+                        >
+                            <Icon icon={Gauge} size={17} />
+                            <span>{t('settings.group.algorithm')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="home-quick-panel-tile"
+                            onClick={() => {
+                                closeQuickPanel();
                                 openDataModal('export');
                             }}
                         >
@@ -2181,55 +2344,11 @@ const AppContent = () => {
                             className="home-quick-panel-tile"
                             onClick={() => {
                                 closeQuickPanel();
-                                setQuickSettingsCat('algo');
-                            }}
-                        >
-                            <Icon icon={Gauge} size={17} />
-                            <span>{t('settings.group.algorithm')}</span>
-                        </button>
-                        <button
-                            type="button"
-                            className="home-quick-panel-tile"
-                            onClick={() => {
-                                closeQuickPanel();
                                 setQuickSettingsCat('reminders');
                             }}
                         >
                             <Icon icon={CalendarDays} size={17} />
                             <span>{t('settings.group.reminders')}</span>
-                        </button>
-                        <button
-                            type="button"
-                            className="home-quick-panel-tile"
-                            onClick={() => {
-                                closeQuickPanel();
-                                handleViewChange('settings-language');
-                            }}
-                        >
-                            <Icon icon={Globe} size={17} />
-                            <span>{t('drawer.lang')}</span>
-                        </button>
-                        <button
-                            type="button"
-                            className="home-quick-panel-tile"
-                            onClick={() => {
-                                closeQuickPanel();
-                                handleViewChange('settings-appearance');
-                            }}
-                        >
-                            <Icon icon={Palette} size={17} />
-                            <span>{t('settings.theme')}</span>
-                        </button>
-                        <button
-                            type="button"
-                            className="home-quick-panel-tile"
-                            onClick={() => {
-                                closeQuickPanel();
-                                handleViewChange('settings-weight');
-                            }}
-                        >
-                            <Icon icon={Activity} size={17} />
-                            <span>{lang === 'ko' ? '체중' : 'Weight'}</span>
                         </button>
                         <button
                             type="button"

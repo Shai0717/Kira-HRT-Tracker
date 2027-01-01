@@ -34,6 +34,7 @@ interface AppearanceSettingsProps {
     setShowHomeRecentDoses: (v: boolean) => void;
     landscapeNavSide: LandscapeNavSide;
     setLandscapeNavSide: (side: LandscapeNavSide) => void;
+    embedded?: boolean;
     onBack: () => void;
 }
 
@@ -107,6 +108,7 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
     showHomeChart, setShowHomeChart,
     showHomeRecentDoses, setShowHomeRecentDoses,
     landscapeNavSide, setLandscapeNavSide,
+    embedded = false,
     onBack,
 }) => {
     const { t } = useTranslation();
@@ -163,28 +165,49 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
         }
     };
 
+    const isDesktop = typeof document !== 'undefined' && document.body.classList.contains('desktop');
+    const homeLayoutOptions = [
+        ...(isDesktop ? [{ label: t('settings.home_show_next_dose'), checked: showHomeNextDose, onChange: setShowHomeNextDose }] : []),
+        { label: t('settings.home_show_chart'), checked: showHomeChart, onChange: setShowHomeChart },
+        ...(isDesktop ? [{ label: t('settings.home_show_recent'), checked: showHomeRecentDoses, onChange: setShowHomeRecentDoses }] : []),
+    ];
+
     return (
-        <div className="pg on" style={{ maxWidth: 720, marginInline: 'auto', width: '100%' }}>
-            <HeaderBack title={t('settings.theme')} onBack={onBack} backLabel={t('core.back')} />
+        <div
+            className={embedded ? undefined : 'pg on'}
+            style={embedded
+                ? { display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }
+                : { maxWidth: 720, marginInline: 'auto', width: '100%' }}
+        >
+            {!embedded && <HeaderBack title={t('settings.theme')} onBack={onBack} backLabel={t('core.back')} />}
 
-            <SegmentedList label={t('settings.theme')}>
-                {options.map(({ value, labelKey }) => {
-                    const active = theme === value;
-                    return (
-                        <SegmentedListItem
-                            key={value}
-                            title={t(labelKey)}
-                            active={active}
-                            leadingTone={active ? 'primary' : 'default'}
-                            trailing={active ? <Icon icon={Check} size={20} /> : undefined}
-                            aria-pressed={active}
-                            onClick={() => setTheme(value)}
-                        />
-                    );
-                })}
-            </SegmentedList>
+            {embedded ? (
+                <ConnectedButtonGroup
+                    options={options.map(({ value, labelKey }) => ({ value, label: t(labelKey) }))}
+                    value={theme}
+                    onChange={setTheme}
+                    label={t('settings.theme')}
+                />
+            ) : (
+                <SegmentedList label={t('settings.theme')}>
+                    {options.map(({ value, labelKey }) => {
+                        const active = theme === value;
+                        return (
+                            <SegmentedListItem
+                                key={value}
+                                title={t(labelKey)}
+                                active={active}
+                                leadingTone={active ? 'primary' : 'default'}
+                                trailing={active ? <Icon icon={Check} size={20} /> : undefined}
+                                aria-pressed={active}
+                                onClick={() => setTheme(value)}
+                            />
+                        );
+                    })}
+                </SegmentedList>
+            )}
 
-            <div className="lab">{t('settings.key_color')}</div>
+            <div className="lab" style={embedded ? { margin: '2px 0 -2px' } : undefined}>{t('settings.key_color')}</div>
             <SegmentedList label={t('settings.key_color')}>
                 {(dynamicSupported || isDynamic) && (
                     <div className="li" style={{ cursor: 'default' }}>
@@ -215,8 +238,8 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                         cursor: 'default',
                         flexDirection: 'column',
                         alignItems: 'stretch',
-                        gap: 14,
-                        paddingBlock: 16,
+                        gap: embedded ? 10 : 14,
+                        paddingBlock: embedded ? 12 : 16,
                     }}
                 >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
@@ -313,7 +336,7 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                 </div>
             </SegmentedList>
 
-            <div className="lab">{t('settings.group.display')}</div>
+            <div className="lab" style={embedded ? { margin: '2px 0 -2px' } : undefined}>{t('settings.group.display')}</div>
             <SegmentedList label={t('settings.group.display')}>
                 <div className="li" style={{ cursor: 'default' }}>
                     <div className="t">
@@ -322,33 +345,48 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                     </div>
                     <Switch checked={readingDecimals} onChange={setReadingDecimals} label={t('settings.reading_decimals')} />
                 </div>
+                {embedded && (
+                    <div className="li" style={{ cursor: 'default', gap: 10 }}>
+                        <div className="t">
+                            <b>{t('settings.landscape_nav_side')}</b>
+                            <span className="s" style={{ whiteSpace: 'normal' }}>{t('settings.landscape_nav_side_desc')}</span>
+                        </div>
+                        <ConnectedButtonGroup
+                            options={LANDSCAPE_NAV_SIDES.map(side => ({
+                                value: side,
+                                label: t(`settings.landscape_nav_side.${side}`),
+                            }))}
+                            value={landscapeNavSide}
+                            onChange={setLandscapeNavSide}
+                            label={t('settings.landscape_nav_side')}
+                        />
+                    </div>
+                )}
             </SegmentedList>
 
-            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div>
-                    <b style={{ fontSize: 15 }}>{t('settings.landscape_nav_side')}</b>
-                    <p className="sub" style={{ margin: '6px 0 0', whiteSpace: 'normal' }}>
-                        {t('settings.landscape_nav_side_desc')}
-                    </p>
+            {!embedded && (
+                <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div>
+                        <b style={{ fontSize: 15 }}>{t('settings.landscape_nav_side')}</b>
+                        <p className="sub" style={{ margin: '6px 0 0', whiteSpace: 'normal' }}>
+                            {t('settings.landscape_nav_side_desc')}
+                        </p>
+                    </div>
+                    <ConnectedButtonGroup
+                        options={LANDSCAPE_NAV_SIDES.map(side => ({
+                            value: side,
+                            label: t(`settings.landscape_nav_side.${side}`),
+                        }))}
+                        value={landscapeNavSide}
+                        onChange={setLandscapeNavSide}
+                        label={t('settings.landscape_nav_side')}
+                    />
                 </div>
-                <ConnectedButtonGroup
-                    options={LANDSCAPE_NAV_SIDES.map(side => ({
-                        value: side,
-                        label: t(`settings.landscape_nav_side.${side}`),
-                    }))}
-                    value={landscapeNavSide}
-                    onChange={setLandscapeNavSide}
-                    label={t('settings.landscape_nav_side')}
-                />
-            </div>
+            )}
 
-            <div className="lab">{t('settings.home_layout')}</div>
+            <div className="lab" style={embedded ? { margin: '2px 0 -2px' } : undefined}>{t('settings.home_layout')}</div>
             <SegmentedList label={t('settings.home_layout')}>
-                {[
-                    { label: t('settings.home_show_next_dose'), checked: showHomeNextDose, onChange: setShowHomeNextDose },
-                    { label: t('settings.home_show_chart'), checked: showHomeChart, onChange: setShowHomeChart },
-                    { label: t('settings.home_show_recent'), checked: showHomeRecentDoses, onChange: setShowHomeRecentDoses },
-                ].map(option => (
+                {homeLayoutOptions.map(option => (
                     <div className="li" key={option.label} style={{ cursor: 'default' }}>
                         <div className="t">
                             <b>{option.label}</b>
@@ -356,19 +394,34 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                         <Switch checked={option.checked} onChange={option.onChange} label={option.label} />
                     </div>
                 ))}
+                {embedded && (
+                    <div className="li" style={{ cursor: 'default', gap: 10 }}>
+                        <div className="t">
+                            <b>{t('settings.chart_style')}</b>
+                        </div>
+                        <ConnectedButtonGroup
+                            options={CHART_STYLES.map(s => ({ value: s, label: t(`settings.chart_style.${s}`) }))}
+                            value={chartStyle}
+                            onChange={setChartStyle}
+                            label={t('settings.chart_style')}
+                        />
+                    </div>
+                )}
             </SegmentedList>
 
-            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div>
-                    <b style={{ fontSize: 15 }}>{t('settings.chart_style')}</b>
+            {!embedded && (
+                <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div>
+                        <b style={{ fontSize: 15 }}>{t('settings.chart_style')}</b>
+                    </div>
+                    <ConnectedButtonGroup
+                        options={CHART_STYLES.map(s => ({ value: s, label: t(`settings.chart_style.${s}`) }))}
+                        value={chartStyle}
+                        onChange={setChartStyle}
+                        label={t('settings.chart_style')}
+                    />
                 </div>
-                <ConnectedButtonGroup
-                    options={CHART_STYLES.map(s => ({ value: s, label: t(`settings.chart_style.${s}`) }))}
-                    value={chartStyle}
-                    onChange={setChartStyle}
-                    label={t('settings.chart_style')}
-                />
-            </div>
+            )}
 
             <ColorPickerSheet
                 open={pickerOpen}
