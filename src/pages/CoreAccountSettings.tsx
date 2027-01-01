@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../components/Icon';
 import { useTranslation } from '../contexts/LanguageContext';
+import { useDialog } from '../contexts/DialogContext';
 import { AlertTriangle, Check, LogOut, RefreshCw, Trash2, Unlink, DevicePhone, DeviceTablet, DeviceDesktop, DeviceBrowser, DeviceAgent, UserCircle, X } from '../icons';
 import { Progress } from '../ui';
 import { HeaderBack } from '../ui/proto';
@@ -21,6 +22,8 @@ interface CoreAccountSettingsProps {
   onBack: () => void;
   /** Called after deletion, so the app can return to a signed-out state. */
   onDeleted: () => void;
+  /** Render inside a floating popup sheet without page wrapper or HeaderBack. */
+  embedded?: boolean;
 }
 
 type Dialog = null | 'password' | 'unlink' | 'delete';
@@ -114,8 +117,14 @@ function deviceIcon(kind: DeviceKind): typeof DevicePhone {
   }
 }
 
-const CoreAccountSettings: React.FC<CoreAccountSettingsProps> = ({ session, onBack, onDeleted }) => {
+const CoreAccountSettings: React.FC<CoreAccountSettingsProps> = ({ session, onBack, onDeleted, embedded = false }) => {
   const { t } = useTranslation();
+  const { showDialog } = useDialog();
+  const handleSignOut = () => {
+    showDialog('confirm', t('core.acct.sign_out_confirm'), () => {
+      void session.signOut().then(() => onBack());
+    });
+  };
   const [summary, setSummary] = useState<AccountSummary | null>(null);
   const [methods, setMethods] = useState<LoginMethods | null>(null);
   const [links, setLinks] = useState<OAuthLink[]>([]);
@@ -287,8 +296,11 @@ const CoreAccountSettings: React.FC<CoreAccountSettingsProps> = ({ session, onBa
   if (!loaded) return <AccountSkeleton />;
 
   return (
-    <div className="pg on m3e-rise" style={{ maxWidth: 720, marginInline: 'auto', width: '100%' }}>
-      <HeaderBack title={t('settings.security')} onBack={onBack} backLabel={t('core.back')} />
+    <div
+      className={embedded ? 'd-col' : 'pg on m3e-rise'}
+      style={embedded ? { gap: 14, width: '100%' } : { maxWidth: 720, marginInline: 'auto', width: '100%' }}
+    >
+      {!embedded && <HeaderBack title={t('settings.security')} onBack={onBack} backLabel={t('core.back')} />}
 
       <div className="d-col" style={{ gap: 14 }}>
         {notice && (
@@ -463,7 +475,21 @@ const CoreAccountSettings: React.FC<CoreAccountSettingsProps> = ({ session, onBa
           </>
         )}
 
-        {/* ── Delete Account ───────────────────────────────────────────────── */}
+        {/* ── Sign Out & Delete Account ──────────────────────────────────── */}
+        <div className="list" style={{ marginTop: 8 }}>
+          <div
+            className="li danger"
+            role="button"
+            tabIndex={0}
+            onClick={handleSignOut}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSignOut(); } }}
+            style={{ cursor: 'pointer' }}
+          >
+            <span className="ic err"><Icon icon={LogOut} size={18} /></span>
+            <div className="t"><b>{t('core.acct.sign_out')}</b></div>
+          </div>
+        </div>
+
         <div className="lab" style={{ marginTop: 8, color: 'var(--err)' }}>{t('core.acct.delete_section')}</div>
         <div className="list">
           <div
