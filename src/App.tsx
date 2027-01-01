@@ -1078,12 +1078,8 @@ const AppContent = () => {
         isDisclaimerOpen ||
         isCoreAuthOpen;
     useEffect(() => {
-        const SWIPE_BLOCKED = 'input, textarea, select, [contenteditable="true"], [role="slider"], .recharts-wrapper, .home-dose-activity-scroll, .home-quick-panel, .home-quick-panel-zone, .nav, .nav-drawer-zone, .history-floating-dock-card, .lab-floating-dock-card, .dose-panel.lab-time, .cg, .result-chart-range';
-        const getOrder = (): ViewKey[] => (
-            document.body.classList.contains('desktop')
-                ? ['home', 'history', 'lab', 'settings', 'account']
-                : ['home', 'history', 'lab', 'account']
-        );
+        const SWIPE_BLOCKED = 'input, textarea, select, [contenteditable="true"], [role="slider"], .recharts-wrapper, .result-chart-plot, .home-chart-controls, .home-dose-activity-scroll, .home-quick-panel, .home-quick-panel-zone, .nav, .nav-drawer-zone, .history-floating-dock-card, .lab-floating-dock-card, .dose-panel.lab-time, .cg, .result-chart-range';
+        const getOrder = (): ViewKey[] => ['home', 'history', 'lab', 'account'];
         const resetSurface = (animate: boolean) => {
             const el = swipeSurfaceRef.current;
             if (!el) return;
