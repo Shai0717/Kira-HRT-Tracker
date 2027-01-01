@@ -1,6 +1,7 @@
 import { useDeviceTimeZone } from '../hooks/useDeviceTimeZone';
 import { ReminderAdjustment } from '../components/ReminderAdjustment';
 import React from 'react';
+import { v4 as uuidv4 } from 'uuid';
 import Icon from '../components/Icon';
 import { Info, Share2, AlertTriangle, TriangleWarning, X, Check, ChevronDown, ChevronRight, Upload } from '../icons';
 import { M3LoadingIndicator } from '@alerix/m3-loading-indicator/react';
@@ -461,7 +462,7 @@ const Home: React.FC<HomeProps> = ({
 
     const patches = React.useMemo(() => activePatches(events, nowMs / 3_600_000), [events, nowMs]);
     const removePatch = (patch: DoseEvent): void => {
-        onAddEvent(patchRemovalEvent(patch, crypto.randomUUID(), nowMs / 3_600_000));
+        onAddEvent(patchRemovalEvent(patch, uuidv4(), nowMs / 3_600_000));
     };
     const elapsedPatch = (patch: DoseEvent): string => {
         const elapsedHours = Math.max(0, Math.floor(nowMs / 3_600_000 - patch.timeH));
@@ -533,7 +534,7 @@ const Home: React.FC<HomeProps> = ({
     );
 
     const logTemplate = React.useCallback((template: DoseTemplate) => {
-        const event = templateToEvent(template, crypto.randomUUID(), Date.now() / 3600000);
+        const event = templateToEvent(template, uuidv4(), Date.now() / 3600000);
         const plan = planState.entries.find(entry => entry.id === template.id);
         if (plan) event.medPlanId = plan.medPlanId;
         onAddEvent(event);
