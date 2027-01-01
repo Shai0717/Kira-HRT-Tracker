@@ -1716,6 +1716,13 @@ body:not(.desktop) .sheet .lf-hero {
     word-break: keep-all;
     overflow-wrap: break-word;
 }
+/* The sheet's body has to hand its height down: left as a block it let the modal
+   grow past it, so .data-modal-scroll never overflowed, and its
+   overscroll-behavior kept the wheel and the finger from reaching the body. */
+.sheet-body:has(> .data-modal-body) {
+    display: flex;
+    flex-direction: column;
+}
 body:not(.desktop) .sheet:has(.data-modal-body) {
     padding: 8px 14px 10px;
 }
