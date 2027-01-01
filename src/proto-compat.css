@@ -985,6 +985,58 @@ body:not(.desktop) .phone.home-shell .home-dose-activity-title { display: none; 
 body:not(.desktop) .phone.home-shell .home-dose-activity-scroll { overflow: visible; }
 body:not(.desktop) .phone.home-shell .home-dose-activity { border-radius: 32px; }
 
+/* The phone overview never scrolls, so it has to fit: the chart plot gives up
+   height first and keeps its usual size wherever everything already fits. */
+body:not(.desktop) .phone.home-shell .scroll div:has(#p0),
+body:not(.desktop) .phone.home-shell #p0 {
+    flex: 1 1 0%;
+    min-height: 0;
+}
+body:not(.desktop) .phone.home-shell #p0 { padding-bottom: 0; }
+body:not(.desktop) .phone.home-shell .home-dashboard-grid,
+body:not(.desktop) .phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+}
+body:not(.desktop) .phone.home-shell .home-dashboard-grid > .d-col > * { flex-shrink: 0; }
+body:not(.desktop) .phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity),
+body:not(.desktop) .phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+}
+body:not(.desktop) .phone.home-shell .result-chart-header { flex: none; }
+body:not(.desktop) .phone.home-shell .result-chart-plot {
+    flex: 0 1 auto;
+    min-height: 4rem;
+}
+body:not(.desktop) .phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) { overflow: hidden; }
+/* Cells are sized by width, so a short or wide screen (an unfolded foldable)
+   would grow the dose grid past its share. Cap their height there. */
+body:not(.desktop) .phone.home-shell .home-dose-activity-day {
+    max-height: clamp(7px, calc((100dvh - 540px) / 11), 2.4dvh);
+}
+/* Short phones: the chart cannot give up enough alone, so the rest tightens. */
+@media (max-height: 740px) {
+    body:not(.desktop) .phone.home-shell .scroll {
+        padding-top: calc(20px + max(env(safe-area-inset-top, 0px), var(--app-safe-top, 0px)));
+        padding-bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+    }
+    body:not(.desktop) .phone.home-shell .home-dashboard-grid,
+    body:not(.desktop) .phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) { gap: 8px; }
+    body:not(.desktop) .phone.home-shell .home-summary-tiles .tile {
+        min-height: 0 !important;
+        padding: 10px 13px;
+    }
+    body:not(.desktop) .phone.home-shell .home-dashboard-grid .sub { font-size: 12px; line-height: 1.4; }
+    body:not(.desktop) .phone.home-shell .home-dashboard-grid > .d-col > .card { padding-top: 10px; padding-bottom: 10px; }
+    body:not(.desktop) .phone.home-shell .result-chart-header { margin-bottom: 4px; }
+    body:not(.desktop) .phone.home-shell .home-dose-activity-weekdays { font-size: 8px; line-height: 0; }
+}
+
 .result-chart-range {
     flex: none;
 }
