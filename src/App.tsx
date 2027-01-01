@@ -6,6 +6,7 @@ import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import { SvgDefs } from './ui/SvgDefs';
 import { PrototypeShell, type ShellFab } from './ui/PrototypeShell';
 import { useViewportMode } from './ui/useViewportMode';
+import { useFoldPosture } from './ui/useFoldPosture';
 import { usePressMorph } from './ui/usePressMorph';
 import { useTranslation, LanguageProvider } from './contexts/LanguageContext';
 import { useDialog, DialogProvider } from './contexts/DialogContext';
@@ -104,6 +105,7 @@ const AppContent = () => {
     // and its press morph are document-level behaviours, so they are installed
     // once here rather than in each screen.
     useViewportMode();
+    useFoldPosture();
     usePressMorph();
 
     /**

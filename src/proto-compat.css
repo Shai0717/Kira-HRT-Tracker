@@ -980,7 +980,9 @@ body:not(.desktop) .phone.home-shell .scroll {
     outline: 2px solid var(--pri);
     outline-offset: 1px;
 }
-body.desktop .home-dose-activity { display: none; }
+/* The overview hides the calibrate button, which can leave its slot with no
+   advisory text in it; the empty slot must not add a gap. */
+.home-dashboard-grid > .d-col > .d-col:not(:has(> .sub)) { display: none; }
 body:not(.desktop) .phone.home-shell .home-dose-activity-title { display: none; }
 body:not(.desktop) .phone.home-shell .home-dose-activity-scroll { overflow: visible; }
 body:not(.desktop) .phone.home-shell .home-dose-activity { border-radius: 32px; }
@@ -2591,10 +2593,45 @@ body.desktop .scroll {
     padding: 32px 36px 40px;
 }
 body.desktop .phone.nav-side-right .scroll { grid-column: 1; }
-body.desktop .phone.home-shell .scroll { padding-bottom: 112px; }
+body.desktop .phone.home-shell .scroll { padding-bottom: 36px; }
 body.desktop .phone.home-shell .home-dashboard-grid {
     grid-template-columns: minmax(0, 1fr);
-    max-width: 960px;
+    max-width: none;
+}
+body.desktop .phone.home-shell .home-dose-activity-day { max-height: 20px; }
+/* Same split as the short landscape overview below: readings and the dose grid
+   on the left, the chart filling the rest of the window. */
+@media (min-width: 1000px) and (min-height: 521px) {
+    body.desktop .phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) {
+        display: grid;
+        grid-template-columns: minmax(340px, 30%) minmax(0, 1fr);
+        grid-template-rows: repeat(4, auto) 1fr;
+        gap: 0 16px;
+        align-items: start;
+    }
+    body.desktop .phone.home-shell .home-dashboard-grid > .d-col > * {
+        grid-column: 1;
+        margin-bottom: 16px;
+    }
+    body.desktop .phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) {
+        grid-column: 2;
+        grid-row: 1 / -1;
+        display: flex;
+        flex-direction: column;
+        height: max(400px, calc(100dvh - 156px));
+        margin-bottom: 0;
+    }
+    body.desktop .phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+    }
+    body.desktop .phone.home-shell .result-chart-plot {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+    }
 }
 body.desktop .nav .nav-label { display: none; }
 body.desktop .nav {
