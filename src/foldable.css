@@ -1,51 +1,110 @@
-/* Half-folded foldables. With the hinge across the screen ("flex" or tabletop
-   mode) the top half stands up to be read and the bottom half lies flat, so
-   everything you operate sits below the fold. With the hinge running top to
-   bottom (book mode) it stays on the right-hand page. Nothing may straddle it.
-   Segment values come from the browser; `device-posture` alone assumes the fold
-   is halfway. */
-@media (vertical-viewport-segments: 2), (device-posture: folded) and (max-aspect-ratio: 1/1) {
-    :root { --fold-y: env(viewport-segment-top 0 1, 50dvh); }
+/* Half-folded foldables. `useFoldPosture` sets the class and `--hinge`.
+   Tabletop (the "flex" posture): the top half stands up to be read and the
+   bottom half lies flat, so everything you operate sits below the hinge.
+   Book: dialogs stay on the right-hand page. */
+.fold-tabletop body:not(.desktop) .sheet,
+.fold-tabletop body:not(.desktop) .sheet.tall,
+.fold-tabletop body:not(.desktop) .m3e-ct.m3e-ct,
+.fold-tabletop body:not(.desktop):not(.native-app) .m3e-ct {
+    height: auto;
+    max-height: calc(100dvh - var(--hinge) - 36px - max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+}
+.fold-tabletop body.desktop .sheet {
+    top: calc((var(--hinge) + 100dvh) / 2);
+    max-height: calc(100dvh - var(--hinge) - 16px);
+}
+.fold-tabletop body.desktop .m3e-ct.m3e-ct { top: var(--hinge); height: auto; }
+.fold-tabletop body .modal-overlay { padding-top: calc(var(--hinge) + 8px); }
+.fold-tabletop body .modal-overlay .modal-card {
+    max-height: calc(100dvh - var(--hinge) - 24px);
+    overflow-y: auto;
+}
+.fold-tabletop body.desktop .nav { top: calc((var(--hinge) + 100dvh) / 2); }
 
-    body:not(.desktop) .sheet,
-    body:not(.desktop) .sheet.tall,
-    body:not(.desktop) .m3e-ct.m3e-ct,
-    body:not(.desktop):not(.native-app) .m3e-ct {
-        height: auto;
-        max-height: calc(100dvh - var(--fold-y) - 36px - max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
-    }
-    body.desktop .sheet {
-        top: calc(var(--fold-y) + (100dvh - var(--fold-y)) / 2);
-        max-height: calc(100dvh - var(--fold-y) - 16px);
-    }
-    body.desktop .m3e-ct.m3e-ct { top: var(--fold-y); height: auto; }
-    body .modal-overlay { padding-top: calc(var(--fold-y) + 8px); }
-    body .modal-overlay .modal-card {
-        max-height: calc(100dvh - var(--fold-y) - 24px);
-        overflow-y: auto;
-    }
+/* The overview splits at the hinge: the column ends above it and the cards that
+   move to the lower half hang from the column's bottom edge. */
+.fold-tabletop .phone.phone.home-shell .scroll {
+    --fold-top: calc(22px + max(env(safe-area-inset-top, 0px), var(--app-safe-top, 0px)));
+    padding-top: var(--fold-top);
+}
+.fold-tabletop .phone.home-shell .home-hrow { display: none; }
+.fold-tabletop body .phone.phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    height: calc(var(--hinge) - var(--fold-top) - 8px);
+}
+.fold-tabletop body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) { gap: 8px; }
+.fold-tabletop body:not(.desktop) .phone.phone.home-shell .home-summary-tiles .tile {
+    min-height: 0 !important;
+    padding: 10px 13px;
+}
+.fold-tabletop body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card { padding-top: 10px; padding-bottom: 10px; }
+.fold-tabletop body:not(.desktop) .phone.phone.home-shell .result-chart-header { margin-bottom: 4px; }
+.fold-tabletop body .phone.phone.home-shell .home-dashboard-grid > .d-col > .card.home-dose-activity {
+    position: absolute;
+    top: calc(100% + 16px);
+    left: 0;
+    right: 0;
+}
+.fold-tabletop body.desktop .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) {
+    position: absolute;
+    top: calc(100% + 16px);
+    left: 0;
+    width: calc(60% - 6px);
+    height: calc(100dvh - var(--hinge) - 20px);
+    display: flex;
+    flex-direction: column;
+}
+.fold-tabletop body.desktop .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+.fold-tabletop body.desktop .phone.phone.home-shell .result-chart-plot {
+    flex: 1;
+    height: auto !important;
+    min-height: 0;
+}
+.fold-tabletop body.desktop .phone.phone.home-shell .home-dashboard-grid > .d-col > .card.home-dose-activity {
+    left: calc(60% + 6px);
 }
 
-@media (horizontal-viewport-segments: 2) {
-    :root { --fold-x: env(viewport-segment-left 1 0, 50vw); }
+.fold-book body:not(.desktop) .sheet,
+.fold-book body:not(.desktop) .m3e-ct.m3e-ct,
+.fold-book body:not(.desktop):not(.native-app) .m3e-ct {
+    left: calc(var(--hinge) + 8px);
+    right: 8px;
+    width: auto;
+}
+.fold-book body.desktop .sheet,
+.fold-book body.desktop .sheet.wide {
+    left: calc((var(--hinge) + 100vw) / 2);
+    max-width: calc(100vw - var(--hinge) - 16px);
+}
+.fold-book body.desktop .m3e-ct.m3e-ct { left: var(--hinge); width: auto; }
+.fold-book body .modal-overlay { padding-left: calc(var(--hinge) + 8px); }
+/* One page is phone-narrow even though the window is not, so the footer
+   needs the narrow treatment the width query cannot give it here. */
+.fold-book body:not(.desktop) .dose-panel .bot-bar .tpl-toggle svg { display: none; }
+.fold-book body:not(.desktop) .dose-panel .bot-bar .tpl-toggle,
+.fold-book body:not(.desktop) .dose-panel .bot-bar .save-btn { padding: 0 12px; }
 
-    body:not(.desktop) .sheet,
-    body:not(.desktop) .m3e-ct.m3e-ct,
-    body:not(.desktop):not(.native-app) .m3e-ct {
-        left: calc(var(--fold-x) + 8px);
-        right: 8px;
-        width: auto;
-    }
-    body.desktop .sheet,
-    body.desktop .sheet.wide {
-        left: calc(var(--fold-x) + (100vw - var(--fold-x)) / 2);
-        max-width: calc(100vw - var(--fold-x) - 16px);
-    }
-    body.desktop .m3e-ct.m3e-ct { left: var(--fold-x); width: auto; }
-    body .modal-overlay { padding-left: calc(var(--fold-x) + 8px); }
-    /* One page is phone-narrow even though the window is not, so the footer
-       needs the narrow treatment the width query cannot give it here. */
-    body:not(.desktop) .dose-panel .bot-bar .tpl-toggle svg { display: none; }
-    body:not(.desktop) .dose-panel .bot-bar .tpl-toggle,
-    body:not(.desktop) .dose-panel .bot-bar .save-btn { padding: 0 12px; }
+/* An app given only half of a folded screen, or any very short window: the
+   overview cannot shrink to fit, so it scrolls at its natural size. */
+@media (max-height: 560px) {
+    body:not(.desktop) .phone.phone.home-shell .scroll { overflow-y: auto; }
+    body:not(.desktop) .phone.phone.home-shell .scroll div:has(#p0),
+    body:not(.desktop) .phone.phone.home-shell #p0,
+    body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid,
+    body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses),
+    body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity),
+    body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div,
+    body:not(.desktop) .phone.phone.home-shell .result-chart-plot { flex: none; }
+    body:not(.desktop) .phone.phone.home-shell .home-dose-activity-day { max-height: 14px; }
+}
+@media (max-height: 520px) {
+    body.desktop .phone.phone.home-shell .scroll { overflow-y: auto; }
 }
