@@ -1,18 +1,30 @@
-import { get as secureGet, set as secureSet, remove as secureRemove } from '../utils/security/secureStore';
+import {
+    get as secureGet,
+    set as secureSet,
+    remove as secureRemove,
+    readDataKeyBase64,
+    removeDataKeyBase64,
+    writeDataKeyBase64,
+} from '../utils/security/secureStore';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon';
+import Switch from '../components/Switch';
 import {
     AlertTriangle,
     CalendarDays,
+    Camera,
     ChevronDown,
-    LogOut,
+    LockKeyhole,
     RefreshCw,
+    RotateCcw,
     Trash2,
+    Upload,
     UserCircle,
     X,
 } from '../icons';
 import { M3ELoading } from '../ui';
 import CoreAuthForm from '../components/CoreAuthForm';
+import CoreAccountSettings from './CoreAccountSettings';
 import { TimePage } from '../components/TimePage';
 import { useTranslation } from '../contexts/LanguageContext';
 import { useDialog } from '../contexts/DialogContext';
@@ -247,6 +259,60 @@ const Account: React.FC<AccountProps> = ({
     const avatarInputRef = useRef<HTMLInputElement | null>(null);
     const [methods, setMethods] = useState<LoginMethods | null>(null);
     const [isStartPickerOpen, setIsStartPickerOpen] = useState(false);
+    const lockPresent = lockAvailable();
+    const [lockOn, setLockOn] = useState(() => lockPresent && isAppLockEnabled());
+    const [lockBusy, setLockBusy] = useState(false);
+
+    const enableAppLock = async (status: LockStatus = lockStatus()) => {
+        if (!lockPresent) return;
+        if (status !== 'ok') {
+            showDialog('alert', t('settings.app_lock.unavailable.not_enrolled'));
+            return;
+        }
+        const key = await readDataKeyBase64();
+        if (!key) {
+            showDialog('alert', t('settings.app_lock.enable_failed'));
+            return;
+        }
+        setLockBusy(true);
+        const result = await enableLock(key, t('settings.app_lock.title'), t('btn.cancel'));
+        setLockBusy(false);
+        if (!result.ok) {
+            if (result.error !== 'cancelled') showDialog('alert', t('settings.app_lock.enable_failed'));
+            return;
+        }
+        setAppLockFlag(true);
+        try {
+            await removeDataKeyBase64();
+        } catch {
+            // The flag is already set; initSecureStoreWithKey retries on the next unlocked start.
+        }
+        setLockOn(true);
+    };
+
+    const disableAppLock = async () => {
+        setLockBusy(true);
+        const result = await disableLock(t('settings.app_lock.title'), t('btn.cancel'));
+        setLockBusy(false);
+        if (!result.ok || !result.key) {
+            if (result.error !== 'cancelled') showDialog('alert', t('settings.app_lock.enable_failed'));
+            return;
+        }
+        try {
+            await writeDataKeyBase64(result.key);
+        } catch {
+            showDialog('alert', t('settings.app_lock.enable_failed'));
+            return;
+        }
+        confirmLockDisabled();
+        setAppLockFlag(false);
+        setLockOn(false);
+    };
+
+    const toggleAppLock = (next: boolean) => {
+        if (next) void enableAppLock();
+        else void disableAppLock();
+    };
 
     // Cookie polygon rotation during sync:
     // Non-linear continuous physics with smooth ease-in (缓动起步) and smooth cubic
@@ -482,6 +548,12 @@ const Account: React.FC<AccountProps> = ({
                                 </b>
                                 <span>{summary?.createdAt ? t('core.acct.created').replace('{date}', summary.createdAt.slice(0, 10)) : '\u00A0'}</span>
                             </div>
+                        <div className="list">
+                            <div className="li" role="button" tabIndex={0} onClick={() => setIsSecuritySheetOpen(true)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setIsSecuritySheetOpen(true); } }}>
+                                <span className="ic"><SpriteIcon id="shield" /></span>
+                                <div className="t"><b>{t('settings.security')}</b><span className="s">{t('settings.security_desc')}</span></div>
+                                <SpriteIcon id="chev" />
+                            </div>
                         </div>
 
                         {methods?.recoveryRisk && (
@@ -577,29 +649,26 @@ const Account: React.FC<AccountProps> = ({
                                 <span>{t('sync.now')}</span>
                             </button>
                         </div>
-
                         <div className="list">
-                            <div className="li" role="button" tabIndex={0} onClick={() => onNavigate('settings')} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('settings'); } }}>
-                                <span className="ic"><SpriteIcon id="set" /></span>
-                                <div className="t"><b>{t('nav.settings')}</b></div>
-                                <SpriteIcon id="chev" />
-                            </div>
+                            {lockPresent && (
+                                <div className="li" style={{ cursor: 'default' }}>
+                                    <span className="ic"><Icon icon={LockKeyhole} size={22} /></span>
+                                    <div className="t">
+                                        <b>{t('settings.app_lock.title')}</b>
+                                        <span className="s" style={{ whiteSpace: 'normal' }}>{t('settings.app_lock.desc')}</span>
+                                    </div>
+                                    <Switch
+                                        checked={lockOn}
+                                        onChange={toggleAppLock}
+                                        disabled={lockBusy}
+                                        label={t('settings.app_lock.title')}
+                                    />
+                                </div>
+                            )}
                             <div className="li" role="button" tabIndex={0} onClick={() => onNavigate('settings-mcp')} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('settings-mcp'); } }}>
                                 <span className="ic p"><SpriteIcon id="link" /></span>
                                 <div className="t"><b>{t('mcp.title')}</b><span className="s">{t('mcp.row_desc')}</span></div>
                                 <SpriteIcon id="chev" />
-                            </div>
-                            <div className="li" role="button" tabIndex={0} onClick={onNavigateToSecurity} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigateToSecurity(); } }}>
-                                <span className="ic"><SpriteIcon id="shield" /></span>
-                                <div className="t"><b>{t('settings.security')}</b><span className="s">{t('settings.security_desc')}</span></div>
-                                <SpriteIcon id="chev" />
-                            </div>
-                        </div>
-
-                        <div className="list">
-                            <div className="li danger" role="button" tabIndex={0} onClick={handleSignOut} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSignOut(); } }}>
-                                <span className="ic err"><Icon icon={LogOut} size={22} /></span>
-                                <div className="t"><b>{t('core.acct.sign_out')}</b></div>
                             </div>
                         </div>
                     </div>
@@ -746,6 +815,21 @@ const Account: React.FC<AccountProps> = ({
                 </div>
             </AdaptiveSheet>
 
+            <AdaptiveSheet
+                open={isSecuritySheetOpen}
+                onClose={() => setIsSecuritySheetOpen(false)}
+                title={t('settings.security')}
+            >
+                <CoreAccountSettings
+                    session={session}
+                    embedded
+                    onBack={() => setIsSecuritySheetOpen(false)}
+                    onDeleted={() => {
+                        setIsSecuritySheetOpen(false);
+                        onNavigate('home');
+                    }}
+                />
+            </AdaptiveSheet>
         </div>
     );
 };

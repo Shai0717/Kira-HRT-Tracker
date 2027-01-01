@@ -378,7 +378,7 @@ const PACK: LangPack = {
     "licence.reference_tfs": "일부 약동학 파라미터와 용량 범위의 문헌 출처.",
     "core.del.submit": "영구 삭제",
     "settings.security": "계정 및 보안",
-    "settings.security_desc": "비밀번호, 소셜 연결과 계정 삭제.",
+    "settings.security_desc": "비밀번호, 소셜 연결과 계정 삭제",
     "core.signup.privacy": "계정을 만들면 개인정보 안내를 읽은 것으로 간주됩니다",
     "core.signin.keep": "로그인 상태 유지",
     "core.acct.google_section": "Google",
