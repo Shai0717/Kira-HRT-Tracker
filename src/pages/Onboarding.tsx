@@ -333,7 +333,9 @@ const Onboarding: React.FC<OnboardingProps> = ({
         const onDown = (event: PointerEvent) => {
             const target = event.target as Element | null;
             const el = target?.closest?.('[data-m]');
-            if (el) el.classList.add('mo');
+            if (el && el.getAttribute('aria-disabled') !== 'true' && !el.hasAttribute('disabled')) {
+                el.classList.add('mo');
+            }
         };
         const onUp = () => {
             window.clearTimeout(release);
@@ -489,7 +491,10 @@ const Onboarding: React.FC<OnboardingProps> = ({
                 data-m
                 style={{ '--mo': '18px' } as React.CSSProperties}
                 aria-disabled={replay}
-                onClick={() => { if (!replay) setIsStartPickerOpen(true); }}
+                onClick={() => {
+                    if (replay) { toast(t('ob2.date_locked')); return; }
+                    setIsStartPickerOpen(true);
+                }}
             >
                 <span className="ic p"><Icon icon={CalendarDays} size={22} /></span>
                 <span className="tx">
@@ -511,7 +516,7 @@ const Onboarding: React.FC<OnboardingProps> = ({
                 aria-pressed={notStarted}
                 aria-disabled={replay}
                 onClick={() => {
-                    if (replay) return;
+                    if (replay) { toast(t('ob2.date_locked')); return; }
                     // Turning it on clears a date that is already set; turning it
                     // off is the user saying they did start, so it opens the picker
                     // rather than leaving the row empty and inert.
@@ -740,7 +745,10 @@ const Onboarding: React.FC<OnboardingProps> = ({
                 data-m
                 style={{ '--mo': '18px' } as React.CSSProperties}
                 aria-disabled={replay || !doseDayCutoff}
-                onClick={() => { if (!replay && doseDayCutoff) setIsDoseDayPickerOpen(true); }}
+                onClick={() => {
+                    if (replay) { toast(t('ob2.dose_day_locked')); return; }
+                    if (doseDayCutoff) setIsDoseDayPickerOpen(true);
+                }}
             >
                 <span className="ic p"><Icon icon={Clock3} size={22} /></span>
                 <span className="tx">
@@ -762,7 +770,10 @@ const Onboarding: React.FC<OnboardingProps> = ({
                 style={{ '--mo': '18px' } as React.CSSProperties}
                 aria-pressed={!doseDayCutoff}
                 aria-disabled={replay}
-                onClick={() => { if (!replay) onDoseDayCutoffChange(doseDayCutoff ? 0 : DOSE_DAY_DEFAULT_CUTOFF_MINUTES); }}
+                onClick={() => {
+                    if (replay) { toast(t('ob2.dose_day_locked')); return; }
+                    onDoseDayCutoffChange(doseDayCutoff ? 0 : DOSE_DAY_DEFAULT_CUTOFF_MINUTES);
+                }}
             >
                 <span className="tx">
                     <span className="t">{doseDayCutoff ? t('ob2.dose_day_turn_off') : t('ob2.dose_day_turn_on')}</span>
