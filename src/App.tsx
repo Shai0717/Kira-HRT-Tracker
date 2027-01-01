@@ -677,6 +677,7 @@ const AppContent = () => {
         handlePasswordSubmit,
         handleQuickExport,
         handleExportConfirm,
+        hasBackupData,
     } = useBackupImportExport({
         mode,
         currentView,
@@ -1702,6 +1703,7 @@ const AppContent = () => {
                             weight={weight}
                             onExport={handleExportConfirm}
                             onQuickExport={handleQuickExport}
+                            hasBackupData={hasBackupData}
                             onBack={() => handleViewChange('home')}
                         />
                     )}
@@ -1860,6 +1862,7 @@ const AppContent = () => {
                                 weight={weight}
                                 onExport={handleExportConfirm}
                                 onQuickExport={handleQuickExport}
+                                hasBackupData={hasBackupData}
                                 compact
                             />
                         ) : (

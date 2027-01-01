@@ -16,10 +16,12 @@ interface ExportSectionProps {
     /** `legacy` writes the pre-2.3.0 shape — see `toLegacyExport`. */
     onExport: (encrypt: boolean, password?: string, legacy?: boolean) => Promise<string | null>;
     onQuickExport?: (legacy?: boolean) => void;
+    /** Whether either mode has records; `events`/`labResults` are the active one only. */
+    hasBackupData: () => boolean;
     compact?: boolean;
 }
 
-const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weight, onExport, onQuickExport, compact = false }) => {
+const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weight, onExport, onQuickExport, hasBackupData, compact = false }) => {
     const { t, lang } = useTranslation();
     const [showEncrypted, setShowEncrypted] = useState(false);
     const [password, setPassword] = useState('');
@@ -63,7 +65,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
         );
     };
 
-    if (!hasData) {
+    if (!hasData && !hasBackupData()) {
         return (
             <div className="card">
                 <div className="empty">
@@ -207,7 +209,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                     </div>
                 </div>
 
-                <div className="data-export-compact-grid">
+                {hasData && <div className="data-export-compact-grid">
                     <div className="data-export-compact-tile">
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                             <span className="ic p"><SpriteIcon id="db" /></span>
@@ -236,7 +238,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                             {lang === 'ko' ? 'PDF 저장' : t('export.btn_pdf')}
                         </button>
                     </div>
-                </div>
+                </div>}
             </div>
         );
     }
@@ -330,7 +332,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                 </div>
             )}
 
-            <SegmentedList>
+            {hasData && <SegmentedList>
                 {row('db', 'CSV', t('export.csv_desc'), (
                     <button type="button" onClick={handleCsvExport} className="btn t" style={{ minWidth: 72 }}>
                         {t('export.btn_csv')}
@@ -346,7 +348,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                         {t('export.btn_pdf')}
                     </button>
                 ))}
-            </SegmentedList>
+            </SegmentedList>}
         </div>
     );
 };

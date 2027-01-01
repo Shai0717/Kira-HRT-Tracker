@@ -11,10 +11,11 @@ interface ExportSettingsProps {
     /** `legacy` writes the pre-2.3.0 shape — see `toLegacyExport`. */
     onExport: (encrypt: boolean, password?: string, legacy?: boolean) => Promise<string | null>;
     onQuickExport: (legacy?: boolean) => void;
+    hasBackupData: () => boolean;
     onBack: () => void;
 }
 
-const ExportSettings: React.FC<ExportSettingsProps> = ({ events, labResults, weight, onExport, onQuickExport, onBack }) => {
+const ExportSettings: React.FC<ExportSettingsProps> = ({ events, labResults, weight, onExport, onQuickExport, hasBackupData, onBack }) => {
     const { t } = useTranslation();
 
     return (
@@ -26,6 +27,7 @@ const ExportSettings: React.FC<ExportSettingsProps> = ({ events, labResults, wei
                 weight={weight}
                 onExport={onExport}
                 onQuickExport={onQuickExport}
+                hasBackupData={hasBackupData}
             />
         </div>
     );
