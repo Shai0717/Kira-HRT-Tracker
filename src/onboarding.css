@@ -381,9 +381,16 @@
 .ob2 a.li { color: var(--on); text-decoration: none; }
 /* A row that only states something, or a control disabled on a replay. */
 .ob2 .li[disabled],
-.ob2 .li[aria-disabled="true"] { cursor: default; }
+.ob2 .li[aria-disabled="true"] {
+    opacity: .56;
+    cursor: default;
+}
+.ob2 .li[aria-disabled="true"] .chev {
+    display: none;
+}
 .ob2 .step-btn[disabled],
 .ob2 .preset-pill[disabled] { opacity: .55; cursor: default; }
+.ob2 .wh-input[readonly] { opacity: .65; }
 .ob2 .chev { flex-shrink: 0; color: var(--var); }
 
 .ob2 .day-badge {
