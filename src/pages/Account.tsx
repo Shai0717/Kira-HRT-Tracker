@@ -510,7 +510,7 @@ const Account: React.FC<AccountProps> = ({
 
     return (
         <div className="pg on" id="p4" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <h1>{t('account.title')}</h1>
+            <h1 className="account-page-title">{t('account.title')}</h1>
 
             {session.restoring ? (
                 <div className="hrow" style={{ justifyContent: 'center', padding: '64px 0' }}>

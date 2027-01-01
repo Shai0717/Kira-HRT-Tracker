@@ -549,7 +549,7 @@ const History: React.FC<HistoryProps> = ({
                 )}
             </FullScreenSheet>
 
-            {isDesktop ? <h1>{t('nav.history')}</h1> : null}
+            {isDesktop ? <h1 className="history-page-title">{t('nav.history')}</h1> : null}
 
             <div className="d-grid records-grid">
                 <div className="d-col history-side-panel">

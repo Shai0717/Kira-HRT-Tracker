@@ -3080,6 +3080,7 @@ body.desktop .fab {
 }
 body.desktop .phone.nav-side-right .fab { left: auto; right: 84px; }
 body.desktop .phone:has(.history-page) > .fab { display: none !important; }
+body.desktop .history-page > .history-page-title { display: none; }
 body.desktop .history-page .records-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -3245,6 +3246,7 @@ body.desktop .history-page .history-floating-dock-card .cg > button {
     }
 }
 body.desktop .phone:has(.lab-page) > .fab { display: none !important; }
+body.desktop .lab-page > .lab-page-title { display: none; }
 body.desktop .lab-page .exam-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -3458,6 +3460,9 @@ body.desktop .lab-page .lab-desktop-add-btn {
         min-height: 76px;
         max-height: 112px;
         padding: 10px 12px;
+body.desktop #p4 > .account-page-title {
+    display: none;
+}
     body.desktop .sheet:has(.data-modal-body),
     .sheet:has(.data-modal-body) {
         width: min(760px, calc(100vw - 24px)) !important;
