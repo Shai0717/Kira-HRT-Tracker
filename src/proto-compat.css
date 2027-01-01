@@ -2428,6 +2428,165 @@ body.desktop .fab {
     border-radius: 18px;
 }
 body.desktop .phone.nav-side-right .fab { left: auto; right: 18px; }
+body.desktop .phone:has(.history-page) > .fab { display: none !important; }
+body.desktop .history-page .records-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    padding-right: calc(min(308px, 36vw) + 28px);
+}
+body.desktop .history-page .records-grid > .d-col:first-child {
+    position: fixed;
+    top: 20px;
+    right: 26px;
+    bottom: 16px;
+    width: min(308px, 36vw);
+    height: auto;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 10px;
+    overflow: hidden;
+    z-index: 4;
+}
+body.desktop .history-page .history-template-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 24px;
+    overflow: hidden;
+}
+body.desktop .history-page .history-template-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--var);
+}
+body.desktop .history-page .history-template-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--pric);
+    color: var(--onpric);
+    font-size: 11px;
+    font-weight: 700;
+}
+body.desktop .history-page .history-template-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    min-height: 0;
+}
+body.desktop .history-page .history-template-list::-webkit-scrollbar {
+    display: none;
+}
+body.desktop .history-page .history-template-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 11px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--sch);
+    color: var(--on);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+body.desktop .history-page .history-template-item-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+body.desktop .history-page .history-template-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex: none;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pri) 12%, var(--bg));
+    color: var(--pri);
+}
+body.desktop .history-page .history-template-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+body.desktop .history-page .history-template-dose {
+    flex: none;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--var);
+    font-variant-numeric: tabular-nums;
+}
+body.desktop .history-page .history-template-empty {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--sch) 68%, transparent);
+    color: var(--var);
+    font-size: 12px;
+    text-align: center;
+    padding: 12px;
+}
+body.desktop .history-page .records-grid > .d-col:last-child {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+}
+body.desktop .history-page .history-floating-dock-card .cg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+body.desktop .history-page .history-floating-dock-card .cg > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+}
+@media (max-height: 520px) {
+    body.desktop .history-page .records-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding-right: calc(min(296px, 37vw) + 26px);
+        gap: 12px;
+    }
+    body.desktop .history-page .records-grid > .d-col:first-child {
+        top: 18px;
+        right: 26px;
+        bottom: 14px;
+        width: min(296px, 37vw);
+        gap: 8px;
+    }
+    body.desktop .history-page .history-floating-dock-card {
+        padding: 12px !important;
+        gap: 8px !important;
+        flex: none;
+    }
+}
 body.desktop .phone.home-shell .fab.fab-quick-dose {
     left: auto;
     right: 8px;

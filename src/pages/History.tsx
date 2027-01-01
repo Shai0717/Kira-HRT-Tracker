@@ -24,6 +24,16 @@ import { FloatingToolbar, FloatingToolbarAction } from '../ui/proto';
 import type { ShellFab } from '../ui/PrototypeShell';
 import { rememberTransformSource } from '../ui/ContainerTransform';
 import { isNativeApp } from '../utils/native/platform';
+import { templateToEvent } from '../utils/templateToEvent';
+
+const HISTORY_ROUTE_ICON_ID: Partial<Record<Route, string>> = {
+    [Route.oral]: 'pill',
+    [Route.sublingual]: 'pill',
+    [Route.gel]: 'gel',
+    [Route.patchApply]: 'patch',
+    [Route.patchRemove]: 'peel',
+    [Route.injection]: 'syringe',
+};
 
 // Trim trailing zeros so wear durations read "3.5" / "7" rather than "3.50".
 const formatWearDays = (days: number): string =>
@@ -471,7 +481,7 @@ const History: React.FC<HistoryProps> = ({
                             </span>
                         </button>
                     ) : null}
-                    {!isDesktop && !selectMode ? (
+                    {!selectMode ? (
                         <button
                             type="button"
                             className="history-floating-add-btn"
@@ -540,7 +550,52 @@ const History: React.FC<HistoryProps> = ({
             </FullScreenSheet>
 
             <div className="d-grid records-grid">
-                <div className="d-col">
+                <div className="d-col history-side-panel">
+                    {isDesktop && (
+                        <div className="card history-template-card">
+                            <div className="history-template-head">
+                                <span>{t('timeline.templates_title') !== 'timeline.templates_title' ? t('timeline.templates_title') : '템플릿'}</span>
+                                {doseTemplates.length > 0 && (
+                                    <span className="history-template-count">{doseTemplates.length}</span>
+                                )}
+                            </div>
+                            {doseTemplates.length === 0 ? (
+                                <div className="history-template-empty">
+                                    <span>저장된 템플릿이 없어요</span>
+                                </div>
+                            ) : (
+                                <div className="history-template-list">
+                                    {doseTemplates.map(template => {
+                                        const routeIcon = HISTORY_ROUTE_ICON_ID[template.route] ?? 'pill';
+                                        const amount = template.route === Route.patchRemove
+                                            ? null
+                                            : template.extras?.[ExtraKey.releaseRateUGPerDay]
+                                                ? `${template.extras[ExtraKey.releaseRateUGPerDay]} µg/d`
+                                                : `${template.doseMG} mg`;
+                                        return (
+                                            <button
+                                                key={template.id}
+                                                type="button"
+                                                className="history-template-item tap"
+                                                onClick={() => {
+                                                    const ev = templateToEvent(template, crypto.randomUUID(), Date.now() / 3600000);
+                                                    onSaveEvent(ev);
+                                                }}
+                                            >
+                                                <span className="history-template-item-main">
+                                                    <span className="history-template-icon" aria-hidden="true">
+                                                        <SpriteIcon id={routeIcon} />
+                                                    </span>
+                                                    <span className="history-template-name">{template.name}</span>
+                                                </span>
+                                                {amount && <span className="history-template-dose">{amount}</span>}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    )}
                     {isDesktop ? summaryCard : null}
                     {showBackupBanner ? (
                         <div
