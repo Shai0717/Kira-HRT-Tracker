@@ -1485,6 +1485,18 @@ const Settings: React.FC<SettingsProps> = ({
 
         return (
             <div className="flex flex-col gap-6">
+                {isLoggedIn && (
+                    <SegmentedList label={t('sync.title')}>
+                        <div className="li" style={{ cursor: 'default' }}>
+                            <span className="ic"><Icon icon={RefreshCw} size={22} /></span>
+                            <div className="t">
+                                <b>{t('settings.auto_sync')}</b>
+                                <span className="s" style={{ whiteSpace: 'normal' }}>{t('settings.auto_sync_desc')}</span>
+                            </div>
+                            <Switch checked={autoSync} onChange={setAutoSync} label={t('settings.auto_sync')} />
+                        </div>
+                    </SegmentedList>
+                )}
                 <SegmentedList label={t('settings.storage.overview')}>
                     {storageSummary.owners.map(entry => {
                         const isActive = entry.owner === activeStorageOwner;
