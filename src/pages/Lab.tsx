@@ -285,7 +285,7 @@ const JournalPanel: React.FC<{
     <div className="d-col" style={{ gap: 10 }}>
         <div>
             <div className="hrow">
-                <b style={{ fontSize: 15.5 }}>{t('journal.section')}</b>
+                <b style={{ fontSize: 16 }}>{t('journal.section')}</b>
                 <span className="sub" style={{ margin: 0 }}>{entries.length} {t('journal.count')}</span>
             </div>
             <p className="sub" style={{ margin: '4px 0 0', fontSize: 12 }}>{t('journal.register')}</p>
@@ -881,7 +881,7 @@ const Lab: React.FC<LabProps> = ({
             )}
             {!examSubOpen && (
                 <>
-                    {isDesktop ? <h1 className="lab-page-title" style={{ margin: 0 }}>{t('nav.lab')}</h1> : null}
+                    {isDesktop ? <h1 className="lab-page-title">{t('nav.lab')}</h1> : null}
 
                     <div className="d-grid exam-grid">
                         <div className="d-col" id="examMain" style={{ display: isDesktop ? undefined : 'none' }}>
@@ -965,7 +965,7 @@ const Lab: React.FC<LabProps> = ({
                                         type="button"
                                         onClick={onClearLabResults}
                                         className="btn x lab-side-clear-btn"
-                                        style={{ color: 'var(--err)', height: 30, minHeight: 30, padding: '0 10px', fontSize: 12.5, fontWeight: 600 }}
+                                        style={{ color: 'var(--err)', height: 30, minHeight: 30, padding: '0 10px', fontSize: 12, fontWeight: 600 }}
                                     >
                                         {t('lab.clear_all')}
                                     </button>

@@ -70,14 +70,14 @@ const LicenceSettings: React.FC<LicenceSettingsProps> = ({ onBack, appVersion })
                                 style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6, padding: '14px 16px', cursor: 'default' }}
                             >
                                 <div className="hrow" style={{ alignItems: 'flex-start', gap: 12 }}>
-                                    <b style={{ fontSize: 15.5, lineHeight: 1.3 }}>{work.name}</b>
+                                    <b style={{ fontSize: 16, lineHeight: 1.3 }}>{work.name}</b>
                                     <span className="chip" style={{ flex: 'none', background: 'var(--secc)', color: 'var(--onsecc)' }}>
                                         {work.licence}
                                     </span>
                                 </div>
                                 <p className="sub" style={{ margin: 0, lineHeight: 1.55 }}>{t(work.roleKey)}</p>
                                 {work.copyright && (
-                                    <p className="sub" style={{ margin: 0, fontSize: 11.5 }}>{work.copyright}</p>
+                                    <p className="sub" style={{ margin: 0, fontSize: 12 }}>{work.copyright}</p>
                                 )}
                                 {work.url && (
                                     <button
@@ -101,7 +101,7 @@ const LicenceSettings: React.FC<LicenceSettingsProps> = ({ onBack, appVersion })
                                 className="li"
                                 style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6, padding: '14px 16px', cursor: 'default' }}
                             >
-                                <b style={{ fontSize: 15.5, lineHeight: 1.3 }}>{ref.cite}</b>
+                                <b style={{ fontSize: 16, lineHeight: 1.3 }}>{ref.cite}</b>
                                 <p className="sub" style={{ margin: 0, lineHeight: 1.55 }}>{ref.title}</p>
                                 <p className="sub" style={{ margin: 0, fontSize: 12 }}>
                                     {ref.journal} · PMID {ref.pmid}
@@ -133,7 +133,7 @@ const LicenceSettings: React.FC<LicenceSettingsProps> = ({ onBack, appVersion })
                     <div className="list">
                         <div className="li" style={{ display: 'block', padding: 16, cursor: 'default' }}>
                             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>{t('licence.this_app_body')}</p>
-                            <p className="sub" style={{ margin: '8px 0 0', fontSize: 11.5 }}>{t('licence.this_app_copyright')}</p>
+                            <p className="sub" style={{ margin: '8px 0 0', fontSize: 12 }}>{t('licence.this_app_copyright')}</p>
                         </div>
                     </div>
 

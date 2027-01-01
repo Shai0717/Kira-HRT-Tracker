@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import CoreAuthForm from './CoreAuthForm';
 import type { CoreSession } from '../hooks/useCoreSession';
@@ -36,15 +36,25 @@ const CoreAuthModal: React.FC<CoreAuthModalProps> = ({
     const { t } = useTranslation();
     const { mounted, state } = usePresence(isOpen, 200);
 
+    // The phone sheet already closes on Escape; the centred dialog has to as well.
+    useEffect(() => {
+        if (!isOpen || !desktop) return;
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [isOpen, desktop, onClose]);
+
     const form = (
-        <CoreAuthForm
-            session={session}
-            onSignedIn={onSignedIn}
-            onDone={onClose}
-            onCancel={onClose}
-            initialUsername={initialUsername}
-            active={isOpen}
-        />
+        <div className="core-auth">
+            <CoreAuthForm
+                session={session}
+                onSignedIn={onSignedIn}
+                onDone={onClose}
+                onCancel={onClose}
+                initialUsername={initialUsername}
+                active={isOpen}
+            />
+        </div>
     );
 
     if (!desktop) {

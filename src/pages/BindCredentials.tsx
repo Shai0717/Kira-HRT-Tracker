@@ -186,7 +186,7 @@ const BindCredentials: React.FC<BindCredentialsProps> = ({ session, onDone }) =>
               type="submit"
               disabled={busy || !ready}
               className="btn w-full"
-              style={{ height: 50, borderRadius: 25, opacity: busy || !ready ? 0.5 : 1 }}
+              style={{ height: 50, borderRadius: 28, opacity: busy || !ready ? 0.5 : 1 }}
             >
               {busy && <Progress size={16} />}
               {t('core.bind.action')}
@@ -195,7 +195,7 @@ const BindCredentials: React.FC<BindCredentialsProps> = ({ session, onDone }) =>
               type="button"
               onClick={() => void session.signOut()}
               className="btn t w-full"
-              style={{ height: 46, borderRadius: 23 }}
+              style={{ height: 46, borderRadius: 20 }}
             >
               {t('core.acct.sign_out')}
             </button>

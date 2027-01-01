@@ -300,7 +300,7 @@ const LabScan: React.FC<LabScanProps> = ({ onExtracted, onDirectSave, onCancel }
                 <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <M3LoadingIndicator size={18} color="var(--pri)" />
-                        <b style={{ fontSize: 15 }}>{t('scan.downloading_title')}</b>
+                        <b style={{ fontSize: 16 }}>{t('scan.downloading_title')}</b>
                     </div>
                     <div style={{ fontSize: 13, color: 'var(--var)', lineHeight: 1.5 }}>
                         {downloadEvent ? downloadItemLabel(downloadEvent) : t('scan.download_preparing')}
@@ -339,11 +339,11 @@ const LabScan: React.FC<LabScanProps> = ({ onExtracted, onDirectSave, onCancel }
                         <span className="ic p" style={{ width: 38, height: 38, borderRadius: '50%', background: 'var(--pric)', color: 'var(--onpric)', display: 'grid', placeItems: 'center', flex: 'none' }}>
                             <Icon icon={Download} size={18} />
                         </span>
-                        <b style={{ fontSize: 15 }}>{t('scan.consent_title')}</b>
+                        <b style={{ fontSize: 16 }}>{t('scan.consent_title')}</b>
                     </div>
 
                     <div className="d-col" style={{ gap: 8, paddingTop: 4 }}>
-                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, lineHeight: 1.5, color: storageLow ? 'var(--color-m3-error)' : 'var(--var)' }}>
+                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, lineHeight: 1.5, color: storageLow ? 'var(--color-m3-error)' : 'var(--var)' }}>
                             <Icon icon={HardDrive} size={15} className="shrink-0 mt-0.5" />
                             <span>
                                 {t('scan.req_storage')
@@ -351,7 +351,7 @@ const LabScan: React.FC<LabScanProps> = ({ onExtracted, onDirectSave, onCancel }
                                     .replace('{free}', modelStatus.freeStorageBytes > 0 ? formatBytesMb(modelStatus.freeStorageBytes) : '—')}
                             </span>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, lineHeight: 1.5, color: ramLow ? 'var(--color-m3-error)' : 'var(--var)' }}>
+                        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, lineHeight: 1.5, color: ramLow ? 'var(--color-m3-error)' : 'var(--var)' }}>
                             <Icon icon={Cpu} size={15} className="shrink-0 mt-0.5" />
                             <span>
                                 {t('scan.req_perf')

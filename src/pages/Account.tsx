@@ -770,12 +770,12 @@ const Account: React.FC<AccountProps> = ({
                                     <span>기본으로</span>
                                 </button>
                             </div>
-                            <span style={{ fontSize: 11.5, color: 'var(--var)', paddingLeft: 2 }}>이 기기에만 저장돼요</span>
+                            <span style={{ fontSize: 12, color: 'var(--var)', paddingLeft: 2 }}>이 기기에만 저장돼요</span>
                         </div>
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--var)', paddingLeft: 2 }}>배경색</span>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--var)', paddingLeft: 2 }}>배경색</span>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '4px 5px' }}>
                             {AVATAR_SWATCHES.map((swatch) => {
                                 const active = avatarColor === swatch;
@@ -812,9 +812,9 @@ const Account: React.FC<AccountProps> = ({
                             padding: '10px 12px 10px 16px',
                         }}
                     >
-                        <label htmlFor="account-avatar-label" style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--on)' }}>
+                        <label htmlFor="account-avatar-label" style={{ fontSize: 14, fontWeight: 600, color: 'var(--on)' }}>
                             이니셜 / 이모지
-                            <span style={{ display: 'block', fontSize: 11.5, fontWeight: 400, color: 'var(--var)', marginTop: 1 }}>
+                            <span style={{ display: 'block', fontSize: 12, fontWeight: 400, color: 'var(--var)', marginTop: 1 }}>
                                 최대 2자
                             </span>
                         </label>
@@ -828,7 +828,7 @@ const Account: React.FC<AccountProps> = ({
                             style={{
                                 width: 84,
                                 height: 42,
-                                borderRadius: 14,
+                                borderRadius: 16,
                                 border: 0,
                                 background: 'var(--sc)',
                                 color: 'var(--on)',

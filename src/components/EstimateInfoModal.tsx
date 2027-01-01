@@ -21,7 +21,7 @@ const EstimateInfoModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =
     const body = (
         <div className="d-col" style={{ gap: 14 }}>
             <b style={{ fontSize: 20, fontWeight: 800 }}>{t('modal.estimate.title')}</b>
-            <div className="sub" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65 }}>
+            <div className="sub" style={{ margin: 0, fontSize: 14, lineHeight: 1.65 }}>
                 <p style={{ margin: 0 }}>{t('modal.estimate.p1')}</p>
                 <p style={{ margin: '12px 0 0', color: 'var(--on)', fontWeight: 600 }}>{t('modal.estimate.p2')}</p>
                 <p style={{ margin: '12px 0 0' }}>{t('modal.estimate.p3')}</p>

@@ -73,7 +73,7 @@ export const DialogProvider = ({ children }: { children: React.ReactNode }) => {
                         type="button"
                         onClick={handleConfirm}
                         className="btn"
-                        style={{ width: '100%', height: 48, borderRadius: 24 }}
+                        style={{ width: '100%', height: 48, borderRadius: 28 }}
                     >
                         {t('btn.ok')}
                     </button>

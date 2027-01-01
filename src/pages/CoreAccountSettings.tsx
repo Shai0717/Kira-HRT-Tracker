@@ -305,13 +305,13 @@ const CoreAccountSettings: React.FC<CoreAccountSettingsProps> = ({ session, onBa
       <div className="d-col" style={{ gap: 14 }}>
         {notice && (
           <div className="card" style={{ background: 'var(--okc)', color: 'var(--ok)', padding: '12px 16px', borderRadius: 20 }}>
-            <span style={{ fontSize: 13.5, fontWeight: 600 }}>{notice}</span>
+            <span style={{ fontSize: 14, fontWeight: 600 }}>{notice}</span>
           </div>
         )}
         {error && (
           <div className="card" style={{ background: 'var(--errc)', color: 'var(--err)', padding: '12px 16px', borderRadius: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
             <Icon icon={AlertTriangle} size={16} />
-            <span style={{ fontSize: 13.5 }}>{error}</span>
+            <span style={{ fontSize: 14 }}>{error}</span>
           </div>
         )}
 
@@ -657,7 +657,7 @@ const Field: React.FC<{
   hint?: string;
 }> = ({ label, type = 'text', value, onChange, placeholder, autoFocus, hint }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 12 }}>
-    <label className="sub" style={{ margin: 0, fontSize: 12.5, fontWeight: 600 }}>{label}</label>
+    <label className="sub" style={{ margin: 0, fontSize: 12, fontWeight: 600 }}>{label}</label>
     <div className="fld" style={{ height: 48, borderRadius: 16, marginTop: 2 }}>
       <input
         type={type}
@@ -666,11 +666,11 @@ const Field: React.FC<{
         placeholder={placeholder}
         autoFocus={autoFocus}
         autoComplete={type === 'password' ? 'off' : 'one-time-code'}
-        style={{ fontSize: 15 }}
+        style={{ fontSize: 16 }}
       />
     </div>
     {hint && (
-      <span className="sub" style={{ margin: 0, fontSize: 11.5 }}>{hint}</span>
+      <span className="sub" style={{ margin: 0, fontSize: 12 }}>{hint}</span>
     )}
   </div>
 );
@@ -688,7 +688,7 @@ const Submit: React.FC<{ busy: boolean; disabled?: boolean; danger?: boolean; ch
     style={{
       width: '100%',
       height: 48,
-      borderRadius: 24,
+      borderRadius: 28,
       background: danger ? 'var(--errc)' : undefined,
       color: danger ? 'var(--err)' : undefined,
       marginTop: 8,

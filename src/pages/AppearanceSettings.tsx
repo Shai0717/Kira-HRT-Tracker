@@ -367,7 +367,7 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
             {!embedded && (
                 <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div>
-                        <b style={{ fontSize: 15 }}>{t('settings.landscape_nav_side')}</b>
+                        <b style={{ fontSize: 16 }}>{t('settings.landscape_nav_side')}</b>
                         <p className="sub" style={{ margin: '6px 0 0', whiteSpace: 'normal' }}>
                             {t('settings.landscape_nav_side_desc')}
                         </p>
@@ -412,7 +412,7 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
             {!embedded && (
                 <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div>
-                        <b style={{ fontSize: 15 }}>{t('settings.chart_style')}</b>
+                        <b style={{ fontSize: 16 }}>{t('settings.chart_style')}</b>
                     </div>
                     <ConnectedButtonGroup
                         options={CHART_STYLES.map(s => ({ value: s, label: t(`settings.chart_style.${s}`) }))}

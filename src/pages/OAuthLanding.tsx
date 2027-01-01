@@ -151,7 +151,7 @@ const OAuthLanding: React.FC<OAuthLandingProps> = ({
             style={{
               width: 72,
               height: 72,
-              borderRadius: 24,
+              borderRadius: 28,
               background: 'var(--pric)',
               color: 'var(--onpric)',
               display: 'grid',

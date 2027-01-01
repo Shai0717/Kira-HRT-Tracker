@@ -146,8 +146,8 @@ const PKParamsPage: React.FC<PKParamsPageProps> = ({ pkParams, onSave, onReset, 
             <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                     <div>
-                        <b style={{ fontSize: 15 }}>{t('pk.preset.title')}</b>
-                        <p className="sub" style={{ margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.5 }}>
+                        <b style={{ fontSize: 16 }}>{t('pk.preset.title')}</b>
+                        <p className="sub" style={{ margin: '4px 0 0', fontSize: 12, lineHeight: 1.5 }}>
                             {t('pk.preset.desc')}
                         </p>
                     </div>

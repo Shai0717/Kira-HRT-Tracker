@@ -1,0 +1,51 @@
+/* Half-folded foldables. With the hinge across the screen ("flex" or tabletop
+   mode) the top half stands up to be read and the bottom half lies flat, so
+   everything you operate sits below the fold. With the hinge running top to
+   bottom (book mode) it stays on the right-hand page. Nothing may straddle it.
+   Segment values come from the browser; `device-posture` alone assumes the fold
+   is halfway. */
+@media (vertical-viewport-segments: 2), (device-posture: folded) and (max-aspect-ratio: 1/1) {
+    :root { --fold-y: env(viewport-segment-top 0 1, 50dvh); }
+
+    body:not(.desktop) .sheet,
+    body:not(.desktop) .sheet.tall,
+    body:not(.desktop) .m3e-ct.m3e-ct,
+    body:not(.desktop):not(.native-app) .m3e-ct {
+        height: auto;
+        max-height: calc(100dvh - var(--fold-y) - 36px - max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+    }
+    body.desktop .sheet {
+        top: calc(var(--fold-y) + (100dvh - var(--fold-y)) / 2);
+        max-height: calc(100dvh - var(--fold-y) - 16px);
+    }
+    body.desktop .m3e-ct.m3e-ct { top: var(--fold-y); height: auto; }
+    body .modal-overlay { padding-top: calc(var(--fold-y) + 8px); }
+    body .modal-overlay .modal-card {
+        max-height: calc(100dvh - var(--fold-y) - 24px);
+        overflow-y: auto;
+    }
+}
+
+@media (horizontal-viewport-segments: 2) {
+    :root { --fold-x: env(viewport-segment-left 1 0, 50vw); }
+
+    body:not(.desktop) .sheet,
+    body:not(.desktop) .m3e-ct.m3e-ct,
+    body:not(.desktop):not(.native-app) .m3e-ct {
+        left: calc(var(--fold-x) + 8px);
+        right: 8px;
+        width: auto;
+    }
+    body.desktop .sheet,
+    body.desktop .sheet.wide {
+        left: calc(var(--fold-x) + (100vw - var(--fold-x)) / 2);
+        max-width: calc(100vw - var(--fold-x) - 16px);
+    }
+    body.desktop .m3e-ct.m3e-ct { left: var(--fold-x); width: auto; }
+    body .modal-overlay { padding-left: calc(var(--fold-x) + 8px); }
+    /* One page is phone-narrow even though the window is not, so the footer
+       needs the narrow treatment the width query cannot give it here. */
+    body:not(.desktop) .dose-panel .bot-bar .tpl-toggle svg { display: none; }
+    body:not(.desktop) .dose-panel .bot-bar .tpl-toggle,
+    body:not(.desktop) .dose-panel .bot-bar .save-btn { padding: 0 12px; }
+}

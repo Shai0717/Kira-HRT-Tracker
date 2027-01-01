@@ -29,7 +29,7 @@ const NoticeModal = ({ isOpen, onClose, titleKey, bodyKey, icon }: {
         <div className="d-col" style={{ gap: 14 }}>
             {icon && <div style={{ display: 'flex', justifyContent: 'center' }}>{icon}</div>}
             <b style={{ fontSize: 20, fontWeight: 800 }}>{t(titleKey)}</b>
-            <p className="sub" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65 }}>{t(bodyKey)}</p>
+            <p className="sub" style={{ margin: 0, fontSize: 14, lineHeight: 1.65 }}>{t(bodyKey)}</p>
             <button type="button" onClick={onClose} className="btn" style={{ width: '100%', height: 50 }}>
                 {t('btn.ok')}
             </button>

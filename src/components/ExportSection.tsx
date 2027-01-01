@@ -136,7 +136,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                                 type="button"
                                 onClick={() => { setShowEncrypted(v => !v); setGeneratedPassword(null); }}
                                 className="btn t"
-                                style={{ flex: 'none', minWidth: 0, height: 34, minHeight: 34, padding: '0 12px', borderRadius: 999, fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap' }}
+                                style={{ flex: 'none', minWidth: 0, height: 34, minHeight: 34, padding: '0 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}
                             >
                                 {showEncrypted ? t('btn.cancel') : (lang === 'ko' ? '암호화' : t('export.btn_encrypted'))}
                             </button>
@@ -166,7 +166,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                                 <Icon icon={Lock} size={15} />
                             </span>
                         </div>
-                        <p className="sub" style={{ margin: 0, fontSize: 11.5 }}>{t('export.password_hint_random')}</p>
+                        <p className="sub" style={{ margin: 0, fontSize: 12 }}>{t('export.password_hint_random')}</p>
                         <button type="button" onClick={handleEncryptedExport} className="btn" style={{ minHeight: 38, height: 38 }}>
                             {t('export.btn_encrypted')}
                         </button>
@@ -176,7 +176,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                                     <b>{t('export.password_title')}</b>
                                     <span className="s" style={{ whiteSpace: 'normal' }}>{t('export.password_desc')}</span>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg)', borderRadius: 12, padding: '8px 10px' }}>
-                                        <span style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: 12.5, wordBreak: 'break-all', userSelect: 'all' }}>
+                                        <span style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: 12, wordBreak: 'break-all', userSelect: 'all' }}>
                                             {generatedPassword}
                                         </span>
                                         <button type="button" onClick={handleCopyPassword} aria-label={t('btn.copy')} className="btn x" style={{ minWidth: 0 }}>
@@ -196,8 +196,8 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                     <div className="data-export-compact-head" style={{ alignItems: 'center' }}>
                         <span className="ic"><Icon icon={RotateCcw} size={18} /></span>
                         <div className="t" style={{ flex: 1, minWidth: 0 }}>
-                            <b style={{ fontSize: 13.5 }}>{t('export.legacy_compat')}</b>
-                            <span className="s" style={{ whiteSpace: 'normal', display: 'block', marginTop: 1, fontSize: 11.5, lineHeight: 1.35 }}>
+                            <b style={{ fontSize: 14 }}>{t('export.legacy_compat')}</b>
+                            <span className="s" style={{ whiteSpace: 'normal', display: 'block', marginTop: 1, fontSize: 12, lineHeight: 1.35 }}>
                                 {lang === 'ko' ? '2.3.0 이전 버전용 JSON 호환 (CSV·PDF 제외)' : t('export.legacy_compat_desc')}
                             </span>
                         </div>
@@ -215,7 +215,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                             <span className="ic p"><SpriteIcon id="db" /></span>
                             <b style={{ fontSize: 14 }}>CSV</b>
                         </div>
-                        <span className="s" style={{ whiteSpace: 'normal', fontSize: 11.5, lineHeight: 1.35, color: 'var(--var)', flex: 1 }}>
+                        <span className="s" style={{ whiteSpace: 'normal', fontSize: 12, lineHeight: 1.35, color: 'var(--var)', flex: 1 }}>
                             {lang === 'ko' ? 'Excel 스프레드시트' : t('export.csv_desc')}
                         </span>
                         <button type="button" onClick={handleCsvExport} className="btn t">
@@ -227,7 +227,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                             <span className="ic p"><SpriteIcon id="note" /></span>
                             <b style={{ fontSize: 14 }}>PDF</b>
                         </div>
-                        <span className="s" style={{ whiteSpace: 'normal', fontSize: 11.5, lineHeight: 1.35, color: 'var(--var)', flex: 1 }}>
+                        <span className="s" style={{ whiteSpace: 'normal', fontSize: 12, lineHeight: 1.35, color: 'var(--var)', flex: 1 }}>
                             {lang === 'ko' ? '서식 보고서 문서' : t('export.pdf_desc')}
                         </span>
                         <button
@@ -315,7 +315,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                             <div className="li" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8, cursor: 'default' }}>
                                 <b>{t('export.password_title')}</b>
                                 <span className="s" style={{ whiteSpace: 'normal' }}>{t('export.password_desc')}</span>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg)', borderRadius: 14, padding: '10px 12px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg)', borderRadius: 16, padding: '10px 12px' }}>
                                     <span style={{ flex: 1, fontFamily: 'ui-monospace, monospace', fontSize: 13, wordBreak: 'break-all', userSelect: 'all' }}>
                                         {generatedPassword}
                                     </span>

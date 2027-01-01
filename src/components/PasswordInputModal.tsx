@@ -62,7 +62,7 @@ const PasswordInputModal = ({ isOpen, onClose, onConfirm, title, description, er
                         onKeyDown={e => { if (e.key === 'Enter') submit(); }}
                         placeholder={t('auth.password')}
                         autoComplete="current-password"
-                        style={{ fontSize: 15 }}
+                        style={{ fontSize: 16 }}
                     />
                 </div>
                 {error && (

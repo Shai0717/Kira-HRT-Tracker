@@ -707,7 +707,7 @@ const Home: React.FC<HomeProps> = ({
                         >
                             <Icon icon={AlertTriangle} weight="Filled" size={18} />
                         </span>
-                        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: 'inherit', opacity: 0.95, whiteSpace: 'pre-line' }}>
+                        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'inherit', opacity: 0.95, whiteSpace: 'pre-line' }}>
                             {t('import.suspect_sheet_body').replace('{n}', String(suspiciousOralE2.length))}
                         </p>
                     </div>
@@ -775,11 +775,11 @@ const Home: React.FC<HomeProps> = ({
                                 </div>
                                 <div style={{ display: 'flex', gap: 16, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                                     <div>
-                                        <div style={{ fontSize: 11.5, opacity: 0.78 }}>{t('cal.labs')}</div>
+                                        <div style={{ fontSize: 12, opacity: 0.78 }}>{t('cal.labs')}</div>
                                         <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>{calibration.n}</div>
                                     </div>
                                     <div>
-                                        <div style={{ fontSize: 11.5, opacity: 0.78 }}>{t('cal.fit')}</div>
+                                        <div style={{ fontSize: 12, opacity: 0.78 }}>{t('cal.fit')}</div>
                                         <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>
                                             {calibration.fitErrPct === null ? '—' : `±${calibration.fitErrPct.toFixed(0)}%`}
                                         </div>
@@ -895,7 +895,7 @@ const Home: React.FC<HomeProps> = ({
                         width: '100%',
                         padding: '10px 14px 10px 12px',
                         marginBottom: 10,
-                        borderRadius: 22,
+                        borderRadius: 20,
                         border: '1px solid color-mix(in srgb, var(--warn) 20%, transparent)',
                         background: 'var(--warnc)',
                         color: 'var(--warn)',

@@ -452,11 +452,11 @@ const History: React.FC<HistoryProps> = ({
     }, [onToolbarChange]);
 
     const summaryCard = (
-        <div className="card history-floating-dock-card" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '12px 14px', borderRadius: 24 }}>
+        <div className="card history-floating-dock-card" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '12px 14px', borderRadius: 28 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
                     <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
-                        {stats.total} <small style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--var)' }}>{t('timeline.records')}</small>
+                        {stats.total} <small style={{ fontSize: 14, fontWeight: 600, color: 'var(--var)' }}>{t('timeline.records')}</small>
                     </div>
                     {selectMode && (
                         <span
@@ -549,6 +549,8 @@ const History: React.FC<HistoryProps> = ({
                 )}
             </FullScreenSheet>
 
+            {isDesktop ? <h1>{t('nav.history')}</h1> : null}
+
             <div className="d-grid records-grid">
                 <div className="d-col history-side-panel">
                     {isDesktop && (
@@ -620,7 +622,7 @@ const History: React.FC<HistoryProps> = ({
                         </div>
                         <div style={{ fontSize: 36, fontWeight: 800, lineHeight: 1, display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
                             <span className="tabular-nums">{rangeLabel || filter !== 'all' ? allEvents.length : stats.total}</span>
-                            <small style={{ fontSize: 15, fontWeight: 600, color: 'var(--var)' }}>
+                            <small style={{ fontSize: 16, fontWeight: 600, color: 'var(--var)' }}>
                                 {rangeLabel || filter !== 'all'
                                     ? `/ ${stats.total} ${t('timeline.records')}`
                                     : t('timeline.records')}
