@@ -6,29 +6,78 @@
  * exercising account sync and MCP against a local database; it is not a
  * production configuration and must not be exposed.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-const DIR = './.pgdata-local-test';
+// Keep the local cluster outside OneDrive and under an ASCII path: Korean
+// Windows paths (e.g. "바탕 화면") contain CP949 bytes like 0xb9 that break
+// Postgres initdb post-bootstrap initialization when server encoding is UTF8.
+const DIR = process.env.LOCAL_PGDATA_DIR || join(tmpdir(), 'kira-hrt-pgdata-local-test');
 const DB_PORT = 55480;
 const DB = 'hrt_local';
 const INPUT = 'local-test';
 
-const EmbeddedPostgres = (await import('embedded-postgres')).default;
-const instance = new EmbeddedPostgres({
-    databaseDir: DIR,
-    user: 'postgres',
-    password: 'postgres',
-    port: DB_PORT,
-    persistent: true,
-});
+const asciiWinBin = join(process.cwd(), 'node_modules', '@embedded-postgres', 'windows-x64', 'native', 'bin');
+const useAsciiWinBin =
+    process.platform === 'win32'
+    && /^[\x00-\x7F]*$/.test(asciiWinBin)
+    && existsSync(join(asciiWinBin, 'initdb.exe'))
+    && existsSync(join(asciiWinBin, 'pg_ctl.exe'));
 
-if (!existsSync(DIR)) {
-    await instance.initialise();
-    await instance.start();
-    await instance.createDatabase(DB);
+let stopDb = async () => undefined;
+
+if (useAsciiWinBin) {
+    const initdbExe = join(asciiWinBin, 'initdb.exe');
+    const pgCtlExe = join(asciiWinBin, 'pg_ctl.exe');
+    const logFile = join(tmpdir(), 'kira-hrt-pgdata-local-test.log');
+    if (!existsSync(DIR)) {
+        mkdirSync(DIR, { recursive: true });
+        execFileSync(initdbExe, ['-D', DIR, '-U', 'postgres', '--encoding=UTF8', '--locale=C'], {
+            stdio: 'inherit',
+        });
+    }
+    execFileSync(pgCtlExe, ['-D', DIR, '-l', logFile, '-o', `-p ${DB_PORT} -h 127.0.0.1`, '-w', 'start'], {
+        stdio: 'inherit',
+    });
+    const pgMod = await import('pg');
+    const Client = pgMod.default?.Client ?? pgMod.Client;
+    const admin = new Client({ connectionString: `postgres://postgres:postgres@127.0.0.1:${DB_PORT}/postgres` });
+    await admin.connect();
+    const exists = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [DB]);
+    if (exists.rowCount === 0) {
+        await admin.query(`CREATE DATABASE "${DB}"`);
+    }
+    await admin.end();
+    stopDb = async () => {
+        try {
+            execFileSync(pgCtlExe, ['-D', DIR, '-m', 'fast', 'stop'], { stdio: 'ignore' });
+        } catch {
+            // ignore if already stopped
+        }
+    };
 } else {
-    await instance.start();
+    const EmbeddedPostgres = (await import('embedded-postgres')).default;
+    const instance = new EmbeddedPostgres({
+        databaseDir: DIR,
+        user: 'postgres',
+        password: 'postgres',
+        port: DB_PORT,
+        persistent: true,
+        initdbFlags: ['--encoding=UTF8', '--locale=C'],
+    });
+    if (!existsSync(DIR)) {
+        await instance.initialise();
+        await instance.start();
+        await instance.createDatabase(DB);
+    } else {
+        await instance.start();
+    }
+    stopDb = async () => {
+        await instance.stop().catch(() => undefined);
+    };
 }
 
 process.env.NODE_ENV = 'development';
@@ -89,7 +138,7 @@ process.stdout.write(`hrt-local: database ${DB} on ${DB_PORT}, data ${DIR}\n`);
 process.stdout.write(`hrt-local: test account prefix ${INPUT}\n`);
 
 const stop = async () => {
-    await instance.stop().catch(() => undefined);
+    await stopDb().catch(() => undefined);
     process.exit(0);
 };
 process.on('SIGINT', stop);
