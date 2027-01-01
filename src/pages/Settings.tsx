@@ -835,8 +835,11 @@ const Settings: React.FC<SettingsProps> = ({
                 />
             )}
             <SegmentedListItem
-                icon={Gauge}
+                icon={Settings2}
                 title={t('settings.pk_params')}
+                subtitle={pkParams
+                    ? t('pk.customized')
+                    : (lang === 'ko' ? '기본 모델 값 사용 중' : 'Using default model values')}
                 trailing={
                     <>
                         {pkParams && (
