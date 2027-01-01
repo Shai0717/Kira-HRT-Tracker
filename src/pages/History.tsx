@@ -1,6 +1,7 @@
 import { useDeviceTimeZone } from '../hooks/useDeviceTimeZone';
 import { addCalendarDays, doseDayKeyIn, isDoseDayNextCalendarDay, recordInstant } from '../../shared/timezone';
 import React, { useState, useEffect } from 'react';
+import { v4 as uuidv4 } from 'uuid';
 import { createPortal } from 'react-dom';
 import { GroupedVirtuoso } from 'react-virtuoso';
 import Icon from '../components/Icon';
@@ -580,7 +581,7 @@ const History: React.FC<HistoryProps> = ({
                                                 type="button"
                                                 className="history-template-item tap"
                                                 onClick={() => {
-                                                    const ev = templateToEvent(template, crypto.randomUUID(), Date.now() / 3600000);
+                                                    const ev = templateToEvent(template, uuidv4(), Date.now() / 3600000);
                                                     onSaveEvent(ev);
                                                 }}
                                             >

@@ -3,6 +3,7 @@ import { reportDeviceTimezone } from './services/coreSync';
 import { migrateLocalPlanAnchors } from './utils/medPlan/medPlan';
 import { deviceTimeContext } from '../shared/timezone';
 import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
+import { v4 as uuidv4 } from 'uuid';
 import { SvgDefs } from './ui/SvgDefs';
 import { PrototypeShell, type ShellFab } from './ui/PrototypeShell';
 import { useViewportMode } from './ui/useViewportMode';
@@ -942,7 +943,7 @@ const AppContent = () => {
     );
 
     const logQuickPanelTemplate = useCallback((template: DoseTemplate) => {
-        const event = templateToEvent(template, crypto.randomUUID(), Date.now() / 3600000);
+        const event = templateToEvent(template, uuidv4(), Date.now() / 3600000);
         const plan = quickPlanEntries.find(entry => entry.id === template.id);
         if (plan) event.medPlanId = plan.medPlanId;
         addEvent(event);
@@ -989,7 +990,7 @@ const AppContent = () => {
         });
     }, [lang]);
     const removeQuickPatch = useCallback((patch: DoseEvent) => {
-        addEvent(patchRemovalEvent(patch, crypto.randomUUID(), currentTime.getTime() / 3_600_000));
+        addEvent(patchRemovalEvent(patch, uuidv4(), currentTime.getTime() / 3_600_000));
     }, [addEvent, currentTime]);
     const elapsedQuickPatch = useCallback((patch: DoseEvent) => {
         const elapsedHours = Math.max(0, Math.floor(currentTime.getTime() / 3_600_000 - patch.timeH));
