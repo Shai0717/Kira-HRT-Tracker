@@ -389,8 +389,23 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                 </div>
             )}
 
-            <div className="lab" style={embedded ? { margin: '2px 0 -2px' } : undefined}>{t('settings.home_layout')}</div>
-            <SegmentedList label={t('settings.home_layout')}>
+            {embedded ? (
+                <div className="appearance-home-layout-head">
+                    <div className="lab" style={{ margin: 0 }}>{t('settings.home_layout')}</div>
+                    <div className="appearance-chart-style-inline">
+                        <span className="appearance-chart-style-label">{t('settings.chart_style')}</span>
+                        <ConnectedButtonGroup
+                            options={CHART_STYLES.map(s => ({ value: s, label: t(`settings.chart_style.${s}`) }))}
+                            value={chartStyle}
+                            onChange={setChartStyle}
+                            label={t('settings.chart_style')}
+                        />
+                    </div>
+                </div>
+            ) : (
+                <div className="lab">{t('settings.home_layout')}</div>
+            )}
+            <SegmentedList label={t('settings.home_layout')} className={embedded ? 'appearance-home-layout-list' : undefined}>
                 {homeLayoutOptions.map(option => (
                     <div className="li" key={option.label} style={{ cursor: 'default' }}>
                         <div className="t">
@@ -399,19 +414,6 @@ const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
                         <Switch checked={option.checked} onChange={option.onChange} label={option.label} />
                     </div>
                 ))}
-                {embedded && (
-                    <div className="li" style={{ cursor: 'default', gap: 10 }}>
-                        <div className="t">
-                            <b>{t('settings.chart_style')}</b>
-                        </div>
-                        <ConnectedButtonGroup
-                            options={CHART_STYLES.map(s => ({ value: s, label: t(`settings.chart_style.${s}`) }))}
-                            value={chartStyle}
-                            onChange={setChartStyle}
-                            label={t('settings.chart_style')}
-                        />
-                    </div>
-                )}
             </SegmentedList>
 
             {!embedded && (
