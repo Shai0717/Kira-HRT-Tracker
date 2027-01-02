@@ -4401,7 +4401,55 @@ body.desktop #p4 > .d-grid {
     .sheet:has(.pk-modal-body) .pk-embedded-actions {
         padding-top: 4px;
     }
+    .sheet:has(.reminders-panel) {
+        width: min(820px, calc(100vw - 24px)) !important;
+        max-width: min(820px, calc(100vw - 24px)) !important;
+        max-height: calc(100dvh - 28px) !important;
+        padding: 10px 16px 8px !important;
     }
+    .sheet:has(.reminders-panel) .reminders-panel {
+        gap: 8px !important;
+    }
+    .sheet:has(.reminders-panel) .reminders-panel .lab {
+        margin: 0 2px 3px !important;
+        font-size: 12.5px !important;
+    }
+    .sheet:has(.reminders-panel) .reminders-panel .list {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+    }
+    .sheet:has(.reminders-panel) .reminders-panel .list > .li {
+        min-height: 44px !important;
+        padding: 5px 10px !important;
+        border-radius: 14px !important;
+        gap: 8px !important;
+    }
+    .sheet:has(.reminders-panel) .reminders-panel .list > .li .num-pill {
+        width: 58px !important;
+        height: 30px !important;
+        font-size: 14px !important;
+        border-radius: 10px !important;
+        flex-shrink: 0;
+    }
+    .sheet:has(.reminders-panel) .reminders-bottom-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+        gap: 8px;
+        align-items: end;
+    }
+    .sheet:has(.reminders-panel) .reminders-bottom-row .list {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .sheet:has(.reminders-panel) .reminders-panel .tile.b {
+        min-height: 0 !important;
+        padding: 10px 14px !important;
+    }
+}
+.reminders-bottom-row {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
 .sheet:has(.pk-modal-body) .data-modal-head--split {
     display: flex;
     flex-direction: column;

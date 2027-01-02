@@ -1365,7 +1365,7 @@ const Settings: React.FC<SettingsProps> = ({
             : '';
 
         return (
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-6 reminders-panel">
                 {/* Leaf tile: the one suggestion on this page that is a state, not
                     a control, so it keeps the press shape without a click target. */}
                 {/* The tile is a *state* — the next re-check that is due. With
@@ -1416,23 +1416,25 @@ const Settings: React.FC<SettingsProps> = ({
                         {intervalRow(t('settings.reminders.after'), 'potassiumMonths')}
                     </>
                 ))}
-                {!isFtm && intervalGroup(t('settings.reminders.estradiol'), (
-                    intervalRow(t('settings.reminders.interval'), 'estradiolMonths')
-                ))}
+                <div className="reminders-bottom-row">
+                    {!isFtm && intervalGroup(t('settings.reminders.estradiol'), (
+                        intervalRow(t('settings.reminders.interval'), 'estradiolMonths')
+                    ))}
 
-                {/* Reset, as a row in its own list so it reads as one of this
-                    page's controls rather than a floating button. Disabled while
-                    every interval already matches the default — the same
-                    nothing-to-do state the data group's clear button uses. */}
-                <SegmentedList>
-                    <SegmentedListItem
-                        icon={RotateCcw}
-                        title={t('settings.reminders.reset')}
-                        subtitle={t('settings.reminders.reset_desc')}
-                        disabled={!recheckIntervalsCustomized(recheckIntervals)}
-                        onClick={() => setRecheckIntervals({ ...DEFAULT_RECHECK_INTERVALS })}
-                    />
-                </SegmentedList>
+                    {/* Reset, as a row in its own list so it reads as one of this
+                        page's controls rather than a floating button. Disabled while
+                        every interval already matches the default — the same
+                        nothing-to-do state the data group's clear button uses. */}
+                    <SegmentedList>
+                        <SegmentedListItem
+                            icon={RotateCcw}
+                            title={t('settings.reminders.reset')}
+                            subtitle={t('settings.reminders.reset_desc')}
+                            disabled={!recheckIntervalsCustomized(recheckIntervals)}
+                            onClick={() => setRecheckIntervals({ ...DEFAULT_RECHECK_INTERVALS })}
+                        />
+                    </SegmentedList>
+                </div>
             </div>
         );
     };
