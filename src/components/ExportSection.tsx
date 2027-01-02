@@ -90,7 +90,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
 
     if (compact) {
         return (
-            <div className="d-col" style={{ gap: 8 }}>
+            <div className="d-col data-export-compact-root" style={{ gap: 8 }}>
                 <div className="data-export-compact-card">
                     <div className="data-export-compact-head">
                         <span className="ic p"><SpriteIcon id="db" /></span>
@@ -123,8 +123,8 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                 </div>
 
                 {onQuickExport && (
-                    <div className="data-export-compact-card" style={{ gap: 6 }}>
-                        <div className="data-export-compact-head" style={{ alignItems: 'center' }}>
+                    <div className="data-export-compact-card data-export-encrypt-card">
+                        <div className="data-export-compact-head">
                             <span className="ic p"><SpriteIcon id="shield" /></span>
                             <div className="t" style={{ flex: 1, minWidth: 0 }}>
                                 <b>{`JSON (${t('export.encrypt_label')})`}</b>
@@ -132,11 +132,12 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
                                     {lang === 'ko' ? '비밀번호로 보호해 백업합니다.' : t('export.encrypt_ask_desc')}
                                 </span>
                             </div>
+                        </div>
+                        <div className="data-export-compact-actions data-export-compact-actions--single">
                             <button
                                 type="button"
                                 onClick={() => { setShowEncrypted(v => !v); setGeneratedPassword(null); }}
                                 className="btn t"
-                                style={{ flex: 'none', minWidth: 0, height: 34, minHeight: 34, padding: '0 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}
                             >
                                 {showEncrypted ? t('btn.cancel') : (lang === 'ko' ? '암호화' : t('export.btn_encrypted'))}
                             </button>

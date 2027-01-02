@@ -1844,7 +1844,7 @@ const AppContent = () => {
                 hideCloseButton
                 hideHandle
             >
-                <div className="data-modal-body">
+                <div className="data-modal-body data-mgmt-modal-body">
                     <div className="data-modal-head">
                         <h2 className="data-modal-title">{lang === 'ko' ? '데이터 관리' : 'Data management'}</h2>
                         <button

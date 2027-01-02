@@ -305,7 +305,7 @@ const ImportSection: React.FC<ImportSectionProps> = ({
     }
 
     return (
-        <div className="d-col" style={{ gap: 12 }}>
+        <div className="d-col data-import-root" style={{ gap: 12 }}>
             <p className="sub">{t('import.merge_note')}</p>
             <SegmentedList>
                 <div className="li" style={{ cursor: 'default' }}>

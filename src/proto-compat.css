@@ -1896,6 +1896,131 @@ body:not(.desktop) .sheet:has(.data-modal-body) {
     font-weight: 700;
     white-space: nowrap;
 }
+@media (max-height: 520px) {
+    .sheet:has(.data-mgmt-modal-body) {
+        width: min(780px, calc(100vw - 24px)) !important;
+        max-width: min(780px, calc(100vw - 24px)) !important;
+        max-height: calc(100dvh - 28px) !important;
+        padding: 10px 14px 8px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-modal-body {
+        gap: 6px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-modal-scroll {
+        overflow-y: auto !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-root {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        align-items: stretch;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-root > .card,
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-root > .data-export-compact-grid {
+        grid-column: 1 / -1;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-root > .data-export-compact-card:has(.sw),
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-root > .data-export-compact-card:has([role="switch"]) {
+        grid-column: 1 / -1;
+        padding: 6px 10px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-card {
+        padding: 8px 10px !important;
+        gap: 6px !important;
+        border-radius: 14px !important;
+        justify-content: space-between;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-head {
+        gap: 8px !important;
+        align-items: center !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-head .ic {
+        width: 24px !important;
+        height: 24px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-head b {
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-head .s {
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        word-break: keep-all;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-actions--single {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-grid {
+        gap: 6px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-tile {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 7px 10px !important;
+        gap: 8px !important;
+        border-radius: 14px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-tile .ic {
+        width: 24px !important;
+        height: 24px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-tile b {
+        font-size: 13px !important;
+        white-space: nowrap;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-tile .s {
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-actions .btn,
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-tile .btn {
+        height: 28px !important;
+        min-height: 28px !important;
+        font-size: 11.5px !important;
+        padding: 0 12px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-export-compact-tile .btn {
+        width: auto !important;
+        flex: none !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-import-root {
+        gap: 8px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-import-root > .sub {
+        margin: 0 !important;
+        font-size: 12px !important;
+        line-height: 1.3 !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-import-root textarea.fld {
+        height: 88px !important;
+        padding: 10px 12px !important;
+        font-size: 12px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-import-root .card {
+        padding: 10px 12px !important;
+        gap: 8px !important;
+        border-radius: 14px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-modal-footer {
+        justify-content: space-between !important;
+        padding-top: 4px !important;
+        gap: 8px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-modal-tabs {
+        flex: none !important;
+        width: min(260px, 55%) !important;
+        height: 32px !important;
+    }
+    .sheet:has(.data-mgmt-modal-body) .data-modal-tabs > button {
+        height: 28px !important;
+        min-height: 28px !important;
+        font-size: 12.5px !important;
+    }
+}
 .data-modal-scroll {
     flex: 1;
     min-height: 0;
