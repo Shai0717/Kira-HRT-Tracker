@@ -3899,6 +3899,194 @@ body.desktop #p4 > .d-grid {
         padding: 0 18px !important;
         font-size: 13px !important;
     }
+    body.desktop .sheet:has(.data-modal-body .calib-panel),
+    .sheet:has(.data-modal-body .calib-panel) {
+        width: min(860px, calc(100vw - 20px)) !important;
+        max-width: 860px !important;
+        padding: 12px 18px 8px !important;
+    }
+    .sheet:has(.data-modal-body .calib-panel) .data-modal-scroll {
+        overflow-y: visible !important;
+        padding-top: 2px !important;
+    }
+    .calib-panel {
+        gap: 8px !important;
+    }
+    .calib-anim {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100% !important;
+        gap: 4px !important;
+    }
+    .calib-legend {
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+        gap: 12px !important;
+    }
+    .calib-card {
+        flex: 1 1 auto !important;
+        justify-content: space-between !important;
+        padding: 10px 12px 8px !important;
+        gap: 6px !important;
+        border-radius: 16px !important;
+    }
+    .calib-cap {
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+    }
+    .calib-controls-row {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 7px !important;
+    }
+    .calib-controls-row > [role="group"],
+    .calib-controls-row > .cg {
+        width: 100% !important;
+        display: flex !important;
+    }
+    .calib-controls-row > [role="group"] > button,
+    .calib-controls-row > .cg > button {
+        flex: 1 1 auto !important;
+    }
+    .calib-controls-row button {
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 10px !important;
+        font-size: 12.5px !important;
+        white-space: nowrap !important;
+    }
+    .calib-top-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .calib-top-grid--split {
+        display: grid !important;
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr) !important;
+        gap: 14px !important;
+        align-items: stretch !important;
+    }
+    .calib-anim-col {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    .calib-controls-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: center !important;
+        gap: 7px !important;
+        min-width: 0;
+    }
+    .calib-history-inline {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        padding: 5px 12px !important;
+        border-radius: 14px !important;
+        background: var(--sch) !important;
+    }
+    .calib-history-label {
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        color: var(--on) !important;
+        white-space: nowrap !important;
+    }
+    .sheet:has(.data-modal-body) .calib-panel .list {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+    }
+    .sheet:has(.data-modal-body) .calib-panel .list > .li {
+        min-height: 42px !important;
+        padding: 5px 12px !important;
+    }
+    .calib-hero-card {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: center !important;
+        width: 100% !important;
+        max-width: none !important;
+        gap: 4px !important;
+        min-height: 0 !important;
+        padding: 10px 14px !important;
+        margin-inline: 0 !important;
+        border-radius: 16px !important;
+    }
+    .calib-hero-card .deco {
+        display: none !important;
+    }
+    .calib-hero-card > div:first-of-type {
+        justify-content: space-between !important;
+        width: 100% !important;
+    }
+    .calib-hero-card .l {
+        font-size: 12px !important;
+    }
+    .calib-hero-card .chip {
+        padding: 2px 9px !important;
+        font-size: 11px !important;
+    }
+    .calib-hero-card .row2 {
+        margin-top: 2px !important;
+        align-items: flex-end !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        width: 100% !important;
+    }
+    .calib-hero-card .n {
+        font-size: 26px !important;
+        line-height: 1 !important;
+    }
+    .calib-hero-card .row2 > div:last-child {
+        display: flex !important;
+        align-items: flex-end !important;
+        gap: 14px !important;
+    }
+    .calib-hero-card .row2 > div:last-child > div {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        gap: 1px !important;
+    }
+    .calib-hero-card .row2 > div:last-child > div > div:first-child {
+        font-size: 11px !important;
+    }
+    .calib-hero-card .row2 > div:last-child > div > div:last-child {
+        font-size: 15px !important;
+    }
+}
+.calib-top-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.calib-controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.calib-controls-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.calib-history-inline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: var(--sch);
+}
+.calib-history-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--on);
 }
 body.desktop .phone:not(.home-shell) {
     grid-template-columns: minmax(0, 1fr) !important;

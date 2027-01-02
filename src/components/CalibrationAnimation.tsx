@@ -207,7 +207,9 @@ export function CalibrationAnimation({
         ): void => {
             // No in-canvas title any more, so the plot starts near the top; the
             // face keeps its corner.
-            geo = { ml: 16, mr: 12, mt: 26, mb: 20, w: W - 16 - 12 - 6, h: H - 26 - 20 };
+            const mt = H <= 125 ? 20 : 26;
+            const mb = H <= 125 ? 14 : 20;
+            geo = { ml: 16, mr: 12, mt, mb, w: W - 16 - 12 - 6, h: H - mt - mb };
             stroke(c, [[geo.ml, geo.mt - 8], [geo.ml, geo.mt + geo.h], [geo.ml + geo.w + 6, geo.mt + geo.h]], C.ink, 2.4, 1, 1);
             for (let j = 0; j * P <= DAYS; j++) {
                 stroke(c, [[X(j * P), geo.mt + geo.h], [X(j * P), geo.mt + geo.h - 7]], C.mut, 2, 1, 0.6);
@@ -396,7 +398,8 @@ export function CalibrationAnimation({
                 const w = Math.max(1, parent.clientWidth - 16);
                 // Short and wide: the panel is a diagram, not the page's main
                 // chart, and at 0.74 it pushed the fit summary off screen.
-                const h = Math.round(Math.min(w * 0.5, 190));
+                const maxH = window.innerHeight <= 520 ? 196 : 190;
+                const h = Math.round(Math.min(w * (window.innerHeight <= 520 ? 0.54 : 0.5), maxH));
                 cv.width = w * dpr;
                 cv.height = h * dpr;
                 cv.style.height = `${h}px`;

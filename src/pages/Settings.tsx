@@ -1099,68 +1099,115 @@ const Settings: React.FC<SettingsProps> = ({
     // history window re-draws the fitted curve above the choices, so the
     // difference between EKF and OU-Kalman is seen rather than read.
     const renderCalibPanel = (): React.ReactNode => (
-        <div className="flex flex-col gap-3">
+        <div className="calib-panel flex flex-col gap-3">
             {/* The animation is per-algorithm, and "关闭" has nothing to draw: no
                 estimator means no fitted curve, so the card is not rendered at all.
                 The key carries the history mode too, so flipping 前向/回顾 replays
                 the sweep instead of silently leaving the old picture up. */}
-            {calibrationMethod !== 'off' && (
-                <CalibrationAnimation
-                    key={`${calibrationReplay}:${calibrationHistoryMode}`}
-                    method={calibrationMethod}
-                    history={calibrationHistoryMode}
-                />
-            )}
-
-            <ConnectedButtonGroup
-                options={CALIBRATION_METHODS.map(m => ({ value: m, label: t(`cal.${m}`) }))}
-                value={calibrationMethod}
-                onChange={(next) => {
-                    setCalibrationMethod(next);
-                    setCalibrationReplay(n => n + 1);
-                }}
-                label={t('cal.method')}
-            />
-
-            {calibrationMethod !== 'off' && (
-                <SegmentedList>
-                    <div className="li" style={{ cursor: 'default', gap: 10 }}>
-                        <div className="t">
-                            <b>{t('cal.history')}</b>
-                        </div>
-                        <ConnectedButtonGroup
-                            options={CALIBRATION_HISTORY_MODES.map(m => ({ value: m, label: t(`cal.${m}`) }))}
-                            value={calibrationHistoryMode}
-                            onChange={(next) => {
-                                setCalibrationHistoryMode(next);
-                                setCalibrationReplay(n => n + 1);
-                            }}
-                            label={t('cal.history')}
+            <div className={calibrationMethod !== 'off' ? 'calib-top-grid calib-top-grid--split' : 'calib-top-grid'}>
+                {calibrationMethod !== 'off' && (
+                    <div className="calib-anim-col">
+                        <CalibrationAnimation
+                            key={`${calibrationReplay}:${calibrationHistoryMode}`}
+                            method={calibrationMethod}
+                            history={calibrationHistoryMode}
                         />
                     </div>
-                </SegmentedList>
-            )}
+                )}
 
-            {calibrationMethod !== 'off' && mode === 'transfem' && (
-                <SegmentedList>
-                    <div className="li" style={{ cursor: 'pointer' }} onClick={() => handleToggleRouteIsolation(!routeIsoUi)}>
-                        <span className="ic p" aria-hidden="true">
-                            <Icon icon={TestTube2} size={20} />
-                        </span>
-                        <div className="t">
-                            <b>{t('cal.route_isolation')}</b>
-                            <span className="s" style={{ whiteSpace: 'normal' }}>{t('cal.route_isolation_desc')}</span>
-                        </div>
-                        <div onClick={(e) => e.stopPropagation()}>
-                            <Switch
-                                checked={routeIsoUi}
-                                onChange={handleToggleRouteIsolation}
-                                label={t('cal.route_isolation')}
-                            />
-                        </div>
+                <div className="calib-controls-col">
+                    <div className="calib-controls-row">
+                        <ConnectedButtonGroup
+                            options={CALIBRATION_METHODS.map(m => ({ value: m, label: t(`cal.${m}`) }))}
+                            value={calibrationMethod}
+                            onChange={(next) => {
+                                setCalibrationMethod(next);
+                                setCalibrationReplay(n => n + 1);
+                            }}
+                            label={t('cal.method')}
+                        />
+
+                        {calibrationMethod !== 'off' && (
+                            <div className="calib-history-inline">
+                                <span className="calib-history-label">{t('cal.history')}</span>
+                                <ConnectedButtonGroup
+                                    options={CALIBRATION_HISTORY_MODES.map(m => ({ value: m, label: t(`cal.${m}`) }))}
+                                    value={calibrationHistoryMode}
+                                    onChange={(next) => {
+                                        setCalibrationHistoryMode(next);
+                                        setCalibrationReplay(n => n + 1);
+                                    }}
+                                    label={t('cal.history')}
+                                />
+                            </div>
+                        )}
                     </div>
-                </SegmentedList>
-            )}
+
+                    {calibrationMethod !== 'off' && mode === 'transfem' && (
+                        <SegmentedList>
+                            <div className="li" style={{ cursor: 'pointer' }} onClick={() => handleToggleRouteIsolation(!routeIsoUi)}>
+                                <span className="ic p" aria-hidden="true">
+                                    <Icon icon={TestTube2} size={20} />
+                                </span>
+                                <div className="t">
+                                    <b>{t('cal.route_isolation')}</b>
+                                    <span className="s" style={{ whiteSpace: 'normal' }}>{t('cal.route_isolation_desc')}</span>
+                                </div>
+                                <div onClick={(e) => e.stopPropagation()}>
+                                    <Switch
+                                        checked={routeIsoUi}
+                                        onChange={handleToggleRouteIsolation}
+                                        label={t('cal.route_isolation')}
+                                    />
+                                </div>
+                            </div>
+                        </SegmentedList>
+                    )}
+                    {calibrationMethod !== 'off' && (
+                        <div className="hero calib-hero-card" style={{ borderRadius: 28, minHeight: 112, padding: '18px 20px' }}>
+                            <CookiePolygon size={130} n={8} radius={58} className="deco" style={{ overflow: 'visible' }} />
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, position: 'relative' }}>
+                                <span className="l">{t('cal.current')}</span>
+                                <span
+                                    className="chip"
+                                    style={{
+                                        background: 'color-mix(in srgb, var(--onpric) 14%, transparent)',
+                                        color: 'inherit',
+                                        borderRadius: 999,
+                                        padding: '4px 11px',
+                                        fontSize: 12,
+                                    }}
+                                >
+                                    {t(`cal.${calibrationMethod}`)}
+                                </span>
+                            </div>
+                            <div className="row2" style={{ alignItems: 'flex-end', marginTop: 6 }}>
+                                <div className="n" style={{ fontSize: 42 }}>
+                                    ×{calibration.scale.toFixed(2)}
+                                </div>
+                                <div style={{ display: 'flex', gap: 16, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                                    <div>
+                                        <div style={{ fontSize: 12, opacity: 0.78 }}>{t('cal.labs')}</div>
+                                        <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>{calibration.n}</div>
+                                    </div>
+                                    <div>
+                                        <div style={{ fontSize: 12, opacity: 0.78 }}>{t('cal.fit')}</div>
+                                        <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>
+                                            {calibration.fitErrPct === null ? '—' : `±${calibration.fitErrPct.toFixed(0)}%`}
+                                        </div>
+                                    </div>
+                                    {calibration.kMul !== 1 && (
+                                        <div>
+                                            <div style={{ fontSize: 12, opacity: 0.78 }}>k</div>
+                                            <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>{calibration.kMul.toFixed(2)}×</div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </div>
 
             {calibrationMethod === 'off' ? (
                 <SegmentedList>
@@ -1176,47 +1223,6 @@ const Settings: React.FC<SettingsProps> = ({
                 </SegmentedList>
             ) : (
                 <>
-                    <div className="hero" style={{ borderRadius: 28, minHeight: 112, padding: '18px 20px' }}>
-                        <CookiePolygon size={130} n={8} radius={58} className="deco" style={{ overflow: 'visible' }} />
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, position: 'relative' }}>
-                            <span className="l">{t('cal.current')}</span>
-                            <span
-                                className="chip"
-                                style={{
-                                    background: 'color-mix(in srgb, var(--onpric) 14%, transparent)',
-                                    color: 'inherit',
-                                    borderRadius: 999,
-                                    padding: '4px 11px',
-                                    fontSize: 12,
-                                }}
-                            >
-                                {t(`cal.${calibrationMethod}`)}
-                            </span>
-                        </div>
-                        <div className="row2" style={{ alignItems: 'flex-end', marginTop: 6 }}>
-                            <div className="n" style={{ fontSize: 42 }}>
-                                ×{calibration.scale.toFixed(2)}
-                            </div>
-                            <div style={{ display: 'flex', gap: 16, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                                <div>
-                                    <div style={{ fontSize: 12, opacity: 0.78 }}>{t('cal.labs')}</div>
-                                    <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>{calibration.n}</div>
-                                </div>
-                                <div>
-                                    <div style={{ fontSize: 12, opacity: 0.78 }}>{t('cal.fit')}</div>
-                                    <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>
-                                        {calibration.fitErrPct === null ? '—' : `±${calibration.fitErrPct.toFixed(0)}%`}
-                                    </div>
-                                </div>
-                                {calibration.kMul !== 1 && (
-                                    <div>
-                                        <div style={{ fontSize: 12, opacity: 0.78 }}>k</div>
-                                        <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>{calibration.kMul.toFixed(2)}×</div>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
 
                     {(() => {
                         const candidateRoutes = (calibration.routes && calibration.routes.length > 0
