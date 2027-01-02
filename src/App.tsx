@@ -755,6 +755,7 @@ const AppContent = () => {
     const [quickSettingsCat, setQuickSettingsCat] = useState<'general' | 'algo' | 'reminders' | 'about' | 'storage' | 'aa' | 'dose_day' | null>(null);
     const [quickSettingsSubHeader, setQuickSettingsSubHeader] = useState<{ title: string; onBack: () => void } | null>(null);
     const [quickAppearanceOpen, setQuickAppearanceOpen] = useState(false);
+    const [quickShareOpen, setQuickShareOpen] = useState(false);
     const [quickLanguageOpen, setQuickLanguageOpen] = useState(false);
     const [quickWeightOpen, setQuickWeightOpen] = useState(false);
     const [dataModalTab, setDataModalTab] = useState<'export' | 'import'>('export');
@@ -1038,7 +1039,7 @@ const AppContent = () => {
         }
         if (action === 'share') {
             if (!coreSession.token) { setIsCoreAuthOpen(true); return; }
-            handleViewChange('share');
+            setQuickShareOpen(true);
             return;
         }
         if (action === 'import') {
@@ -1475,7 +1476,10 @@ const AppContent = () => {
                             theme={theme}
                             onNavigateToHistory={() => handleViewChange('history')}
                             onNavigateToLab={() => handleViewChange('lab')}
-                            onNavigateToShare={() => handleViewChange('share')}
+                            onNavigateToShare={() => {
+                                if (!coreSession.token) { setIsCoreAuthOpen(true); return; }
+                                setQuickShareOpen(true);
+                            }}
                             onNavigateToImport={() => openDataModal('import')}
                             userId={coreSession.user?.userId ?? null}
                             /* Same reason as ShareSettings below: the share feature
@@ -2232,6 +2236,45 @@ const AppContent = () => {
                 </div>
             </AdaptiveSheet>
 
+            <AdaptiveSheet
+                open={quickShareOpen && Boolean(coreSession.token)}
+                onClose={() => setQuickShareOpen(false)}
+                ariaLabel={shareCopy.modalTitle}
+                hideCloseButton
+                hideHandle
+                bare
+            >
+                <div className="data-modal-body share-modal-body">
+                    <div className="data-modal-head data-modal-head--split">
+                        <h2 className="data-modal-title">{shareCopy.modalTitle}</h2>
+                        <p className="sub share-page-desc">{shareCopy.modalDescription}</p>
+                    </div>
+                    <div className="data-modal-scroll">
+                        {coreSession.token && (
+                            <ShareSettings
+                                onBack={() => setQuickShareOpen(false)}
+                                authToken={coreSession.token}
+                                mode={mode}
+                                events={events}
+                                simulation={simulation}
+                                calibrationFn={calibrationFn}
+                                calibrationOffsetFn={calibrationOffsetFn}
+                                embedded
+                            />
+                        )}
+                    </div>
+                    <div className="data-modal-footer">
+                        <button
+                            type="button"
+                            className="data-modal-close-btn"
+                            onClick={() => setQuickShareOpen(false)}
+                        >
+                            {t('btn.close')}
+                        </button>
+                    </div>
+                </div>
+            </AdaptiveSheet>
+
             <Snackbar
                 open={quickPanelUndo !== null}
                 message={t('quickadd.done').replace('{name}', quickPanelUndo?.name ?? '')}
@@ -2293,7 +2336,7 @@ const AppContent = () => {
                                 onClick={() => {
                                     closeQuickPanel();
                                     if (!coreSession.token) { setIsCoreAuthOpen(true); return; }
-                                    handleViewChange('share');
+                                    setQuickShareOpen(true);
                                 }}
                             >
                                 <Icon icon={Share2} size={15} />

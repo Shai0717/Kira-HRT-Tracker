@@ -22,6 +22,7 @@ interface ShareSettingsProps {
     simulation: SimulationResult | null;
     calibrationFn: (timeH: number) => number;
     calibrationOffsetFn?: (timeH: number) => number;
+    embedded?: boolean;
 }
 
 const toLocalDateTimeValue = (timestamp: number): string => {
@@ -75,6 +76,7 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
     simulation,
     calibrationFn,
     calibrationOffsetFn,
+    embedded = false,
 }) => {
     const { lang, t } = useTranslation();
     const { showDialog } = useDialog();
@@ -209,13 +211,19 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
     const expiryLabel = expiresAtInput ? formatStamp(new Date(expiresAtInput).getTime(), lang) : '—';
 
     return (
-        <div className="pg on" style={{ maxWidth: 720, width: '100%', margin: '0 auto' }}>
-            <button type="button" className="hback" onClick={onBack}>
-                <SpriteIcon id="chev" />
-                <span className="ht">{copy.modalTitle}</span>
-            </button>
+        <div className={embedded ? 'share-page share-page--embedded' : 'pg on share-page'}>
+            {!embedded && (
+                <div className="share-page-head">
+                    <button type="button" className="hback" onClick={onBack}>
+                        <SpriteIcon id="chev" />
+                        <span className="ht">{copy.modalTitle}</span>
+                    </button>
+                    <p className="sub share-page-desc">{copy.modalDescription}</p>
+                </div>
+            )}
 
-            <p className="sub" style={{ margin: '0 6px 4px' }}>{copy.modalDescription}</p>
+            <div className="share-page-grid">
+                <div className="share-page-main">
 
             {createdShare ? (
                 <div className="list m3e-rise" key={createdShare.id}>
@@ -265,13 +273,14 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                     </div>
                 </div>
             ) : (
-                <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <div className="card" style={{ background: 'var(--sch)', padding: '16px 18px', borderRadius: 28 }}>
-                        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: 'var(--var)' }}>
+                <form onSubmit={handleSubmit} className="share-form">
+                    <div className="card share-note-card">
+                        <p className="share-note-text">
                             {liveEnabled ? copy.liveSnapshotNote : copy.snapshotNote}
                         </p>
                     </div>
 
+                    <div className="share-form-controls">
                     <div className="list">
                         <div className="li" style={{ cursor: 'default' }}>
                             <span className="ic p"><SpriteIcon id="sync" /></span>
@@ -378,9 +387,11 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                     )}
 
                     <div className="hrow" style={{ gap: 10, marginTop: 2 }}>
-                        <button type="button" onClick={onBack} className="btn x" style={{ minWidth: 80 }}>
-                            {t('btn.cancel')}
-                        </button>
+                        {!embedded && (
+                            <button type="button" onClick={onBack} className="btn x" style={{ minWidth: 80 }}>
+                                {t('btn.cancel')}
+                            </button>
+                        )}
                         <button
                             type="submit"
                             disabled={submitting || !events.length || (passwordEnabled && estimatePasswordBits(password) < WEAK_BITS)}
@@ -391,11 +402,14 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                             {submitting ? copy.creating : copy.create}
                         </button>
                     </div>
+                    </div>
                 </form>
             )}
+                </div>
 
-            <div className="lab" style={{ marginTop: 18 }}>{copy.manageTitle}</div>
-            <p className="sub" style={{ margin: '0 6px 2px' }}>{copy.manageDescription}</p>
+                <div className="share-page-side">
+                    <div className="lab share-side-lab">{copy.manageTitle}</div>
+                    <p className="sub share-side-desc">{copy.manageDescription}</p>
 
             {sharesLoading ? (
                 <div
@@ -441,6 +455,8 @@ const ShareSettings: React.FC<ShareSettingsProps> = ({
                     ))}
                 </div>
             )}
+                </div>
+            </div>
 
             <TimePage
                 open={isExpiryPickerOpen}
