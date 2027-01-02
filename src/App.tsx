@@ -2284,8 +2284,9 @@ const AppContent = () => {
                 bare
             >
                 <div className="data-modal-body pk-modal-body">
-                    <div className="data-modal-head">
+                    <div className="data-modal-head data-modal-head--split">
                         <h2 className="data-modal-title">{t('pk.title')}</h2>
+                        <span className="pk-head-warn">{t('pk.warn')}</span>
                     </div>
                     <div className="data-modal-scroll">
                         <PKParamsPage
@@ -2295,15 +2296,6 @@ const AppContent = () => {
                             onBack={() => setQuickPKParamsOpen(false)}
                             embedded
                         />
-                    </div>
-                    <div className="data-modal-footer">
-                        <button
-                            type="button"
-                            className="data-modal-close-btn"
-                            onClick={() => setQuickPKParamsOpen(false)}
-                        >
-                            {t('btn.close')}
-                        </button>
                     </div>
                 </div>
             </AdaptiveSheet>

@@ -97,6 +97,7 @@ const PKParamsPage: React.FC<PKParamsPageProps> = ({ pkParams, onSave, onReset, 
         pkParams ? { ...DEFAULT_PK_PARAMS, ...pkParams } : { ...DEFAULT_PK_PARAMS },
     );
     const [openSections, setOpenSections] = useState<Set<SectionKey>>(new Set(['e2_inj']));
+    const [activeSection, setActiveSection] = useState<SectionKey>('e2_inj');
     const [saved, setSaved] = useState(false);
 
     const toggleSection = (key: SectionKey) => {
@@ -139,16 +140,123 @@ const PKParamsPage: React.FC<PKParamsPageProps> = ({ pkParams, onSave, onReset, 
         onSave(next);
     };
 
+    if (embedded) {
+        const currentSection = SECTIONS.find(s => s.key === activeSection) ?? SECTIONS[0];
+        return (
+            <div className="pk-embedded-shell">
+                <div className="pk-embedded-grid">
+                    <div className="pk-embedded-nav" role="tablist" aria-label={t('pk.title')}>
+                        {SECTIONS.map(section => {
+                            const isActive = section.key === currentSection.key;
+                            const hasCustomInSection = section.fields.some(f => isCustomized(f.key));
+                            return (
+                                <button
+                                    key={section.key}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isActive}
+                                    className={`pk-nav-btn${isActive ? ' is-active' : ''}`}
+                                    onClick={() => setActiveSection(section.key)}
+                                >
+                                    <span>{t(section.titleKey)}</span>
+                                    {hasCustomInSection && <span className="pk-nav-dot" aria-hidden="true" />}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div className="pk-embedded-pane" role="tabpanel">
+                        <div className="pk-embedded-meta">
+                            <div>
+                                <b>{t('pk.preset.title')}</b>
+                                <p>{t('pk.preset.desc')}</p>
+                            </div>
+                            {hasAnyCustom && (
+                                <button
+                                    type="button"
+                                    className="btn-tonal"
+                                    onClick={resetToDefault}
+                                    style={{ padding: '4px 10px', fontSize: 11.5, borderRadius: 999, whiteSpace: 'nowrap', flexShrink: 0 }}
+                                >
+                                    {t('action.reset')}
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="pk-embedded-fields">
+                            {currentSection.fields.map(field => {
+                                const defVal = DEFAULT_PK_PARAMS[field.key] as number;
+                                const curVal = draft[field.key] as number;
+                                const changed = isCustomized(field.key);
+                                return (
+                                    <div key={field.key} className="li pk-field-row" style={{ cursor: 'default' }}>
+                                        <div className="t">
+                                            <b>
+                                                {t(field.labelKey)}
+                                                {changed && (
+                                                    <Tooltip label={t('pk.modified')}>
+                                                        <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: 'var(--pri)' }} />
+                                                    </Tooltip>
+                                                )}
+                                            </b>
+                                            <span className="s">{t('pk.default')}: {defVal.toFixed(field.precision)}</span>
+                                        </div>
+                                        <input
+                                            type="number"
+                                            inputMode="decimal"
+                                            min={field.min}
+                                            max={field.max}
+                                            step={field.step}
+                                            value={curVal}
+                                            onChange={e => updateField(field.key, e.target.value, field.min, field.max)}
+                                            className="num-pill tabular-nums"
+                                        />
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="pk-embedded-actions">
+                    <button
+                        type="button"
+                        className="data-modal-close-btn pk-action-btn"
+                        onClick={onBack}
+                    >
+                        {t('btn.close')}
+                    </button>
+                    <div className="pk-embedded-actions-right">
+                        <button
+                            type="button"
+                            onClick={handleReset}
+                            className="btn danger-wide pk-action-btn"
+                        >
+                            <Icon icon={RotateCcw} size={15} />
+                            {t('pk.reset')}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleSave}
+                            className="btn pk-action-btn"
+                        >
+                            <Icon icon={Check} size={15} />
+                            {saved ? t('pk.saved') : t('btn.save')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div
-            className={embedded ? 'pk-page pk-page--embedded' : 'pg on pk-page'}
-            style={embedded ? undefined : { maxWidth: 720, marginInline: 'auto', width: '100%' }}
+            className="pg on pk-page"
+            style={{ maxWidth: 720, marginInline: 'auto', width: '100%' }}
         >
-            {!embedded && (
-                <div className="pk-page-head">
-                    <HeaderBack title={t('pk.title')} onBack={onBack} backLabel={t('core.back')} />
-                </div>
-            )}
+            <div className="pk-page-head">
+                <HeaderBack title={t('pk.title')} onBack={onBack} backLabel={t('core.back')} />
+            </div>
 
             <div className="pk-top-row">
                 {/* 2026 Literature standard baseline - sole authoritative foundation */}
