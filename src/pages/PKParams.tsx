@@ -13,6 +13,7 @@ interface PKParamsPageProps {
     onSave: (params: PKCustomParams) => void;
     onReset: () => void;
     onBack: () => void;
+    embedded?: boolean;
 }
 
 type SectionKey = 'e2_inj' | 'e2_oral_sl' | 'e2_gel' | 'e2_core' | 't_inj' | 't_other';
@@ -88,7 +89,7 @@ const SECTIONS: { key: SectionKey; titleKey: string; fields: FieldDef[] }[] = [
     },
 ];
 
-const PKParamsPage: React.FC<PKParamsPageProps> = ({ pkParams, onSave, onReset, onBack }) => {
+const PKParamsPage: React.FC<PKParamsPageProps> = ({ pkParams, onSave, onReset, onBack, embedded = false }) => {
     const { t } = useTranslation();
     const { showDialog } = useDialog();
 
@@ -139,49 +140,58 @@ const PKParamsPage: React.FC<PKParamsPageProps> = ({ pkParams, onSave, onReset, 
     };
 
     return (
-        <div className="pg on" style={{ maxWidth: 720, marginInline: 'auto', width: '100%' }}>
-            <HeaderBack title={t('pk.title')} onBack={onBack} backLabel={t('core.back')} />
+        <div
+            className={embedded ? 'pk-page pk-page--embedded' : 'pg on pk-page'}
+            style={embedded ? undefined : { maxWidth: 720, marginInline: 'auto', width: '100%' }}
+        >
+            {!embedded && (
+                <div className="pk-page-head">
+                    <HeaderBack title={t('pk.title')} onBack={onBack} backLabel={t('core.back')} />
+                </div>
+            )}
 
-            {/* 2026 Literature standard baseline - sole authoritative foundation */}
-            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-                    <div>
-                        <b style={{ fontSize: 16 }}>{t('pk.preset.title')}</b>
-                        <p className="sub" style={{ margin: '4px 0 0', fontSize: 12, lineHeight: 1.5 }}>
-                            {t('pk.preset.desc')}
-                        </p>
+            <div className="pk-top-row">
+                {/* 2026 Literature standard baseline - sole authoritative foundation */}
+                <div className="card pk-preset-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+                        <div>
+                            <b style={{ fontSize: 15 }}>{t('pk.preset.title')}</b>
+                            <p className="sub" style={{ margin: '3px 0 0', fontSize: 12, lineHeight: 1.4 }}>
+                                {t('pk.preset.desc')}
+                            </p>
+                        </div>
+                        {hasAnyCustom && (
+                            <button
+                                type="button"
+                                className="btn-tonal"
+                                onClick={resetToDefault}
+                                style={{ padding: '5px 12px', fontSize: 12, borderRadius: 14, whiteSpace: 'nowrap', flexShrink: 0 }}
+                            >
+                                {t('action.reset')}
+                            </button>
+                        )}
                     </div>
                     {hasAnyCustom && (
-                        <button
-                            type="button"
-                            className="btn-tonal"
-                            onClick={resetToDefault}
-                            style={{ padding: '6px 14px', fontSize: 12, borderRadius: 16, whiteSpace: 'nowrap', flexShrink: 0 }}
-                        >
-                            {t('action.reset')}
-                        </button>
+                        <p className="sub" style={{ margin: 0, fontSize: 12, color: 'var(--pri)' }}>
+                            {t('pk.preset.custom')}
+                        </p>
                     )}
                 </div>
-                {hasAnyCustom && (
-                    <p className="sub" style={{ margin: 0, fontSize: 12, color: 'var(--pri)' }}>
-                        {t('pk.preset.custom')}
-                    </p>
-                )}
-            </div>
 
-            <div className="card" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'var(--warnc)', color: 'var(--onterc)' }}>
-                <Icon icon={AlertTriangle} size={18} />
-                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{t('pk.warn')}</p>
+                <div className="card pk-warn-card" style={{ display: 'flex', gap: 8, alignItems: 'center', background: 'var(--warnc)', color: 'var(--onterc)' }}>
+                    <Icon icon={AlertTriangle} size={18} />
+                    <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.4 }}>{t('pk.warn')}</p>
+                </div>
             </div>
 
             {SECTIONS.map(section => {
                 const open = openSections.has(section.key);
                 return (
-                    <div key={section.key} className="list">
+                    <div key={section.key} className="list pk-section-list">
                         <button
                             type="button"
                             onClick={() => toggleSection(section.key)}
-                            className="li"
+                            className="li pk-section-toggle"
                             style={{ width: '100%', border: 0, font: 'inherit', color: 'inherit', textAlign: 'left' }}
                             aria-expanded={open}
                         >
@@ -189,49 +199,55 @@ const PKParamsPage: React.FC<PKParamsPageProps> = ({ pkParams, onSave, onReset, 
                             <SpriteIcon id="down" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .28s cubic-bezier(.3,1.7,.5,1)' }} />
                         </button>
 
-                        {open && section.fields.map(field => {
-                            const defVal = DEFAULT_PK_PARAMS[field.key] as number;
-                            const curVal = draft[field.key] as number;
-                            const changed = isCustomized(field.key);
-                            return (
-                                <div key={field.key} className="li" style={{ cursor: 'default' }}>
-                                    <div className="t">
-                                        <b>
-                                            {t(field.labelKey)}
-                                            {changed && (
-                                                <Tooltip label={t('pk.modified')}>
-                                                    <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: 'var(--pri)' }} />
-                                                </Tooltip>
-                                            )}
-                                        </b>
-                                        <span className="s">{t('pk.default')}: {defVal.toFixed(field.precision)}</span>
-                                    </div>
-                                    <input
-                                        type="number"
-                                        inputMode="decimal"
-                                        min={field.min}
-                                        max={field.max}
-                                        step={field.step}
-                                        value={curVal}
-                                        onChange={e => updateField(field.key, e.target.value, field.min, field.max)}
-                                        className="num-pill tabular-nums"
-                                        style={{ width: 96 }}
-                                    />
-                                </div>
-                            );
-                        })}
+                        {open && (
+                            <div className="pk-section-fields">
+                                {section.fields.map(field => {
+                                    const defVal = DEFAULT_PK_PARAMS[field.key] as number;
+                                    const curVal = draft[field.key] as number;
+                                    const changed = isCustomized(field.key);
+                                    return (
+                                        <div key={field.key} className="li pk-field-row" style={{ cursor: 'default' }}>
+                                            <div className="t">
+                                                <b>
+                                                    {t(field.labelKey)}
+                                                    {changed && (
+                                                        <Tooltip label={t('pk.modified')}>
+                                                            <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: 'var(--pri)' }} />
+                                                        </Tooltip>
+                                                    )}
+                                                </b>
+                                                <span className="s">{t('pk.default')}: {defVal.toFixed(field.precision)}</span>
+                                            </div>
+                                            <input
+                                                type="number"
+                                                inputMode="decimal"
+                                                min={field.min}
+                                                max={field.max}
+                                                step={field.step}
+                                                value={curVal}
+                                                onChange={e => updateField(field.key, e.target.value, field.min, field.max)}
+                                                className="num-pill tabular-nums"
+                                                style={{ width: 88 }}
+                                            />
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
                     </div>
                 );
             })}
 
-            <button type="button" onClick={handleSave} className="btn" style={{ height: 52 }}>
-                <Icon icon={Check} size={18} />
-                {saved ? t('pk.saved') : t('btn.save')}
-            </button>
-            <button type="button" onClick={handleReset} className="btn danger-wide" style={{ marginTop: 0 }}>
-                <Icon icon={RotateCcw} size={19} />
-                {t('pk.reset')}
-            </button>
+            <div className="pk-action-row">
+                <button type="button" onClick={handleSave} className="btn pk-save-btn" style={{ height: 52 }}>
+                    <Icon icon={Check} size={18} />
+                    {saved ? t('pk.saved') : t('btn.save')}
+                </button>
+                <button type="button" onClick={handleReset} className="btn danger-wide pk-reset-btn" style={{ marginTop: 0 }}>
+                    <Icon icon={RotateCcw} size={19} />
+                    {t('pk.reset')}
+                </button>
+            </div>
         </div>
     );
 };

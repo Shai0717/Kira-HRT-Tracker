@@ -756,6 +756,7 @@ const AppContent = () => {
     const [quickSettingsSubHeader, setQuickSettingsSubHeader] = useState<{ title: string; onBack: () => void } | null>(null);
     const [quickAppearanceOpen, setQuickAppearanceOpen] = useState(false);
     const [quickShareOpen, setQuickShareOpen] = useState(false);
+    const [quickPKParamsOpen, setQuickPKParamsOpen] = useState(false);
     const [quickLanguageOpen, setQuickLanguageOpen] = useState(false);
     const [quickWeightOpen, setQuickWeightOpen] = useState(false);
     const [dataModalTab, setDataModalTab] = useState<'export' | 'import'>('export');
@@ -1613,7 +1614,7 @@ const AppContent = () => {
                             weight={weight}
                             setIsWeightModalOpen={setIsWeightModalOpen}
                             pkParams={pkParams}
-                            onNavigateToPKParams={() => handleViewChange('pk-params')}
+                            onNavigateToPKParams={() => setQuickPKParamsOpen(true)}
                             onNavigateToLanguage={() => handleViewChange('settings-language')}
                             onNavigateToAppearance={() => handleViewChange('settings-appearance')}
                             onNavigateToWeight={() => handleViewChange('settings-weight')}
@@ -2029,7 +2030,7 @@ const AppContent = () => {
                                 weight={weight}
                                 setIsWeightModalOpen={setIsWeightModalOpen}
                                 pkParams={pkParams}
-                                onNavigateToPKParams={() => { setQuickSettingsCat(null); handleViewChange('pk-params'); }}
+                                onNavigateToPKParams={() => { setQuickSettingsCat(null); setQuickPKParamsOpen(true); }}
                                 onNavigateToLanguage={() => { setQuickSettingsCat(null); setQuickLanguageOpen(true); }}
                                 onNavigateToAppearance={() => { setQuickSettingsCat(null); setQuickAppearanceOpen(true); }}
                                 onNavigateToWeight={() => { setQuickSettingsCat(null); setQuickWeightOpen(true); }}
@@ -2267,6 +2268,39 @@ const AppContent = () => {
                             type="button"
                             className="data-modal-close-btn"
                             onClick={() => setQuickShareOpen(false)}
+                        >
+                            {t('btn.close')}
+                        </button>
+                    </div>
+                </div>
+            </AdaptiveSheet>
+
+            <AdaptiveSheet
+                open={quickPKParamsOpen}
+                onClose={() => setQuickPKParamsOpen(false)}
+                ariaLabel={t('pk.title')}
+                hideCloseButton
+                hideHandle
+                bare
+            >
+                <div className="data-modal-body pk-modal-body">
+                    <div className="data-modal-head">
+                        <h2 className="data-modal-title">{t('pk.title')}</h2>
+                    </div>
+                    <div className="data-modal-scroll">
+                        <PKParamsPage
+                            pkParams={pkParams}
+                            onSave={setPkParams}
+                            onReset={clearPkParams}
+                            onBack={() => setQuickPKParamsOpen(false)}
+                            embedded
+                        />
+                    </div>
+                    <div className="data-modal-footer">
+                        <button
+                            type="button"
+                            className="data-modal-close-btn"
+                            onClick={() => setQuickPKParamsOpen(false)}
                         >
                             {t('btn.close')}
                         </button>
