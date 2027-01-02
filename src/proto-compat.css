@@ -882,11 +882,11 @@ body:not(.desktop) .phone.home-shell .home-hrow { display: none; }
 .home-shell .patch-strip,
 .home-shell .fab.fab-quick-dose { display: none; }
 .home-shell .home-calibrate { display: none; }
-body:not(.desktop) .phone {
+.phone {
     touch-action: pan-y;
     overscroll-behavior-x: none;
 }
-body:not(.desktop) .phone > .scroll {
+.phone > .scroll {
     touch-action: pan-y;
     overscroll-behavior-x: none;
 }
@@ -941,6 +941,7 @@ body:not(.desktop) .phone.home-shell .scroll {
     padding: 3px;
     margin: -3px;
     overflow-x: auto;
+    touch-action: pan-x pan-y;
     scrollbar-width: none;
 }
 .home-dose-activity-scroll::-webkit-scrollbar { display: none; }
