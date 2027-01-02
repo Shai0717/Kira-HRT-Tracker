@@ -3862,6 +3862,44 @@ body.desktop #p4 > .d-grid {
     margin: 0;
     padding: 0;
 }
+.weight-modal-save-btn {
+    flex: none;
+    margin-left: auto;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+}
+.weight-modal-body .lf-hero {
+    align-items: flex-start !important;
+    text-align: left !important;
+}
+@media (max-height: 520px) {
+    body.desktop .sheet:has(.weight-modal-body),
+    .sheet:has(.weight-modal-body) {
+        width: min(360px, calc(100vw - 24px)) !important;
+        max-width: 360px !important;
+        padding: 12px 16px 10px !important;
+    }
+    .weight-modal-body .lf-hero {
+        padding: 12px 16px !important;
+        gap: 2px !important;
+        border-radius: 20px !important;
+    }
+    .weight-modal-body .lf-num {
+        font-size: 36px !important;
+        line-height: 1.08 !important;
+        text-align: left !important;
+    }
+    .weight-modal-save-btn {
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 18px !important;
+        font-size: 13px !important;
+    }
+}
 body.desktop .phone:not(.home-shell) {
     grid-template-columns: minmax(0, 1fr) !important;
 }

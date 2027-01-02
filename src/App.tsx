@@ -2204,7 +2204,7 @@ const AppContent = () => {
                 hideHandle
                 bare
             >
-                <div className="data-modal-body">
+                <div className="data-modal-body weight-modal-body">
                     <div className="data-modal-head">
                         <h2 className="data-modal-title">{t('status.weight')}</h2>
                     </div>
@@ -2227,8 +2227,7 @@ const AppContent = () => {
                         <button
                             type="submit"
                             form="quick-weight-form"
-                            className="btn"
-                            style={{ flex: 'none', marginLeft: 'auto', height: 48, minHeight: 48, padding: '0 22px', borderRadius: 999, fontSize: 14, fontWeight: 700 }}
+                            className="btn weight-modal-save-btn"
                         >
                             {t('btn.save')}
                         </button>
